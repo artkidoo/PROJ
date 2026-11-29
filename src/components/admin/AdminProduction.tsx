@@ -89,21 +89,35 @@ import {
 } from '../../lib/adminHQNavigation';
 
 const STAGES: ProductionStage[] = [
-  'New Request',
-  'Brief Approved',
-  'In Production',
-  'Internal QA',
-  'Client Review',
-  'Revision Required',
-  'Ready for Delivery',
+  'Submitted',
+  'Brief clarification required',
+  'Awaiting approval',
+  'Approved for production',
+  'Queued',
+  'Assigned',
+  'In production',
+  'Internal review',
+  'Client review',
+  'Revision requested',
+  'Revision in production',
+  'Approved',
+  'Ready for delivery',
   'Delivered',
+  'Completed',
+  'Cancelled',
 ];
 
 const IN_PRODUCTION_STAGES: ReadonlySet<ProductionStage> = new Set([
+  'Approved for production',
+  'Queued',
+  'Assigned',
+  'In production',
+  'Internal review',
+  'Revision in production',
+  'Ready for delivery',
   'Brief Approved',
   'In Production',
   'Internal QA',
-  'Ready for Delivery',
 ]);
 
 const PRIORITIES = ['Low', 'Medium', 'Normal', 'High', 'Urgent'] as const;
@@ -156,9 +170,20 @@ const ALLOWED_DELIVERABLE_TYPES = new Set([
 ]);
 
 function statusForStage(stage: ProductionStage): ClientProject['status'] {
-  if (stage === 'Delivered') return 'Completed';
-  if (stage === 'New Request') return 'Pending';
-  if (stage === 'Client Review' || stage === 'Internal QA') return 'Review';
+  if (stage === 'Delivered' || stage === 'Completed') return 'Completed';
+  if (stage === 'New Request' || stage === 'Submitted' || stage === 'Brief clarification required' || stage === 'Awaiting approval') return 'Pending';
+  if (stage === 'Approved for production' || stage === 'Queued' || stage === 'Brief Approved') return 'Confirmed';
+  if (
+    stage === 'Client Review' ||
+    stage === 'Client review' ||
+    stage === 'Internal QA' ||
+    stage === 'Internal review' ||
+    stage === 'Revision Required' ||
+    stage === 'Revision requested'
+  ) {
+    return 'Review';
+  }
+  if (stage === 'Cancelled') return 'On Hold';
   return 'In Progress';
 }
 
@@ -182,13 +207,21 @@ function formatShortDate(value?: string): string {
 function stageBadgeClasses(stage?: ProductionStage): string {
   switch (stage) {
     case 'Delivered':
+    case 'Completed':
       return 'border-emerald-800/50 bg-emerald-950/30 text-emerald-300';
     case 'Revision Required':
+    case 'Revision requested':
+    case 'Cancelled':
       return 'border-red-800/60 bg-red-950/30 text-red-300';
     case 'Client Review':
+    case 'Client review':
     case 'Internal QA':
+    case 'Internal review':
+    case 'Brief clarification required':
+    case 'Awaiting approval':
       return 'border-amber-800/50 bg-amber-950/30 text-amber-300';
     case 'New Request':
+    case 'Submitted':
       return 'border-neutral-700 bg-neutral-900 text-neutral-300';
     default:
       return 'border-neutral-700 bg-[#141414] text-neutral-200';
@@ -1412,32 +1445,47 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
   const updateStage = async (stage: ProductionStage) => {
     if (!selectedProject) return;
     const current = selectedProject.progress || 0;
-    const minProgressByStage: Record<ProductionStage, number> = {
+    const minProgressByStage: Partial<Record<ProductionStage, number>> = {
       'New Request': 0,
+      Submitted: 0,
+      'Brief clarification required': 10,
+      'Awaiting approval': 10,
+      'Approved for production': 20,
+      Queued: 20,
+      Assigned: 30,
       'Brief Approved': 15,
       'In Production': 35,
+      'In production': 45,
       'Internal QA': 75,
+      'Internal review': 75,
       'Client Review': 85,
+      'Client review': 85,
       'Revision Required': Math.min(current, 80),
+      'Revision requested': Math.min(current, 80),
+      'Revision in production': Math.max(current, 65),
+      Approved: 92,
       'Ready for Delivery': 95,
+      'Ready for delivery': 95,
       Delivered: 100,
+      Completed: 100,
     };
-    const nextProgress =
-      stage === 'Delivered'
-        ? 100
-        : stage === 'Revision Required'
-          ? Math.min(current, 80)
-          : Math.max(current, minProgressByStage[stage]);
+    const isCompletedStage = stage === 'Delivered' || stage === 'Completed';
+    const isRevisionRequested = stage === 'Revision Required' || stage === 'Revision requested';
+    const nextProgress = isCompletedStage
+      ? 100
+      : isRevisionRequested
+        ? Math.min(current, 80)
+        : Math.max(current, minProgressByStage[stage] ?? current);
     await updateProject({
       stage,
       status: statusForStage(stage),
       progress: nextProgress,
-      ...(stage === 'Delivered' ? { deliveredAt: new Date().toISOString() } : {}),
+      ...(isCompletedStage ? { deliveredAt: new Date().toISOString() } : {}),
     });
     setActionNotice(
-      stage === 'Delivered'
-        ? `Marked "${selectedProject.title}" as Delivered & Completed (100%).`
-        : `Advanced "${selectedProject.title}" to ${stage}.`
+      isCompletedStage
+        ? `Marked "${selectedProject.title}" as ${stage} (100%).`
+        : `Advanced "${selectedProject.title}" to ${stage}.`,
     );
   };
 

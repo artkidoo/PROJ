@@ -110,7 +110,7 @@ const PublicSiteInner: React.FC = () => {
     case 'journal':
       return canShow('journal') ? <JournalPage {...common} /> : <PublicHomepage navigate={navigate} />;
     case 'article':
-      return <ArticlePage {...common} param={param} />;
+      return canShow('journal') ? <ArticlePage {...common} param={param} /> : <PublicHomepage navigate={navigate} />;
     case 'pricing':
       return canShow('pricing') ? <PricingPage {...common} /> : <PublicHomepage navigate={navigate} />;
     case 'contact':

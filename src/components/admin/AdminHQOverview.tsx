@@ -296,7 +296,7 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
         (!p.requestStatus && p.stage === 'New Request')
     );
 
-    const stageCounts: Record<ProductionStage, number> = {
+    const stageCounts: Partial<Record<ProductionStage, number>> = {
       'New Request': projects.filter(p => (p.stage || 'New Request') === 'New Request').length,
       'Brief Approved': projects.filter(p => p.stage === 'Brief Approved').length,
       'In Production': projects.filter(p => p.stage === 'In Production').length,

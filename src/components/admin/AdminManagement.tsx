@@ -26,6 +26,7 @@ export const AdminManagement: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [targetUidInput, setTargetUidInput] = useState('');
   const [actionSubmitting, setActionSubmitting] = useState(false);
+  const [pendingRevokeUid, setPendingRevokeUid] = useState<string | null>(null);
 
   useEffect(() => {
     const unsub = onSnapshot(collection(db, 'admins'), snapshot => {
@@ -62,7 +63,6 @@ export const AdminManagement: React.FC = () => {
   };
 
   const handleRevokeAdmin = async (targetUid: string) => {
-    if (!window.confirm(`Are you sure you want to revoke administrator access for ${targetUid}?`)) return;
     setActionSubmitting(true);
     setError('');
     setSuccessMessage('');
@@ -70,6 +70,7 @@ export const AdminManagement: React.FC = () => {
       const fn = httpsCallable(functions, 'adminUpdatePlatformRole');
       await fn({ targetUid, action: 'revoke' });
       setSuccessMessage(`Successfully revoked administrator access for ${targetUid}.`);
+      setPendingRevokeUid(null);
     } catch (err: any) {
       setError(err?.message || 'Failed to revoke administrator access.');
     } finally {
@@ -145,13 +146,32 @@ export const AdminManagement: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-neutral-400">{admin.grantedAt ? new Date(admin.grantedAt).toLocaleDateString() : '—'}</td>
                       <td className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => void handleRevokeAdmin(admin.uid)}
-                          disabled={actionSubmitting}
-                          className="rounded border border-red-500/30 bg-red-950/20 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-950/50 disabled:opacity-50"
-                        >
-                          Revoke
-                        </button>
+                        {pendingRevokeUid === admin.uid ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              onClick={() => void handleRevokeAdmin(admin.uid)}
+                              disabled={actionSubmitting}
+                              className="rounded border border-red-500 bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                            >
+                              Confirm Revoke
+                            </button>
+                            <button
+                              onClick={() => setPendingRevokeUid(null)}
+                              disabled={actionSubmitting}
+                              className="rounded border border-neutral-700 bg-neutral-800 px-2 py-1 text-[11px] text-neutral-300 hover:text-white"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setPendingRevokeUid(admin.uid)}
+                            disabled={actionSubmitting}
+                            className="rounded border border-red-500/30 bg-red-950/20 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-950/50 disabled:opacity-50"
+                          >
+                            Revoke
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

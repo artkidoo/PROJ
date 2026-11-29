@@ -15,6 +15,7 @@ import type {
   SubscriptionPlan,
   SubscriptionRecord,
   SubscriptionStatus,
+  Workspace,
 } from '../types';
 
 export const ENTITLED_SUBSCRIPTION_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
@@ -22,6 +23,194 @@ export const ENTITLED_SUBSCRIPTION_STATUSES: ReadonlySet<SubscriptionStatus> = n
   'Trialing',
   'Grace Period',
 ]);
+
+export const DEFAULT_EXTRA_REQUEST_PRICES_BY_CURRENCY: Record<CommercialCurrency, number> = {
+  NGN: 25000,
+  USD: 25,
+  GBP: 20,
+  EUR: 24,
+  CAD: 35,
+};
+
+export const DEFAULT_EXTRA_REQUEST_CREDITS = 25;
+
+const HIGH_COMPLEXITY_REQUEST_CATEGORIES = new Set([
+  'Motion Graphics',
+  '2D Animation',
+  'Brand Identity',
+  'Website UI/UX Design',
+  'Streaming Pack',
+]);
+
+const MEDIUM_COMPLEXITY_REQUEST_CATEGORIES = new Set([
+  'Music Cover Artwork',
+  'Artist Promotional Graphics',
+  'Visual Design',
+  'Merch & Packaging',
+]);
+
+export function estimateProductionRequestCreditCost(category?: string, deliverableCount = 1): number {
+  const cleanCat = (category || '').trim();
+  const baseCost = HIGH_COMPLEXITY_REQUEST_CATEGORIES.has(cleanCat)
+    ? 20
+    : MEDIUM_COMPLEXITY_REQUEST_CATEGORIES.has(cleanCat)
+      ? 15
+      : 10;
+  const normalizedCount = Math.max(1, Math.min(10, Math.floor(Number(deliverableCount) || 1)));
+  const extraUnits = Math.max(0, normalizedCount - 1) * 3;
+  return Math.min(60, baseCost + extraUnits);
+}
+
+export function resolveExtraProductionRequestOffer(params: {
+  settings?: Partial<PaymentProviderSettings> | null;
+  plan?: Pick<SubscriptionPlan, 'currency' | 'extraRequestPrice' | 'extraRequestCredits'> | null;
+  preferredCurrency?: CommercialCurrency;
+}): { unitPrice: number; currency: CommercialCurrency; creditsPerRequest: number } {
+  const { settings, plan, preferredCurrency } = params;
+  const currency = (preferredCurrency || plan?.currency || settings?.defaultCurrency || 'NGN') as CommercialCurrency;
+  const planOverride = Number(plan?.extraRequestPrice || 0);
+  const settingsPrice = Number(settings?.extraProductionRequestPriceByCurrency?.[currency] || 0);
+  const unitPrice =
+    plan && plan.currency === currency && Number.isFinite(planOverride) && planOverride > 0
+      ? roundMoney(planOverride)
+      : Number.isFinite(settingsPrice) && settingsPrice > 0
+        ? roundMoney(settingsPrice)
+        : DEFAULT_EXTRA_REQUEST_PRICES_BY_CURRENCY[currency] ?? 25;
+  const creditsRaw = Number(plan?.extraRequestCredits || settings?.extraProductionRequestCredits || DEFAULT_EXTRA_REQUEST_CREDITS);
+  const creditsPerRequest = Number.isFinite(creditsRaw) && creditsRaw >= 1 ? Math.floor(creditsRaw) : DEFAULT_EXTRA_REQUEST_CREDITS;
+  return { unitPrice, currency, creditsPerRequest };
+}
+
+export interface CreativeDepartmentUsageSummary {
+  hasSubscription: boolean;
+  hasEntitledSubscription: boolean;
+  isFailedPaymentState: boolean;
+  statusLabel: string;
+  requestsUsed: number;
+  requestAllowance: number;
+  isUnlimitedRequests: boolean;
+  requestsRemaining: number | null;
+  creditsUsed: number;
+  creditsTotal: number;
+  isUnlimitedCredits: boolean;
+  creditsRemaining: number | null;
+  downloadsUsed: number;
+  downloadLimit: number;
+  isUnlimitedDownloads: boolean;
+  downloadsRemaining: number | null;
+  extraRequestsRemaining: number;
+  extraCreditsRemaining: number;
+  requestPriority: 'Standard' | 'Priority' | 'VIP Express';
+  turnaroundGuidance: string;
+  revisionPolicy: string;
+  canSubmitUnderMembership: boolean;
+  canSubmitViaPaidAddon: boolean;
+}
+
+export function computeCreativeDepartmentUsageSummary(
+  subscription?: SubscriptionRecord | null,
+  workspace?: Pick<
+    Workspace,
+    | 'activeSubscriptionStatus'
+    | 'subscriptionExpiresAt'
+    | 'subscriptionRequestAllowance'
+    | 'subscriptionRequestsUsed'
+    | 'subscriptionCreditsTotal'
+    | 'subscriptionCreditsUsed'
+    | 'subscriptionRequestPriority'
+    | 'subscriptionTurnaroundGuidance'
+    | 'subscriptionRevisionPolicy'
+    | 'extraProductionRequestsRemaining'
+    | 'extraProductionCreditsRemaining'
+  > | null,
+): CreativeDepartmentUsageSummary {
+  const status = String(subscription?.status || workspace?.activeSubscriptionStatus || '').trim();
+  const expiresAt = subscription?.currentPeriodEnd || workspace?.subscriptionExpiresAt || '';
+  const notExpired = !expiresAt || Date.parse(expiresAt) > Date.now();
+  const hasEntitledSubscription = Boolean(status && ENTITLED_SUBSCRIPTION_STATUSES.has(status as SubscriptionStatus) && notExpired);
+  const isFailedPaymentState = status === 'Past Due' || status === 'Suspended' || status === 'Failed' || status === 'Grace Period';
+
+  const requestAllowance = Number(
+    subscription?.requestAllowancePerPeriod ?? workspace?.subscriptionRequestAllowance ?? 0,
+  );
+  const requestsUsed = Math.max(
+    0,
+    Number(subscription?.requestsUsedThisPeriod ?? workspace?.subscriptionRequestsUsed ?? 0),
+  );
+  const isUnlimitedRequests = hasEntitledSubscription && requestAllowance < 0;
+  const requestsRemaining = !hasEntitledSubscription
+    ? 0
+    : isUnlimitedRequests
+      ? null
+      : Math.max(0, requestAllowance - requestsUsed);
+
+  const creditsTotal = Number(
+    subscription?.productionCreditsPerPeriod ?? workspace?.subscriptionCreditsTotal ?? 0,
+  );
+  const creditsUsed = Math.max(
+    0,
+    Number(subscription?.creditsUsedThisPeriod ?? workspace?.subscriptionCreditsUsed ?? 0),
+  );
+  const isUnlimitedCredits = hasEntitledSubscription && creditsTotal < 0;
+  const creditsRemaining = !hasEntitledSubscription
+    ? 0
+    : isUnlimitedCredits
+      ? null
+      : Math.max(0, creditsTotal - creditsUsed);
+
+  const downloadLimit = Number(subscription?.downloadLimitPerPeriod ?? -1);
+  const downloadsUsed = Math.max(0, Number(subscription?.downloadsUsedThisPeriod ?? 0));
+  const isUnlimitedDownloads = hasEntitledSubscription && downloadLimit < 0;
+  const downloadsRemaining = !hasEntitledSubscription
+    ? 0
+    : isUnlimitedDownloads
+      ? null
+      : Math.max(0, downloadLimit - downloadsUsed);
+
+  const extraRequestsRemaining = Math.max(0, Number(workspace?.extraProductionRequestsRemaining ?? 0));
+  const extraCreditsRemaining = Math.max(0, Number(workspace?.extraProductionCreditsRemaining ?? 0));
+
+  const canSubmitUnderMembership =
+    hasEntitledSubscription &&
+    (isUnlimitedRequests || (requestsRemaining ?? 0) > 0) &&
+    (isUnlimitedCredits || (creditsRemaining ?? 0) > 0);
+  const canSubmitViaPaidAddon = extraRequestsRemaining > 0;
+
+  return {
+    hasSubscription: Boolean(status),
+    hasEntitledSubscription,
+    isFailedPaymentState,
+    statusLabel: status || 'No Active Plan',
+    requestsUsed,
+    requestAllowance,
+    isUnlimitedRequests,
+    requestsRemaining,
+    creditsUsed,
+    creditsTotal,
+    isUnlimitedCredits,
+    creditsRemaining,
+    downloadsUsed,
+    downloadLimit,
+    isUnlimitedDownloads,
+    downloadsRemaining,
+    extraRequestsRemaining,
+    extraCreditsRemaining,
+    requestPriority: (subscription?.requestPriority || workspace?.subscriptionRequestPriority || 'Standard') as
+      | 'Standard'
+      | 'Priority'
+      | 'VIP Express',
+    turnaroundGuidance:
+      subscription?.turnaroundGuidance ||
+      workspace?.subscriptionTurnaroundGuidance ||
+      '3–5 business days standard studio turnaround',
+    revisionPolicy:
+      subscription?.revisionPolicy ||
+      workspace?.subscriptionRevisionPolicy ||
+      'Structured Admin QA revision rounds per deliverable',
+    canSubmitUnderMembership,
+    canSubmitViaPaidAddon,
+  };
+}
 
 export function formatSubscriptionMoney(amount: number, currency: CommercialCurrency | string = 'NGN'): string {
   return formatMoney(amount, currency);
@@ -218,7 +407,11 @@ export function computeSubscriptionAnalytics(params: {
       const netAmount = roundMoney(Math.max(0, (tx.amount || 0) - (tx.refundedAmount || 0)));
       bucket.cashCollected = roundMoney(bucket.cashCollected + netAmount);
       bucket.refundedTotal = roundMoney(bucket.refundedTotal + (tx.refundedAmount || 0));
-      if (tx.intentType === 'subscription' || tx.intentType === 'plan_change') {
+      if (
+        tx.intentType === 'subscription' ||
+        tx.intentType === 'subscription_renewal' ||
+        tx.intentType === 'plan_change'
+      ) {
         bucket.subscriptionCash = roundMoney(bucket.subscriptionCash + netAmount);
       } else {
         bucket.oneTimeCash = roundMoney(bucket.oneTimeCash + netAmount);
@@ -289,10 +482,13 @@ export interface InitializeCheckoutPayload {
   intentType: CheckoutIntentType;
   provider?: PaymentProviderId;
   planId?: string;
+  subscriptionId?: string;
   billingFrequency?: BillingFrequency;
   productId?: string;
   packageId?: string;
   invoiceId?: string;
+  quantity?: number;
+  currency?: CommercialCurrency;
   callbackUrl?: string;
 }
 
@@ -416,9 +612,14 @@ export async function adminUpdatePaymentSettingsAction(
 export async function adminManageSubscriptionAction(payload: {
   subscriptionId?: string;
   workspaceId: string;
-  action: 'grant' | 'suspend' | 'reactivate' | 'cancel_immediate' | 'sync_entitlements' | 'retry_renewal';
+  action: 'grant' | 'suspend' | 'reactivate' | 'cancel_immediate' | 'sync_entitlements' | 'retry_renewal' | 'adjust_quotas';
   planId?: string;
   billingFrequency?: BillingFrequency;
+  requestsUsedThisPeriod?: number;
+  creditsUsedThisPeriod?: number;
+  downloadsUsedThisPeriod?: number;
+  extraRequestsDelta?: number;
+  extraCreditsDelta?: number;
   note?: string;
 }): Promise<{ success: boolean; subscriptionId?: string; status?: string; message: string }> {
   const fn = httpsCallable<

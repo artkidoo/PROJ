@@ -385,6 +385,11 @@ async function run() {
         maxRetries: 3,
         downloadsUsedThisPeriod: 4,
         downloadLimitPerPeriod: -1,
+        requestAllowancePerPeriod: 5,
+        requestsUsedThisPeriod: 1,
+        productionCreditsPerPeriod: 100,
+        creditsUsedThisPeriod: 15,
+        requestPriority: 'Priority',
         includedProductIds: [],
         includedCategories: [],
         includedPackageIds: [],
@@ -413,6 +418,11 @@ async function run() {
         maxRetries: 3,
         downloadsUsedThisPeriod: 1,
         downloadLimitPerPeriod: -1,
+        requestAllowancePerPeriod: 3,
+        requestsUsedThisPeriod: 0,
+        productionCreditsPerPeriod: 60,
+        creditsUsedThisPeriod: 0,
+        requestPriority: 'Standard',
         includedProductIds: [],
         includedCategories: [],
         includedPackageIds: [],
@@ -475,6 +485,7 @@ async function run() {
   for (const col of ['subscriptionPlans', 'subscriptions', 'subscriptionEvents', 'paymentTransactions', 'oneTimePurchases', 'paymentWebhookEvents']) {
     assert.ok(rulesSrc.includes(`match /${col}/`), `Missing Firestore rule for ${col}`);
   }
+  assert.ok(!rulesSrc.includes('|| true'), 'firestore.rules must never include permissive || true bypasses');
   assert.ok(rulesSrc.includes('clientHasPurchasedProduct'), 'Missing purchase access rule');
   assert.ok(rulesSrc.includes('clientHasSubscriptionAccessToProduct'), 'Missing subscription access rule');
 
@@ -485,11 +496,166 @@ async function run() {
   const hubSrc = fs.readFileSync(path.join(root, 'src/components/client/ClientCreativeHub.tsx'), 'utf8');
   const wsSrc = fs.readFileSync(path.join(root, 'src/components/client/ClientWorkspace.tsx'), 'utf8');
   const finSrc = fs.readFileSync(path.join(root, 'src/components/admin/AdminFinanceConsole.tsx'), 'utf8');
+  const billingSrc = fs.readFileSync(path.join(root, 'src/components/client/ClientBillingCenter.tsx'), 'utf8');
+  const checkoutSrc = fs.readFileSync(path.join(root, 'src/components/billing/CheckoutModal.tsx'), 'utf8');
   assert.ok(!hubSrc.includes('DesignCanvasEditor'), 'ClientCreativeHub must never import DesignCanvasEditor');
   assert.ok(!wsSrc.includes('DesignCanvasEditor'), 'ClientWorkspace must never import DesignCanvasEditor');
   assert.ok(!finSrc.includes('localStorage'), 'AdminFinanceConsole must remain Firestore-backed');
   assert.ok(hubSrc.includes('CheckoutModal'), 'ClientCreativeHub must integrate CheckoutModal');
   assert.ok(wsSrc.includes('ClientBillingCenter'), 'ClientWorkspace must integrate ClientBillingCenter');
+  assert.ok(!billingSrc.includes('FALLBACK_PLANS'), 'ClientBillingCenter must not serve hardcoded fallback plans');
+  assert.ok(billingSrc.includes("where('clientUid', '==', clientUid)"), 'ClientBillingCenter queries must scope by clientUid');
+  assert.ok(checkoutSrc.includes("intentType: 'plan_change'"), 'CheckoutModal must initialize checkout for plan_change upgrades');
+
+  console.log('[PHASE 7 TEST 10] Creative Department quota enforcement, credits, extra requests & download caps');
+  const deptPlan = engine.sanitizeSubscriptionPlanInput({
+    name: 'Brand Creative Department VIP',
+    description: 'Ongoing brand production department',
+    audience: 'Brand',
+    currency: 'NGN',
+    billingFrequencies: ['Monthly', 'Annual'],
+    monthlyPrice: 95000,
+    annualPrice: 950000,
+    requestAllowancePerPeriod: 4,
+    productionCreditsPerPeriod: 80,
+    requestPriority: 'VIP Express',
+    turnaroundGuidance: '48-hour express delivery',
+    revisionPolicy: 'Unlimited revisions within sprint',
+    extraRequestPrice: 22000,
+    extraRequestCredits: 30,
+  });
+  assert.equal(deptPlan.requestAllowancePerPeriod, 4);
+  assert.equal(deptPlan.productionCreditsPerPeriod, 80);
+  assert.equal(deptPlan.requestPriority, 'VIP Express');
+  assert.equal(deptPlan.extraRequestPrice, 22000);
+  assert.equal(deptPlan.extraRequestCredits, 30);
+
+  // Active subscription allowance consumption + priority mapping
+  const subQuotaPass = engine.evaluateProductionRequestQuota({
+    workspace: { activeSubscriptionStatus: 'Active', extraProductionRequestsRemaining: 0, extraProductionCreditsRemaining: 0 },
+    subscription: {
+      status: 'Active',
+      requestAllowancePerPeriod: 4,
+      requestsUsedThisPeriod: 2,
+      productionCreditsPerPeriod: 80,
+      creditsUsedThisPeriod: 20,
+      requestPriority: 'VIP Express',
+    },
+    category: 'Brand Identity & Logo System',
+    deliverableCount: 1,
+    requestedPriority: 'Normal',
+  });
+  assert.equal(subQuotaPass.allowed, true);
+  assert.equal(subQuotaPass.billingSource, 'subscription_allowance');
+  assert.equal(subQuotaPass.effectivePriority, 'Urgent');
+  assert.ok(subQuotaPass.creditsCharged >= 10);
+
+  // Exhausted subscription falls back to extra paid add-on request
+  const addonFallbackPass = engine.evaluateProductionRequestQuota({
+    workspace: { activeSubscriptionStatus: 'Active', extraProductionRequestsRemaining: 2, extraProductionCreditsRemaining: 40 },
+    subscription: {
+      status: 'Active',
+      requestAllowancePerPeriod: 3,
+      requestsUsedThisPeriod: 3,
+      productionCreditsPerPeriod: 60,
+      creditsUsedThisPeriod: 50,
+      requestPriority: 'Priority',
+    },
+    category: 'Single / Album Cover Artwork',
+    deliverableCount: 1,
+  });
+  assert.equal(addonFallbackPass.allowed, true);
+  assert.equal(addonFallbackPass.billingSource, 'paid_addon');
+  assert.equal(addonFallbackPass.effectivePriority, 'High');
+
+  // Exhausted subscription with zero add-ons is rejected
+  const exhaustedReject = engine.evaluateProductionRequestQuota({
+    workspace: { activeSubscriptionStatus: 'Active', extraProductionRequestsRemaining: 0, extraProductionCreditsRemaining: 0 },
+    subscription: {
+      status: 'Active',
+      requestAllowancePerPeriod: 3,
+      requestsUsedThisPeriod: 3,
+      productionCreditsPerPeriod: 60,
+      creditsUsedThisPeriod: 50,
+      requestPriority: 'Standard',
+    },
+    category: 'Single / Album Cover Artwork',
+  });
+  assert.equal(exhaustedReject.allowed, false);
+
+  // Failed/Past Due subscription without add-ons is blocked cleanly
+  const failedPaymentReject = engine.evaluateProductionRequestQuota({
+    workspace: { activeSubscriptionStatus: 'Past Due', extraProductionRequestsRemaining: 0, extraProductionCreditsRemaining: 0 },
+    subscription: {
+      status: 'Past Due',
+      requestAllowancePerPeriod: 3,
+      requestsUsedThisPeriod: 0,
+      productionCreditsPerPeriod: 60,
+      creditsUsedThisPeriod: 0,
+    },
+    category: 'Social Media Campaign',
+  });
+  assert.equal(failedPaymentReject.allowed, false);
+
+  // Unsubscribed workspace keeps pay-per-project standard_quote path open
+  const unsubscribedPass = engine.evaluateProductionRequestQuota({
+    workspace: { extraProductionRequestsRemaining: 0, extraProductionCreditsRemaining: 0 },
+    subscription: null,
+    category: 'Company Profile & Pitch Deck',
+  });
+  assert.equal(unsubscribedPass.allowed, true);
+  assert.equal(unsubscribedPass.billingSource, 'standard_quote');
+
+  // Download cap check enforces limit when subscription-only access hits limit
+  assert.equal(
+    engine.evaluateCreativeDownloadQuota({
+      isFree: false,
+      isAssigned: false,
+      isPurchased: false,
+      isPackageEligible: false,
+      isSubscriptionEligible: true,
+      downloadLimitPerPeriod: 5,
+      downloadsUsedThisPeriod: 5,
+    }).allowed,
+    false,
+  );
+  const dlAllowed = engine.evaluateCreativeDownloadQuota({
+    isFree: false,
+    isAssigned: false,
+    isPurchased: false,
+    isPackageEligible: false,
+    isSubscriptionEligible: true,
+    downloadLimitPerPeriod: 5,
+    downloadsUsedThisPeriod: 4,
+  });
+  assert.equal(dlAllowed.allowed, true);
+  assert.equal(dlAllowed.consumeSubscriptionDownload, true);
+
+  // Purchased or Free resources remain downloadable even if subscription limit was reached
+  assert.equal(
+    engine.evaluateCreativeDownloadQuota({
+      isFree: false,
+      isAssigned: false,
+      isPurchased: true,
+      isPackageEligible: false,
+      isSubscriptionEligible: true,
+      downloadLimitPerPeriod: 5,
+      downloadsUsedThisPeriod: 5,
+    }).consumeSubscriptionDownload,
+    false,
+  );
+
+  // Server-authoritative extra production request price check
+  const extraPrice = engine.resolveExtraProductionRequestPrice({
+    planData: deptPlan as unknown as Record<string, unknown>,
+    paymentSettings: engine.DEFAULT_PAYMENT_SETTINGS,
+    preferredCurrency: 'NGN',
+    quantity: 2,
+  });
+  assert.equal(extraPrice.unitPrice, 22000);
+  assert.equal(extraPrice.totalAmount, 44000);
+  assert.equal(extraPrice.quantity, 2);
+  assert.equal(extraPrice.totalCredits, 60);
 
   console.log('ALL PHASE 7 SUBSCRIPTION & PAYMENT AUTOMATION TESTS PASSED.');
   process.exit(0);

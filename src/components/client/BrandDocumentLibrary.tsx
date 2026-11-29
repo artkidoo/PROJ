@@ -2,14 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import {
   ArrowDownToLine,
-  BadgeCheck,
-  CreditCard,
+  CheckCircle2,
+  Eye,
+  FileCheck2,
   FilePlus2,
-  Mail,
+  Lock,
   Palette,
   Pencil,
-  Plus,
   Search,
+  Send,
+  ShieldCheck,
   Sparkles,
   Trash2,
   X,
@@ -20,11 +22,15 @@ import {
   isCommercialDocumentType,
   isLegacyCommercialWorkspaceDoc,
 } from '../../lib/financeDocuments';
-import type { BrandGuidelinesData, ClientProfile, CorporateDocument, DocumentType, Workspace } from '../../types';
-import { generateBrandGuidelinesPdf, generateCorporateDocumentPdf } from '../../utils/pdfGenerator';
-import { BusinessCardDesigner, CollateralSavePayload } from '../modules/BusinessCardDesigner';
-import { StaffIdCardDesigner } from '../modules/StaffIdCardDesigner';
-import { EmailSignatureDesigner } from '../modules/EmailSignatureDesigner';
+import type { ProductionRequestPrefill } from '../../lib/clientOS';
+import { buildDocumentRequestPrefill } from '../../lib/clientOS';
+import {
+  CURATED_BRAND_DOCUMENTS,
+  buildDocumentSpreadSvgDataUrl,
+  type CuratedDocumentSuite,
+} from '../../data/curatedDocumentCatalog';
+import type { ClientProfile, CorporateDocument, DocumentType, Workspace } from '../../types';
+import { generateCorporateDocumentPdf } from '../../utils/pdfGenerator';
 
 export interface BrandDocumentLibraryProps {
   workspace: Workspace;
@@ -37,6 +43,7 @@ export interface BrandDocumentLibraryProps {
   onOpenProposals?: () => void;
   onRequestCollateral?: () => void;
   onOpenCreativeHub?: () => void;
+  onRequestProduction?: (prefill: Partial<ProductionRequestPrefill>) => void;
 }
 
 const panelClass = 'rounded-lg border border-[#222222] bg-[#0C0C0C] p-4 sm:p-6';
@@ -45,46 +52,27 @@ const fieldClass =
 const labelClass =
   'mb-1.5 block text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-neutral-500';
 
-const NON_COMMERCIAL_STATUSES: Array<'Draft' | 'Under Review' | 'Approved' | 'Issued'> = [
+const CLIENT_DOC_STATUSES: Array<'Draft' | 'Under Review' | 'Archived'> = [
   'Draft',
   'Under Review',
-  'Approved',
-  'Issued',
+  'Archived',
 ];
 
-function downloadText(fileName: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
+function isAdminApprovedDocument(docItem: CorporateDocument): boolean {
+  return (
+    docItem.issuedByAdmin === true ||
+    docItem.status === 'Approved' ||
+    docItem.status === 'Issued'
+  );
 }
 
-function buildGuidelinesPayload(workspace: Workspace): BrandGuidelinesData {
-  const bp = workspace.brandProfile;
-  return {
-    brandVoice:
-      bp?.brandVoice?.trim() ||
-      `${workspace.name} communicates with clarity, discipline, and consistent visual authority across print and digital surfaces.`,
-    photographyDirection:
-      bp?.photographyDirection?.trim() ||
-      'Use crisp editorial lighting, controlled neutral contrast, and authentic brand-aligned framing.',
-    graphicDesignPrinciples:
-      bp?.graphicDesignPrinciples?.trim() ||
-      'Maintain strict modular grids, intentional whitespace, and legible typographic hierarchy.',
-    clearSpaceRules:
-      bp?.usageGuidelines?.trim() ||
-      'Maintain an exclusion zone equal to the cap-height of the primary wordmark on all sides.',
-    minLogoSizePrint: '24 mm minimum width',
-    minLogoSizeDigital: '96 px minimum width',
-    backgroundRules: `Primary lockup sits on clean light (#FFFFFF) or deep neutral (${workspace.brand?.secondaryColor || '#0A0A0A'}) surfaces with primary accent (${workspace.brand?.primaryColor || '#FF1E1E'}).`,
-    incorrectUsageRules: [
-      'Do not stretch, skew, or distort primary logo proportions.',
-      'Do not substitute unapproved colors outside the workspace token palette.',
-      'Do not place dark wordmarks over low-contrast backgrounds without a scrim.',
-    ],
-  };
+function summarizeWorkspaceBrandTokens(workspace: Workspace): string {
+  const primary = workspace.brand?.primaryColor || '#FF1E1E';
+  const secondary = workspace.brand?.secondaryColor || '#0D0D10';
+  const accent = workspace.brand?.accentColor || '#FFFFFF';
+  const headingFont = workspace.brand?.typography?.displayFont || 'Plus Jakarta Sans';
+  const bodyFont = workspace.brand?.typography?.bodyFont || 'Plus Jakarta Sans';
+  return `Primary ${primary}, Secondary ${secondary}, Accent ${accent} · Display Font: ${headingFont} · Body Font: ${bodyFont}`;
 }
 
 export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
@@ -98,14 +86,19 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
   onOpenProposals,
   onRequestCollateral,
   onOpenCreativeHub,
+  onRequestProduction,
 }) => {
-  const [subTab, setSubTab] = useState<'vault' | 'business-cards' | 'staff-ids' | 'email-signatures'>('vault');
+  const [subTab, setSubTab] = useState<'catalog' | 'vault'>('catalog');
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('All');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [previewDoc, setPreviewDoc] = useState<CorporateDocument | null>(null);
+
+  const [selectedSuite, setSelectedSuite] = useState<CuratedDocumentSuite | null>(null);
+  const [intakeAnswers, setIntakeAnswers] = useState<Record<string, string>>({});
 
   const [editingId, setEditingId] = useState('');
   const [docForm, setDocForm] = useState({
@@ -120,8 +113,10 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
     subject: '',
     bodyContent: '',
     notes: '',
-    status: 'Draft' as 'Draft' | 'Under Review' | 'Approved' | 'Issued',
+    status: 'Draft' as 'Draft' | 'Under Review' | 'Archived',
   });
+
+  const brandTokensSummary = useMemo(() => summarizeWorkspaceBrandTokens(workspace), [workspace]);
 
   const brandSafeDocs = useMemo(
     () => documents.filter(d => !isLegacyCommercialWorkspaceDoc(d)),
@@ -132,9 +127,37 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
     [documents],
   );
 
-  const filteredDocs = useMemo(() => {
+  const approvedDocs = useMemo(
+    () => brandSafeDocs.filter(isAdminApprovedDocument),
+    [brandSafeDocs],
+  );
+  const clientDraftDocs = useMemo(
+    () => brandSafeDocs.filter(d => !isAdminApprovedDocument(d)),
+    [brandSafeDocs],
+  );
+
+  const suiteCategories = useMemo(
+    () => ['All', ...Array.from(new Set(CURATED_BRAND_DOCUMENTS.map(s => s.category)))],
+    [],
+  );
+
+  const filteredSuites = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return brandSafeDocs.filter(docItem => {
+    return CURATED_BRAND_DOCUMENTS.filter(suite => {
+      if (categoryFilter !== 'All' && suite.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        suite.title.toLowerCase().includes(q) ||
+        suite.subtitle.toLowerCase().includes(q) ||
+        suite.category.toLowerCase().includes(q) ||
+        suite.includedSections.some(sec => sec.toLowerCase().includes(q))
+      );
+    });
+  }, [categoryFilter, searchQuery]);
+
+  const filterVaultList = (list: CorporateDocument[]) => {
+    const q = searchQuery.trim().toLowerCase();
+    return list.filter(docItem => {
       if (typeFilter !== 'All' && docItem.type !== typeFilter) return false;
       if (!q) return true;
       return (
@@ -144,11 +167,52 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
         (docItem.bodyContent || '').toLowerCase().includes(q)
       );
     });
-  }, [brandSafeDocs, searchQuery, typeFilter]);
+  };
+
+  const filteredApprovedDocs = useMemo(() => filterVaultList(approvedDocs), [approvedDocs, searchQuery, typeFilter]);
+  const filteredDraftDocs = useMemo(() => filterVaultList(clientDraftDocs), [clientDraftDocs, searchQuery, typeFilter]);
 
   const showNotice = (msg: string) => {
     setError('');
     setNotice(msg);
+  };
+
+  const openSuiteModal = (suite: CuratedDocumentSuite) => {
+    setError('');
+    const initialAnswers: Record<string, string> = {};
+    suite.intakeFields.forEach(field => {
+      initialAnswers[field.key] = field.type === 'select' && field.options?.[0] ? field.options[0] : '';
+    });
+    setIntakeAnswers(initialAnswers);
+    setSelectedSuite(suite);
+  };
+
+  const handleSubmitCuratedRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSuite) return;
+
+    for (const field of selectedSuite.intakeFields) {
+      if (field.required && !(intakeAnswers[field.key] || '').trim()) {
+        setError(`Please complete "${field.label}" before submitting your document request.`);
+        return;
+      }
+    }
+
+    const prefill = buildDocumentRequestPrefill({
+      suite: selectedSuite,
+      workspaceName: workspace.name,
+      answers: intakeAnswers,
+      brandTokensSummary,
+    });
+
+    const requestedTitle = selectedSuite.title;
+    setSelectedSuite(null);
+    if (onRequestProduction) {
+      onRequestProduction(prefill);
+      showNotice(`Prepared curated brief for "${requestedTitle}" with your brand tokens attached.`);
+    } else if (onRequestCollateral) {
+      onRequestCollateral();
+    }
   };
 
   const resetDocForm = () => {
@@ -169,94 +233,62 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
     });
   };
 
-  const persistBrandDoc = async (payload: {
-    type: DocumentType;
-    title: string;
-    referenceNo: string;
-    date: string;
-    recipientName: string;
-    recipientOrg?: string;
-    recipientEmail?: string;
-    projectId?: string;
-    subject?: string;
-    bodyContent: string;
-    notes?: string;
-    status: 'Draft' | 'Under Review' | 'Approved' | 'Issued';
-  }) => {
-    if (isCommercialDocumentType(payload.type)) {
-      throw new Error(
-        'Commercial invoices, quotes, and proposals cannot be created inside Brand Documents. KeedoHub Admin issues commercial records under Billing & Agreements.',
-      );
-    }
-    const cleanTitle = payload.title.trim().slice(0, 160);
-    if (!cleanTitle) throw new Error('Document title is required.');
-
-    const now = new Date().toISOString();
-    const docData = {
-      workspaceId: workspace.id,
-      library: 'brand' as const,
-      type: payload.type,
-      title: cleanTitle,
-      referenceNo:
-        payload.referenceNo.trim() ||
-        `BRD-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-      date: payload.date || now.slice(0, 10),
-      recipientName: payload.recipientName.trim() || workspace.name,
-      recipientOrg: payload.recipientOrg?.trim() || workspace.name,
-      recipientEmail: payload.recipientEmail?.trim() || clientProfile?.email || '',
-      ...(payload.projectId ? { projectId: payload.projectId } : {}),
-      authorName: accountName,
-      authorRole: 'Brand Workspace Owner',
-      status: payload.status,
-      subject: payload.subject?.trim() || cleanTitle,
-      bodyContent: payload.bodyContent.slice(0, 20000),
-      ...(payload.notes?.trim() ? { notes: payload.notes.trim().slice(0, 1000) } : {}),
-      updatedAt: now,
-    };
-
-    if (editingId) {
-      await updateDoc(doc(db, 'workspaces', workspace.id, 'documents', editingId), docData);
-      showNotice(`Updated "${cleanTitle}".`);
-      resetDocForm();
-    } else {
-      await addDoc(collection(db, 'workspaces', workspace.id, 'documents'), {
-        ...docData,
-        createdAt: now,
-      });
-      showNotice(`Saved "${cleanTitle}" to Brand & Business Docs.`);
-    }
-  };
-
-  const handleSaveVaultDoc = async (e: React.FormEvent) => {
+  const handleSaveVaultBrief = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError('');
     setNotice('');
     try {
-      await persistBrandDoc(docForm);
-      if (!editingId) resetDocForm();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSaving(false);
-    }
-  };
+      if (isCommercialDocumentType(docForm.type)) {
+        throw new Error(
+          'Commercial invoices, quotes, and proposals are governed in Billing & Agreements.',
+        );
+      }
+      const cleanTitle = docForm.title.trim().slice(0, 160);
+      if (!cleanTitle) throw new Error('Document brief title is required.');
 
-  const handleSaveCollateralRecord = async (collateral: CollateralSavePayload) => {
-    setSaving(true);
-    setError('');
-    setNotice('');
-    try {
-      await persistBrandDoc({
-        type: collateral.type,
-        title: collateral.title,
-        referenceNo: collateral.referenceNo,
-        date: new Date().toISOString().slice(0, 10),
-        recipientName: collateral.recipientName,
-        subject: collateral.subject || collateral.title,
-        bodyContent: collateral.bodyContent,
-        status: 'Approved',
-      });
+      const safeStatus: 'Draft' | 'Under Review' | 'Archived' = CLIENT_DOC_STATUSES.includes(docForm.status)
+        ? docForm.status
+        : 'Draft';
+      const now = new Date().toISOString();
+      const docData = {
+        workspaceId: workspace.id,
+        library: 'brand' as const,
+        type: docForm.type,
+        title: cleanTitle,
+        referenceNo:
+          docForm.referenceNo.trim() ||
+          `BRD-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
+        date: docForm.date || now.slice(0, 10),
+        recipientName: docForm.recipientName.trim() || workspace.name,
+        recipientOrg: docForm.recipientOrg?.trim() || workspace.name,
+        recipientEmail: docForm.recipientEmail?.trim() || clientProfile?.email || '',
+        ...(docForm.projectId ? { projectId: docForm.projectId } : {}),
+        authorName: accountName,
+        authorRole: 'Brand Workspace Owner',
+        status: safeStatus,
+        subject: docForm.subject?.trim() || cleanTitle,
+        bodyContent: docForm.bodyContent.slice(0, 20000),
+        ...(docForm.notes?.trim() ? { notes: docForm.notes.trim().slice(0, 1000) } : {}),
+        updatedAt: now,
+      };
+
+      if (editingId) {
+        const target = brandSafeDocs.find(d => d.id === editingId);
+        if (target && isAdminApprovedDocument(target)) {
+          throw new Error('Admin-approved official documents cannot be edited.');
+        }
+        await updateDoc(doc(db, 'workspaces', workspace.id, 'documents', editingId), docData);
+        showNotice(`Updated brief "${cleanTitle}".`);
+        resetDocForm();
+      } else {
+        await addDoc(collection(db, 'workspaces', workspace.id, 'documents'), {
+          ...docData,
+          createdAt: now,
+        });
+        showNotice(`Saved brief "${cleanTitle}" (${safeStatus}).`);
+        resetDocForm();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -265,14 +297,14 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
   };
 
   const handleDeleteDoc = async (docItem: CorporateDocument) => {
-    if (isLegacyCommercialWorkspaceDoc(docItem)) {
-      setError('Legacy commercial invoices and proposals are read-only here.');
+    if (isLegacyCommercialWorkspaceDoc(docItem) || isAdminApprovedDocument(docItem)) {
+      setError('Admin-approved official documents are locked and cannot be deleted.');
       return;
     }
     setError('');
     try {
       await deleteDoc(doc(db, 'workspaces', workspace.id, 'documents', docItem.id));
-      showNotice(`Removed "${docItem.title}".`);
+      showNotice(`Removed brief "${docItem.title}".`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -295,28 +327,22 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { id: 'vault' as const, label: `Brand Vault (${brandSafeDocs.length})`, icon: FilePlus2 },
-            { id: 'business-cards' as const, label: 'Business Cards', icon: CreditCard },
-            { id: 'staff-ids' as const, label: 'Staff ID Cards', icon: BadgeCheck },
-            { id: 'email-signatures' as const, label: 'Email Signatures', icon: Mail },
-          ].map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSubTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
-                  subTab === tab.id
-                    ? 'bg-white text-black font-semibold'
-                    : 'border border-[#262626] bg-[#121212] text-neutral-400 hover:text-white'
-                }`}
-              >
-                <Icon size={13} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+            { id: 'catalog' as const, label: `Curated Brand Suites (${CURATED_BRAND_DOCUMENTS.length})` },
+            { id: 'vault' as const, label: `Approved Vault & Briefs (${brandSafeDocs.length})` },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
+                subTab === tab.id
+                  ? 'bg-white text-black font-semibold'
+                  : 'border border-[#262626] bg-[#121212] text-neutral-400 hover:text-white'
+              }`}
+            >
+              <span>{tab.label}</span>
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -330,14 +356,6 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
               <span>Brand &amp; Industry Packs</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => generateBrandGuidelinesPdf(buildGuidelinesPayload(workspace), workspace)}
-            className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0"
-          >
-            <ArrowDownToLine size={13} />
-            <span>Brand Guidelines PDF</span>
-          </button>
           {onOpenBrandIdentity && (
             <button
               type="button"
@@ -354,10 +372,45 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
               onClick={onRequestCollateral}
               className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0"
             >
-              <Plus size={13} />
-              <span>Request Collateral</span>
+              <Send size={13} />
+              <span>Request Custom Collateral</span>
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Live Workspace Brand Tokens & Governance Context */}
+      <div className="rounded-lg border border-[#262626] bg-[#0B0B0E] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <ShieldCheck size={18} className="text-[#FF1E1E] shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs font-semibold text-white">
+              Executive Brand Documents &amp; Stationery — Crafted &amp; Approved by KeedoHub Studio
+            </p>
+            <p className="mt-0.5 text-xs text-neutral-400">
+              Your Brand Tokens ({brandTokensSummary}) attach automatically to every company profile, brand book, pitch deck, or stationery brief you submit.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            title={`Primary: ${workspace.brand?.primaryColor || '#FF1E1E'}`}
+            className="h-5 w-5 rounded border border-white/20"
+            style={{ backgroundColor: workspace.brand?.primaryColor || '#FF1E1E' }}
+          />
+          <span
+            title={`Secondary: ${workspace.brand?.secondaryColor || '#0D0D10'}`}
+            className="h-5 w-5 rounded border border-white/20"
+            style={{ backgroundColor: workspace.brand?.secondaryColor || '#0D0D10' }}
+          />
+          <span
+            title={`Accent: ${workspace.brand?.accentColor || '#FFFFFF'}`}
+            className="h-5 w-5 rounded border border-white/20"
+            style={{ backgroundColor: workspace.brand?.accentColor || '#FFFFFF' }}
+          />
+          <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+            {approvedDocs.length} Admin-Approved
+          </span>
         </div>
       </div>
 
@@ -394,178 +447,339 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
         </div>
       )}
 
+      {/* SUBTAB 1: CURATED BRAND DOCUMENT CATALOG */}
+      {subTab === 'catalog' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {suiteCategories.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`rounded px-2.5 py-1 text-[11px] font-mono whitespace-nowrap transition-colors ${
+                    categoryFilter === cat
+                      ? 'bg-[#FF1E1E] text-white font-semibold'
+                      : 'border border-[#262626] bg-[#121212] text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <label className="relative">
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
+              <input
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search brand suites…"
+                className="w-52 rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+              />
+            </label>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {filteredSuites.map(suite => {
+              const spreadUrl = buildDocumentSpreadSvgDataUrl(suite, workspace.name, {
+                primary: workspace.brand?.secondaryColor || '#0D0D10',
+                accent: workspace.brand?.primaryColor || '#FF1E1E',
+              });
+              return (
+                <article
+                  key={suite.id}
+                  className="flex flex-col overflow-hidden rounded-lg border border-[#242424] bg-[#0E0E10] hover:border-[#3A3A3A] transition-colors"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openSuiteModal(suite)}
+                    className="group relative aspect-[1200/820] w-full overflow-hidden border-b border-[#1E1E1E] bg-[#070709] text-left"
+                  >
+                    <img
+                      src={spreadUrl}
+                      alt={`${suite.title} spread preview`}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute right-2.5 top-2.5 rounded border border-white/15 bg-black/75 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-neutral-200">
+                      {suite.pageCountLabel}
+                    </span>
+                  </button>
+
+                  <div className="flex flex-1 flex-col p-4 space-y-3">
+                    <div>
+                      <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#FF1E1E]">
+                        {suite.category} · {suite.turnaroundHint}
+                      </p>
+                      <h4 className="mt-1 text-base font-bold text-white leading-snug">{suite.title}</h4>
+                      <p className="mt-1 text-xs text-neutral-400 leading-relaxed">{suite.subtitle}</p>
+                    </div>
+
+                    <ul className="space-y-1 border-t border-[#1A1A1A] pt-2.5 text-[11px] text-neutral-300">
+                      {suite.includedSections.slice(0, 3).map(sec => (
+                        <li key={sec} className="flex items-start gap-1.5">
+                          <CheckCircle2 size={12} className="text-emerald-400 shrink-0 mt-0.5" />
+                          <span>{sec}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-[#1A1A1A]">
+                      <span className="text-[10px] font-mono text-neutral-500">
+                        {suite.formats.join(' · ')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openSuiteModal(suite)}
+                        className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0"
+                      >
+                        <Eye size={13} />
+                        <span>Inspect &amp; Request</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* SUBTAB 2: APPROVED VAULT & WORKING BRIEFS */}
       {subTab === 'vault' && (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(310px,.75fr)]">
-          <section className={panelClass}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1A1A] pb-4 mb-4">
-              <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">
-                  Brand OS · Document Vault
-                </p>
-                <h3 className="mt-1 text-lg font-bold text-white">Company Profiles, Letters &amp; Collateral</h3>
-                <p className="mt-0.5 text-xs text-neutral-400">
-                  Non-commercial brand dossiers, executive correspondence, and saved print collateral specs for {workspace.name}.
-                </p>
-              </div>
+          <div className="space-y-5">
+            <section className={panelClass}>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1A1A] pb-4 mb-4">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400">
+                    Admin-Approved &amp; Issued Brand Vault
+                  </p>
+                  <h3 className="mt-1 text-lg font-bold text-white">
+                    Official Brand Documents &amp; Collateral ({filteredApprovedDocs.length})
+                  </h3>
+                  <p className="mt-0.5 text-xs text-neutral-400">
+                    Company profiles, brand guidelines books, pitch decks, and print stationery approved by KeedoHub Studio.
+                  </p>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  aria-label="Filter brand documents by type"
-                  value={typeFilter}
-                  onChange={e => setTypeFilter(e.target.value)}
-                  className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
-                >
-                  <option value="All">All types</option>
-                  {BRAND_DOCUMENT_TYPE_OPTIONS.map(opt => (
-                    <option key={opt.type} value={opt.type}>
-                      {opt.label}
-                    </option>
-                  ))}
-                  <option value="staff_id_card">Staff ID Card Record</option>
-                </select>
-                <label className="relative">
-                  <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-                  <input
-                    value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
-                    placeholder="Search brand docs…"
-                    className="w-44 rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
-                  />
-                </label>
-              </div>
-            </div>
-
-            {filteredDocs.length === 0 ? (
-              <div className="rounded border border-dashed border-[#2C2C2C] p-8 text-center space-y-3">
-                <p className="text-sm text-neutral-400">
-                  No brand documents created yet. Draft a company profile, official business letter, or generate print business cards and signatures.
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSubTab('business-cards')}
-                    className="rounded border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter brand documents by type"
+                    value={typeFilter}
+                    onChange={e => setTypeFilter(e.target.value)}
+                    className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
                   >
-                    Design Business Cards
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSubTab('email-signatures')}
-                    className="rounded border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
-                  >
-                    Generate Email Signature
-                  </button>
+                    <option value="All">All types</option>
+                    {BRAND_DOCUMENT_TYPE_OPTIONS.map(opt => (
+                      <option key={opt.type} value={opt.type}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <label className="relative">
+                    <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
+                    <input
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      placeholder="Search vault…"
+                      className="w-40 rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                    />
+                  </label>
                 </div>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredDocs.map(item => (
-                  <article key={item.id} className="rounded-lg border border-[#252525] bg-[#111] p-4 space-y-2.5">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h4 className="font-semibold text-white truncate">{item.title}</h4>
-                        <p className="mt-1 text-[11px] font-mono text-neutral-500 tabular-nums">
-                          {item.type.replaceAll('_', ' ')} · {item.referenceNo} · {item.date} · {item.status}
-                        </p>
+
+              {filteredApprovedDocs.length === 0 ? (
+                <div className="rounded border border-dashed border-[#2C2C2C] p-6 text-center space-y-2.5">
+                  <p className="text-sm text-neutral-400">
+                    No Admin-approved brand documents issued yet. Request a curated brand document suite to begin production.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubTab('catalog')}
+                    className="rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
+                  >
+                    Browse Curated Brand Suites
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredApprovedDocs.map(item => (
+                    <article
+                      key={item.id}
+                      className="rounded-lg border border-emerald-500/25 bg-[#0F1411] p-4 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-mono uppercase text-emerald-300">
+                              <Lock size={10} />
+                              {item.status}
+                            </span>
+                            <h4 className="font-semibold text-white truncate">{item.title}</h4>
+                          </div>
+                          <p className="mt-1 text-[11px] font-mono text-neutral-400 tabular-nums">
+                            {item.type.replaceAll('_', ' ')} · {item.referenceNo} · {item.date}
+                          </p>
+                        </div>
                       </div>
-                      <select
-                        aria-label={`Status for ${item.title}`}
-                        value={item.status}
-                        onChange={e =>
-                          void updateDoc(doc(db, 'workspaces', workspace.id, 'documents', item.id), {
-                            status: e.target.value,
-                            updatedAt: new Date().toISOString(),
-                          })
-                        }
-                        className="rounded border border-[#2E2E2E] bg-[#141414] px-2 py-1 text-xs text-neutral-300"
-                      >
-                        {NON_COMMERCIAL_STATUSES.map(st => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
 
-                    <p className="line-clamp-3 whitespace-pre-wrap text-xs text-neutral-300 leading-relaxed">
-                      {item.bodyContent}
-                    </p>
+                      <p className="line-clamp-3 whitespace-pre-wrap text-xs text-neutral-300 leading-relaxed">
+                        {item.bodyContent}
+                      </p>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1D1D1D]">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewDoc(item)}
-                        className="rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
-                      >
-                        Preview
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(item.id);
-                          setDocForm({
-                            type: item.type,
-                            title: item.title,
-                            referenceNo: item.referenceNo || '',
-                            date: item.date || new Date().toISOString().slice(0, 10),
-                            recipientName: item.recipientName || '',
-                            recipientOrg: item.recipientOrg || '',
-                            recipientEmail: item.recipientEmail || '',
-                            projectId: item.projectId || '',
-                            subject: item.subject || '',
-                            bodyContent: item.bodyContent || '',
-                            notes: item.notes || '',
-                            status:
-                              NON_COMMERCIAL_STATUSES.includes(item.status as typeof NON_COMMERCIAL_STATUSES[number])
-                                ? (item.status as typeof NON_COMMERCIAL_STATUSES[number])
-                                : 'Draft',
-                          });
-                        }}
-                        className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1 text-xs text-white"
-                      >
-                        <Pencil size={12} />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => generateCorporateDocumentPdf(item, workspace)}
-                        className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-300 hover:text-white"
-                      >
-                        <ArrowDownToLine size={12} />
-                        <span>PDF</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          downloadText(
-                            `${item.referenceNo || item.title}.txt`,
-                            `${workspace.name}\n${item.title}\n${item.referenceNo} · ${item.date}\n\n${item.bodyContent}`,
-                          )
-                        }
-                        className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-300 hover:text-white"
-                      >
-                        <ArrowDownToLine size={12} />
-                        <span>TXT</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteDoc(item)}
-                        className="ml-auto inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-red-300"
-                      >
-                        <Trash2 size={12} />
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-500/15">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDoc(item)}
+                          className="rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
+                        >
+                          Inspect
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => generateCorporateDocumentPdf(item, workspace)}
+                          className="inline-flex items-center gap-1 rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+                        >
+                          <ArrowDownToLine size={12} />
+                          <span>Download Approved PDF</span>
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Working Briefs */}
+            <section className={panelClass}>
+              <div className="border-b border-[#1A1A1A] pb-3 mb-4">
+                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">
+                  Brand Brief Notes &amp; Submissions
+                </p>
+                <h3 className="mt-1 text-base font-bold text-white">
+                  Working Briefs &amp; Copy Drafts ({filteredDraftDocs.length})
+                </h3>
+                <p className="mt-0.5 text-xs text-neutral-400">
+                  Store copy, staff rosters, and brochure content for Admin production. Approved print/PDF files are issued exclusively by Admin.
+                </p>
               </div>
-            )}
-          </section>
 
-          <form onSubmit={handleSaveVaultDoc} className={`${panelClass} h-fit space-y-3`}>
+              {filteredDraftDocs.length === 0 ? (
+                <p className="text-xs text-neutral-500 py-4 text-center">
+                  No working document briefs saved yet. Use the form on the right or submit a Curated Brand Suite request.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {filteredDraftDocs.map(item => {
+                    const safeVal = CLIENT_DOC_STATUSES.includes(
+                      item.status as (typeof CLIENT_DOC_STATUSES)[number],
+                    )
+                      ? item.status
+                      : 'Draft';
+                    return (
+                      <article key={item.id} className="rounded-lg border border-[#252525] bg-[#111] p-4 space-y-2.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="font-semibold text-white truncate">{item.title}</h4>
+                            <p className="mt-1 text-[11px] font-mono text-neutral-500 tabular-nums">
+                              {item.type.replaceAll('_', ' ')} · {item.referenceNo} · {item.date} · {safeVal}
+                            </p>
+                          </div>
+                          <select
+                            aria-label={`Brief status for ${item.title}`}
+                            value={safeVal}
+                            onChange={e =>
+                              void updateDoc(doc(db, 'workspaces', workspace.id, 'documents', item.id), {
+                                status: e.target.value,
+                                updatedAt: new Date().toISOString(),
+                              })
+                            }
+                            className="rounded border border-[#2E2E2E] bg-[#141414] px-2 py-1 text-xs text-neutral-300"
+                          >
+                            {CLIENT_DOC_STATUSES.map(st => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <p className="line-clamp-3 whitespace-pre-wrap text-xs text-neutral-300 leading-relaxed">
+                          {item.bodyContent}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1D1D1D]">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc(item)}
+                            className="rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
+                          >
+                            Preview
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingId(item.id);
+                              setDocForm({
+                                type: item.type,
+                                title: item.title,
+                                referenceNo: item.referenceNo || '',
+                                date: item.date || new Date().toISOString().slice(0, 10),
+                                recipientName: item.recipientName || '',
+                                recipientOrg: item.recipientOrg || '',
+                                recipientEmail: item.recipientEmail || '',
+                                projectId: item.projectId || '',
+                                subject: item.subject || '',
+                                bodyContent: item.bodyContent || '',
+                                notes: item.notes || '',
+                                status: safeVal as 'Draft' | 'Under Review' | 'Archived',
+                              });
+                            }}
+                            className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1 text-xs text-white"
+                          >
+                            <Pencil size={12} />
+                            <span>Edit</span>
+                          </button>
+                          {onRequestProduction && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onRequestProduction({
+                                  title: `${workspace.name} — Produce Document: ${item.title}`.slice(0, 160),
+                                  category: 'Brand Identity',
+                                  description: `Produce studio-approved PDF from brand brief "${item.title}" (${item.referenceNo}).\nBrand Tokens: ${brandTokensSummary}\n\n${item.bodyContent.slice(0, 1200)}`,
+                                  requirements: 'Admin-typeset with workspace brand identity, QA check, and issue final Approved PDF.',
+                                  intendedUse: item.subject || item.title,
+                                  requiredDeliverables: [`Approved PDF: ${item.title}`],
+                                  packagingSpec: 'PDF',
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/40 bg-[#FF1E1E]/10 px-2.5 py-1 text-xs text-red-200 hover:bg-[#FF1E1E] hover:text-white"
+                            >
+                              <Send size={12} />
+                              <span>Request Production</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteDoc(item)}
+                            className="ml-auto inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-red-300"
+                          >
+                            <Trash2 size={12} />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <form onSubmit={handleSaveVaultBrief} className={`${panelClass} h-fit space-y-3`}>
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-white">
-                {editingId ? 'Edit Brand Document' : 'New Brand Document'}
+                {editingId ? 'Edit Brand Brief' : 'Save Working Brand Brief'}
               </h3>
               {editingId && (
                 <button
@@ -595,13 +809,13 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
             </label>
 
             <label className="block">
-              <span className={labelClass}>Title</span>
+              <span className={labelClass}>Brief Title</span>
               <input
                 required
                 maxLength={160}
                 value={docForm.title}
                 onChange={e => setDocForm(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="e.g. Executive Brand Overview 2026"
+                placeholder="e.g. Executive Brand Overview Copy"
                 className={fieldClass}
               />
             </label>
@@ -627,16 +841,6 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
               </label>
             </div>
 
-            <label className="block">
-              <span className={labelClass}>Recipient / Partner</span>
-              <input
-                value={docForm.recipientName}
-                onChange={e => setDocForm(prev => ({ ...prev, recipientName: e.target.value }))}
-                placeholder="Recipient name or department"
-                className={fieldClass}
-              />
-            </label>
-
             {projects.length > 0 && (
               <label className="block">
                 <span className={labelClass}>Linked Project</span>
@@ -656,30 +860,30 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
             )}
 
             <label className="block">
-              <span className={labelClass}>Content</span>
+              <span className={labelClass}>Brief Copy / Specs / Roster</span>
               <textarea
                 required
                 rows={7}
                 value={docForm.bodyContent}
                 onChange={e => setDocForm(prev => ({ ...prev, bodyContent: e.target.value }))}
-                placeholder="Write brand narrative, letter body, meeting agenda, or handover checklist…"
+                placeholder="Write company copy, team roster details for stationery, or proposal points for Admin studio design…"
                 className={fieldClass}
               />
             </label>
 
             <label className="block">
-              <span className={labelClass}>Status</span>
+              <span className={labelClass}>Brief Workflow Status</span>
               <select
                 value={docForm.status}
                 onChange={e =>
                   setDocForm(prev => ({
                     ...prev,
-                    status: e.target.value as typeof NON_COMMERCIAL_STATUSES[number],
+                    status: e.target.value as (typeof CLIENT_DOC_STATUSES)[number],
                   }))
                 }
                 className={fieldClass}
               >
-                {NON_COMMERCIAL_STATUSES.map(st => (
+                {CLIENT_DOC_STATUSES.map(st => (
                   <option key={st} value={st}>
                     {st}
                   </option>
@@ -693,22 +897,143 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
               className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-50"
             >
               <FilePlus2 size={15} />
-              <span>{saving ? 'Saving…' : editingId ? 'Update Document' : 'Save to Brand Vault'}</span>
+              <span>{saving ? 'Saving…' : editingId ? 'Update Brief' : 'Save Brand Brief'}</span>
             </button>
           </form>
         </div>
       )}
 
-      {subTab === 'business-cards' && (
-        <BusinessCardDesigner workspace={workspace} onSaveRecord={handleSaveCollateralRecord} />
-      )}
+      {/* Curated Brand Document Spread & Brief Intake Modal */}
+      {selectedSuite && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#2C2C2C] bg-[#0B0B0D] p-5 sm:p-6 space-y-5">
+            <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
+                  {selectedSuite.audience} Document Suite · {selectedSuite.category}
+                </p>
+                <h3 className="mt-1 text-xl font-bold text-white">{selectedSuite.title}</h3>
+                <p className="mt-1 text-xs text-neutral-400">{selectedSuite.purpose}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedSuite(null)}
+                aria-label="Close suite details"
+                className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+              >
+                <X size={16} />
+              </button>
+            </div>
 
-      {subTab === 'staff-ids' && (
-        <StaffIdCardDesigner workspace={workspace} onSaveRecord={handleSaveCollateralRecord} />
-      )}
+            <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="space-y-4">
+                <div className="overflow-hidden rounded-lg border border-[#252525] bg-[#060608]">
+                  <img
+                    src={buildDocumentSpreadSvgDataUrl(selectedSuite, workspace.name, {
+                      primary: workspace.brand?.secondaryColor || '#0D0D10',
+                      accent: workspace.brand?.primaryColor || '#FF1E1E',
+                    })}
+                    alt={`${selectedSuite.title} spread preview`}
+                    className="w-full h-auto"
+                  />
+                </div>
 
-      {subTab === 'email-signatures' && (
-        <EmailSignatureDesigner workspace={workspace} onSaveRecord={handleSaveCollateralRecord} />
+                <div className="rounded-lg border border-[#222] bg-[#111114] p-4 space-y-2.5">
+                  <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-neutral-400">
+                    Included Document Architecture ({selectedSuite.pageCountLabel})
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-neutral-200">
+                    {selectedSuite.includedSections.map(section => (
+                      <li key={section} className="flex items-start gap-2">
+                        <CheckCircle2 size={13} className="text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{section}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="pt-2 border-t border-[#1D1D22] text-[11px] font-mono text-neutral-400">
+                    Brand Context Attached: {brandTokensSummary}
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSubmitCuratedRequest} className="space-y-3 rounded-lg border border-[#222] bg-[#101013] p-4">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-emerald-400">
+                    Production Intake Brief
+                  </p>
+                  <h4 className="mt-1 text-sm font-bold text-white">
+                    Customize Details for Studio Design
+                  </h4>
+                  <p className="mt-0.5 text-xs text-neutral-400">
+                    Your brand palette and typography attach automatically. Submit your copy and scope for KeedoHub Studio to craft and QA-approve.
+                  </p>
+                </div>
+
+                {selectedSuite.intakeFields.map(field => (
+                  <label key={field.key} className="block">
+                    <span className={labelClass}>
+                      {field.label} {field.required ? '*' : ''}
+                    </span>
+                    {field.type === 'select' ? (
+                      <select
+                        required={field.required}
+                        value={intakeAnswers[field.key] || ''}
+                        onChange={e =>
+                          setIntakeAnswers(prev => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        className={fieldClass}
+                      >
+                        {(field.options || []).map(opt => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    ) : field.type === 'textarea' ? (
+                      <textarea
+                        required={field.required}
+                        rows={3}
+                        value={intakeAnswers[field.key] || ''}
+                        onChange={e =>
+                          setIntakeAnswers(prev => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        placeholder={field.placeholder}
+                        className={fieldClass}
+                      />
+                    ) : (
+                      <input
+                        required={field.required}
+                        value={intakeAnswers[field.key] || ''}
+                        onChange={e =>
+                          setIntakeAnswers(prev => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        placeholder={field.placeholder}
+                        className={fieldClass}
+                      />
+                    )}
+                  </label>
+                ))}
+
+                <div className="pt-2 flex flex-wrap justify-end gap-2 border-t border-[#1E1E1E]">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSuite(null)}
+                    className="rounded border border-[#333] px-3 py-2 text-xs text-neutral-300 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                  >
+                    <Send size={13} />
+                    <span>Submit Document Request to Studio</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Preview Modal */}
@@ -718,7 +1043,7 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
             <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
-                  {previewDoc.type.replaceAll('_', ' ')} · {previewDoc.referenceNo}
+                  {previewDoc.type.replaceAll('_', ' ')} · {previewDoc.referenceNo} · {previewDoc.status}
                 </p>
                 <h3 className="mt-1 text-lg font-bold text-white">{previewDoc.title}</h3>
                 <p className="mt-1 text-xs text-neutral-400">
@@ -738,14 +1063,21 @@ export const BrandDocumentLibrary: React.FC<BrandDocumentLibraryProps> = ({
               {previewDoc.bodyContent}
             </div>
             <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[#1E1E1E]">
-              <button
-                type="button"
-                onClick={() => generateCorporateDocumentPdf(previewDoc, workspace)}
-                className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
-              >
-                <ArrowDownToLine size={13} />
-                <span>Download PDF</span>
-              </button>
+              {isAdminApprovedDocument(previewDoc) ? (
+                <button
+                  type="button"
+                  onClick={() => generateCorporateDocumentPdf(previewDoc, workspace)}
+                  className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                >
+                  <ArrowDownToLine size={13} />
+                  <span>Download Approved PDF</span>
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded border border-[#2A2A2A] bg-[#141414] px-3 py-2 text-xs text-neutral-400">
+                  <Lock size={12} />
+                  <span>PDF downloads unlock once Admin approves &amp; issues this document</span>
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}

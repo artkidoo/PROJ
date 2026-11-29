@@ -189,6 +189,8 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                       ? billingFreq
                       : plan.billingFrequencies[0] || 'Monthly';
                     const termPrice = resolvePlanPriceForFrequency(plan, effectiveFreq);
+                    const reqCap = plan.requestAllowancePerPeriod ?? 3;
+                    const crCap = plan.productionCreditsPerPeriod ?? 60;
                     return (
                       <article
                         key={plan.id}
@@ -204,9 +206,7 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                               {plan.audience} · {plan.tierName}
                             </span>
                             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-                              {plan.downloadLimitPerPeriod < 0
-                                ? 'Unlimited Downloads'
-                                : `${plan.downloadLimitPerPeriod} Downloads / Cycle`}
+                              {plan.requestPriority || 'Standard'} Queue
                             </span>
                           </div>
                           <h3 className="text-2xl font-bold text-white tracking-tight">{plan.name}</h3>
@@ -218,6 +218,32 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                             </span>
                           </p>
                           <p className="text-sm text-neutral-400 leading-6">{plan.description}</p>
+                          <div className="border-t border-[#1D1D1D] pt-3 space-y-1 text-xs font-mono tabular-nums text-neutral-300">
+                            <div className="flex items-center justify-between">
+                              <span className="text-neutral-500">Requests / Cycle</span>
+                              <span className="text-white">{reqCap < 0 ? 'Unlimited' : reqCap}</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-neutral-500">Production Credits</span>
+                              <span className="text-white">{crCap < 0 ? 'Unlimited' : crCap}</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-neutral-500">Hub Downloads</span>
+                              <span className="text-white">
+                                {plan.downloadLimitPerPeriod < 0 ? 'Unlimited' : `${plan.downloadLimitPerPeriod}/cycle`}
+                              </span>
+                            </div>
+                            {plan.turnaroundGuidance && (
+                              <p className="pt-1 font-sans text-[11px] text-neutral-400">
+                                Turnaround: {plan.turnaroundGuidance}
+                              </p>
+                            )}
+                            {plan.revisionPolicy && (
+                              <p className="font-sans text-[11px] text-neutral-500">
+                                Revisions: {plan.revisionPolicy}
+                              </p>
+                            )}
+                          </div>
                           {plan.serviceBenefits.length > 0 && (
                             <ul className="space-y-2 border-t border-[#1D1D1D] pt-4">
                               {plan.serviceBenefits.slice(0, 5).map(item => (

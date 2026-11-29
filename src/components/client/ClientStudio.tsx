@@ -36,13 +36,10 @@ import {
   Sparkles,
   Trash2,
   Upload,
-  Wand2,
   X,
 } from 'lucide-react';
-import type { CreativeStarterParams } from '../../types/creativeProduction';
 import {
   BrandAsset,
-  BrandGuidelinesData,
   BrandWorkspaceProfile,
   ClientProfile,
   ClientProject,
@@ -55,7 +52,7 @@ import {
   Workspace,
 } from '../../types';
 import { normalizeAccountType } from '../../lib/accountNormalization';
-import { db, functions, storage } from '../../lib/firebase';
+import { db, functions, storage, stripUndefined } from '../../lib/firebase';
 import { deriveClientInvoiceStatus, formatMoney } from '../../lib/financeDocuments';
 import { isInternalStoragePath } from '../../lib/productionPromotion';
 import {
@@ -70,10 +67,29 @@ import {
   ProductionRequestPrefill,
 } from '../../lib/clientOS';
 import {
-  generateBrandGuidelinesPdf,
+  ARTIST_CAREER_STAGES,
+  ARTIST_CREATIVE_GOALS,
+  ARTIST_CREATIVE_ROLES,
+  ARTIST_GENRES,
+  ARTIST_PLATFORMS,
+  ARTIST_RELEASE_FORMATS,
+  BRAND_BUSINESS_TYPES,
+  BRAND_CREATIVE_GOALS,
+  BRAND_INDUSTRY_VERTICALS,
+  BRAND_PLATFORMS,
+  BRAND_STAGES,
+  isGospelOrWorshipArtist,
+  normalizeBrandIndustryVertical,
+} from '../../lib/industryTaxonomy';
+import {
   generateCommercialInvoicePdf,
   generateCommercialProposalPdf,
 } from '../../utils/pdfGenerator';
+import {
+  computeCreativeDepartmentUsageSummary,
+  estimateProductionRequestCreditCost,
+} from '../../lib/subscriptions';
+import { safeExternalUrl } from '../../lib/websiteCms';
 import { ArtistDocumentLibrary } from './ArtistDocumentLibrary';
 import { BrandDocumentLibrary } from './BrandDocumentLibrary';
 
@@ -207,6 +223,15 @@ export interface StudioDocument {
 interface ArtistProfileForm {
   biography: string;
   genre: string;
+  secondaryGenres: string[];
+  primaryRole: string;
+  creativeRoles: string[];
+  careerStage: string;
+  preferredReleaseFormats: string[];
+  targetPlatforms: string[];
+  creativeGoals: string[];
+  ministryAffiliation: string;
+  worshipStyle: string;
   profileImageUrl: string;
   profileImagePath?: string;
   coverImageUrl?: string;
@@ -247,13 +272,21 @@ interface ClientStudioProps {
   isArtistOverride?: boolean;
   onNavigateSection?: (section: ClientStudioSection | 'creative-hub' | 'studio' | 'projects' | 'deliverables' | 'requests' | 'billing') => void;
   onRequestProduction?: (prefill: ProductionRequestPrefill) => void;
-  onOpenInStudio?: (starter: CreativeStarterParams) => void;
   onPayInvoice?: (invoice: InvoiceRecord) => void;
 }
 
 const EMPTY_ARTIST_PROFILE: ArtistProfileForm = {
   biography: '',
   genre: '',
+  secondaryGenres: [],
+  primaryRole: 'Recording Artist',
+  creativeRoles: [],
+  careerStage: '',
+  preferredReleaseFormats: [],
+  targetPlatforms: [],
+  creativeGoals: [],
+  ministryAffiliation: '',
+  worshipStyle: '',
   profileImageUrl: '',
   profileImagePath: '',
   coverImageUrl: '',
@@ -273,6 +306,13 @@ const EMPTY_BRAND_PROFILE: BrandWorkspaceProfile = {
   description: '',
   industry: '',
   businessCategory: '',
+  secondaryIndustries: [],
+  businessType: '',
+  businessStage: '',
+  targetAudience: '',
+  primaryPlatforms: [],
+  creativeGoals: [],
+  organizationTagline: '',
   website: '',
   contactEmail: '',
   contactPhone: '',
@@ -364,7 +404,6 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
   isArtistOverride,
   onNavigateSection,
   onRequestProduction,
-  onOpenInStudio,
   onPayInvoice,
 }) => {
   const [artistProfile, setArtistProfile] = useState<ArtistProfileForm>(EMPTY_ARTIST_PROFILE);
@@ -373,6 +412,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
   const [workspaceName, setWorkspaceName] = useState(workspace.name);
   const [profileImagePreview, setProfileImagePreview] = useState('');
   const [profileImageFailed, setProfileImageFailed] = useState(false);
+  const [coverImagePreview, setCoverImagePreview] = useState('');
   const [failedReleaseCoverIds, setFailedReleaseCoverIds] = useState<Record<string, boolean>>({});
   const [failedAssetIds, setFailedAssetIds] = useState<Record<string, boolean>>({});
   const [failedDeliverableIds, setFailedDeliverableIds] = useState<Record<string, boolean>>({});
@@ -420,7 +460,8 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
   // Content engine / content studio state
   const [contentEditingId, setContentEditingId] = useState('');
-  const [contentViewMode, setContentViewMode] = useState<'list' | 'schedule'>('list');
+  const [contentViewMode, setContentViewMode] = useState<'list' | 'schedule' | 'monthly'>('list');
+  const [plannedMonth, setPlannedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [contentPhaseFilter, setContentPhaseFilter] = useState<'All' | ContentPhase>('All');
   const [contentReleaseFilter, setContentReleaseFilter] = useState('All');
   const [contentProjectFilter, setContentProjectFilter] = useState('All');
@@ -463,11 +504,38 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
   const loading = externalData ? externalData.loading : internalLoading;
 
   useEffect(() => {
-    setArtistProfile({ ...EMPTY_ARTIST_PROFILE, ...workspace.artistProfile });
+    setArtistProfile({
+      ...EMPTY_ARTIST_PROFILE,
+      ...workspace.artistProfile,
+      secondaryGenres: Array.isArray(workspace.artistProfile?.secondaryGenres)
+        ? workspace.artistProfile.secondaryGenres
+        : [],
+      creativeRoles: Array.isArray(workspace.artistProfile?.creativeRoles)
+        ? workspace.artistProfile.creativeRoles
+        : [],
+      preferredReleaseFormats: Array.isArray(workspace.artistProfile?.preferredReleaseFormats)
+        ? workspace.artistProfile.preferredReleaseFormats
+        : [],
+      targetPlatforms: Array.isArray(workspace.artistProfile?.targetPlatforms)
+        ? workspace.artistProfile.targetPlatforms
+        : [],
+      creativeGoals: Array.isArray(workspace.artistProfile?.creativeGoals)
+        ? workspace.artistProfile.creativeGoals
+        : [],
+    });
     setBrandProfile({
       ...EMPTY_BRAND_PROFILE,
       ...workspace.brandProfile,
       description: workspace.brandProfile?.description ?? workspace.description ?? '',
+      secondaryIndustries: Array.isArray(workspace.brandProfile?.secondaryIndustries)
+        ? workspace.brandProfile.secondaryIndustries
+        : [],
+      primaryPlatforms: Array.isArray(workspace.brandProfile?.primaryPlatforms)
+        ? workspace.brandProfile.primaryPlatforms
+        : [],
+      creativeGoals: Array.isArray(workspace.brandProfile?.creativeGoals)
+        ? workspace.brandProfile.creativeGoals
+        : [],
       socialLinks: {
         ...EMPTY_BRAND_PROFILE.socialLinks,
         ...workspace.brandProfile?.socialLinks,
@@ -510,6 +578,36 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
       })
       .catch(loadError => {
         if (active) setError(messageFromError(loadError));
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [workspace]);
+
+  useEffect(() => {
+    const storedCoverPath = isArtistWorkspace(workspace)
+      ? workspace.artistProfile?.coverImagePath
+      : workspace.brandProfile?.coverImagePath;
+    const externalCoverUrl = isArtistWorkspace(workspace)
+      ? workspace.artistProfile?.coverImageUrl
+      : workspace.brandProfile?.coverImageUrl;
+    let active = true;
+    let objectUrl = '';
+    if (!storedCoverPath) {
+      setCoverImagePreview(externalCoverUrl || '');
+      return () => {
+        active = false;
+      };
+    }
+    void getBlob(ref(storage, storedCoverPath))
+      .then(blob => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setCoverImagePreview(objectUrl);
+      })
+      .catch(() => {
+        if (active) setCoverImagePreview(externalCoverUrl || '');
       });
     return () => {
       active = false;
@@ -623,16 +721,22 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
     setNotice('');
     try {
       const batch = writeBatch(db);
-      batch.update(doc(db, 'workspaces', workspace.id), {
-        ...updates,
-        updatedAt: new Date().toISOString(),
-      });
+      batch.update(
+        doc(db, 'workspaces', workspace.id),
+        stripUndefined({
+          ...updates,
+          updatedAt: new Date().toISOString(),
+        }),
+      );
       // Preserve personal login displayName & photoURL — only sync workspace organizationName if primary workspace
       if (workspace.id === primaryWorkspaceId && typeof updates.name === 'string') {
-        batch.update(doc(db, 'clientProfiles', uid), {
-          organizationName: updates.name,
-          updatedAt: new Date().toISOString(),
-        });
+        batch.update(
+          doc(db, 'clientProfiles', uid),
+          stripUndefined({
+            organizationName: updates.name,
+            updatedAt: new Date().toISOString(),
+          }),
+        );
       }
       await batch.commit();
       return true;
@@ -1008,11 +1112,12 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
     setError('');
     setNotice('');
     try {
-      const url = await loadAssetUrl(asset);
       const isArt = isArtist;
+      const pathField = isArt ? 'artistProfile.coverImagePath' : 'brandProfile.coverImagePath';
+      const urlField = isArt ? 'artistProfile.coverImageUrl' : 'brandProfile.coverImageUrl';
       await updateDoc(doc(db, 'workspaces', workspace.id), {
-        [isArt ? 'artistProfile.coverImagePath' : 'brandProfile.coverImagePath']: asset.storagePath || '',
-        [isArt ? 'artistProfile.coverImageUrl' : 'brandProfile.coverImageUrl']: url,
+        [pathField]: asset.storagePath || '',
+        [urlField]: asset.storagePath ? '' : (asset.downloadUrl || ''),
         updatedAt: new Date().toISOString(),
       });
       showNotice(isArt ? 'Updated Artist OS cover banner.' : 'Updated Brand OS cover banner.');
@@ -1128,7 +1233,8 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
     try {
       await httpsCallable(functions, 'clientRespondProposal')({
         proposalId: proposal.id,
-        action,
+        workspaceId: workspace.id,
+        response: action,
         comment,
       });
       setProposalReplyById(prev => ({ ...prev, [proposal.id]: '' }));
@@ -1192,10 +1298,10 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         </section>
 
         <form onSubmit={saveArtistProfile} className={`${panelClass} space-y-5`}>
-          {artistProfile.coverImageUrl && (
+          {(coverImagePreview || artistProfile.coverImageUrl) && (
             <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 h-28 overflow-hidden rounded-t-lg border-b border-[#1E1E1E] bg-[#090909]">
               <img
-                src={artistProfile.coverImageUrl}
+                src={coverImagePreview || artistProfile.coverImageUrl}
                 alt={`${workspaceName || workspace.name} cover`}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover opacity-65"
@@ -1235,7 +1341,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 .map(ch => (
                   <a
                     key={ch.label}
-                    href={ch.url}
+                    href={safeExternalUrl(ch.url)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 rounded border border-[#2C2C2C] bg-[#151515] px-2.5 py-1 text-neutral-200 hover:border-[#FF1E1E] hover:text-white transition-colors"
@@ -1248,27 +1354,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           )}
 
           <div className="flex flex-wrap items-center gap-2">
-            {onOpenInStudio && (
+            {onNavigateSection && (
               <button
                 type="button"
-                onClick={() =>
-                  onOpenInStudio({
-                    source: 'profile',
-                    toolId: 'launch-social-studio',
-                    title: `${workspaceName || workspace.name} — Artist Promo Visual`,
-                    prefillDesign: {
-                      headline: (workspaceName || workspace.name).toUpperCase(),
-                      subtitle: artistProfile.tagline || artistProfile.biography?.slice(0, 140) || 'Official Artist Visual System',
-                      artistOrBrandName: (workspaceName || workspace.name).toUpperCase(),
-                      genreOrCategory: artistProfile.genre || 'RECORDING ARTIST',
-                      imageUrl: artistProfile.profileImageUrl || '',
-                    },
-                  })
-                }
+                onClick={() => onNavigateSection('studio')}
                 className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
               >
-                <Wand2 size={13} />
-                <span>Open Artist Studio</span>
+                <Layers size={13} />
+                <span>Studio Production Desk</span>
               </button>
             )}
             {onNavigateSection && (
@@ -1318,17 +1411,56 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
-              <span className={labelClass}>Artist / Stage Name</span>
+              <span className={labelClass}>Artist / Stage / Ministry Name</span>
               <input required value={workspaceName} onChange={event => setWorkspaceName(event.target.value)} className={fieldClass} />
             </label>
             <label>
-              <span className={labelClass}>Primary Genre</span>
-              <input
-                value={artistProfile.genre}
+              <span className={labelClass}>Primary Genre / Sound</span>
+              <select
+                value={artistProfile.genre || ''}
                 onChange={event => setArtistProfile(value => ({ ...value, genre: event.target.value }))}
                 className={fieldClass}
-                placeholder="Alternative R&B, Afrobeats…"
-              />
+              >
+                <option value="">Select primary genre…</option>
+                {artistProfile.genre && !(ARTIST_GENRES as readonly string[]).includes(artistProfile.genre) && (
+                  <option value={artistProfile.genre}>{artistProfile.genre}</option>
+                )}
+                {ARTIST_GENRES.map(g => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className={labelClass}>Primary Creative Role</span>
+              <select
+                value={artistProfile.primaryRole || ''}
+                onChange={event => setArtistProfile(value => ({ ...value, primaryRole: event.target.value }))}
+                className={fieldClass}
+              >
+                <option value="">Select primary role…</option>
+                {ARTIST_CREATIVE_ROLES.map(role => (
+                  <option key={role} value={role}>
+                    {role}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className={labelClass}>Career / Ministry Stage</span>
+              <select
+                value={artistProfile.careerStage || ''}
+                onChange={event => setArtistProfile(value => ({ ...value, careerStage: event.target.value }))}
+                className={fieldClass}
+              >
+                <option value="">Select current stage…</option>
+                {ARTIST_CAREER_STAGES.map(stage => (
+                  <option key={stage} value={stage}>
+                    {stage}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               <span className={labelClass}>Artist Tagline (optional)</span>
@@ -1348,6 +1480,198 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 placeholder="Lagos, London, Los Angeles…"
               />
             </label>
+
+            {isGospelOrWorshipArtist(artistProfile) && (
+              <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded border border-[#2A2020] bg-[#120D0D] p-3.5">
+                <div className="sm:col-span-2">
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">
+                    Gospel &amp; Worship Artist Specialization
+                  </p>
+                  <p className="mt-0.5 text-xs text-neutral-400">
+                    Tailors Creative Hub recommendations, release briefs, and AI Concierge planning for worship sessions, choir releases, and ministration nights.
+                  </p>
+                </div>
+                <label>
+                  <span className={labelClass}>Ministry / Choir Affiliation (optional)</span>
+                  <input
+                    value={artistProfile.ministryAffiliation || ''}
+                    onChange={event => setArtistProfile(value => ({ ...value, ministryAffiliation: event.target.value }))}
+                    className={fieldClass}
+                    placeholder="e.g. Grace Chapel Worship, Independent Minister"
+                  />
+                </label>
+                <label>
+                  <span className={labelClass}>Worship &amp; Ministration Focus</span>
+                  <input
+                    value={artistProfile.worshipStyle || ''}
+                    onChange={event => setArtistProfile(value => ({ ...value, worshipStyle: event.target.value }))}
+                    className={fieldClass}
+                    placeholder="e.g. Live Sanctuary Worship, Afro-Gospel, Choral"
+                  />
+                </label>
+              </div>
+            )}
+
+            <div className="sm:col-span-2 space-y-2 border border-[#1E1E1E] bg-[#101010] p-3.5">
+              <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                Secondary Genres / Influences
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {ARTIST_GENRES.filter(g => g !== artistProfile.genre).map(genre => {
+                  const selected = artistProfile.secondaryGenres.includes(genre);
+                  return (
+                    <button
+                      key={genre}
+                      type="button"
+                      onClick={() =>
+                        setArtistProfile(value => ({
+                          ...value,
+                          secondaryGenres: selected
+                            ? value.secondaryGenres.filter(item => item !== genre)
+                            : [...value.secondaryGenres, genre],
+                        }))
+                      }
+                      className={`border px-2.5 py-1 text-[11px] font-mono transition-colors ${
+                        selected
+                          ? 'border-[#FF1E1E] bg-[#FF1E1E]/15 text-white'
+                          : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      {genre}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="sm:col-span-2 space-y-2 border border-[#1E1E1E] bg-[#101010] p-3.5">
+              <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                Additional Creative Roles
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {ARTIST_CREATIVE_ROLES.filter(r => r !== artistProfile.primaryRole).map(role => {
+                  const selected = artistProfile.creativeRoles.includes(role);
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      onClick={() =>
+                        setArtistProfile(value => ({
+                          ...value,
+                          creativeRoles: selected
+                            ? value.creativeRoles.filter(item => item !== role)
+                            : [...value.creativeRoles, role],
+                        }))
+                      }
+                      className={`border px-2.5 py-1 text-[11px] font-mono transition-colors ${
+                        selected
+                          ? 'border-[#FF1E1E] bg-[#FF1E1E]/15 text-white'
+                          : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      {role}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="sm:col-span-2 grid gap-3 sm:grid-cols-3 border border-[#1E1E1E] bg-[#101010] p-3.5">
+              <div className="space-y-1.5">
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                  Release Formats
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {ARTIST_RELEASE_FORMATS.map(fmt => {
+                    const selected = artistProfile.preferredReleaseFormats.includes(fmt);
+                    return (
+                      <button
+                        key={fmt}
+                        type="button"
+                        onClick={() =>
+                          setArtistProfile(value => ({
+                            ...value,
+                            preferredReleaseFormats: selected
+                              ? value.preferredReleaseFormats.filter(item => item !== fmt)
+                              : [...value.preferredReleaseFormats, fmt],
+                          }))
+                        }
+                        className={`border px-2 py-1 text-[10px] font-mono transition-colors ${
+                          selected
+                            ? 'border-white bg-white/10 text-white'
+                            : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {fmt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                  Priority Platforms
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {ARTIST_PLATFORMS.map(plat => {
+                    const selected = artistProfile.targetPlatforms.includes(plat);
+                    return (
+                      <button
+                        key={plat}
+                        type="button"
+                        onClick={() =>
+                          setArtistProfile(value => ({
+                            ...value,
+                            targetPlatforms: selected
+                              ? value.targetPlatforms.filter(item => item !== plat)
+                              : [...value.targetPlatforms, plat],
+                          }))
+                        }
+                        className={`border px-2 py-1 text-[10px] font-mono transition-colors ${
+                          selected
+                            ? 'border-white bg-white/10 text-white'
+                            : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {plat}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                  Creative Focus &amp; Goals
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {ARTIST_CREATIVE_GOALS.map(goal => {
+                    const selected = artistProfile.creativeGoals.includes(goal);
+                    return (
+                      <button
+                        key={goal}
+                        type="button"
+                        onClick={() =>
+                          setArtistProfile(value => ({
+                            ...value,
+                            creativeGoals: selected
+                              ? value.creativeGoals.filter(item => item !== goal)
+                              : [...value.creativeGoals, goal],
+                          }))
+                        }
+                        className={`border px-2 py-1 text-[10px] font-mono transition-colors ${
+                          selected
+                            ? 'border-[#FF1E1E] bg-[#FF1E1E]/15 text-white'
+                            : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {goal}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
             <label>
               <span className={labelClass}>Press / Contact Email</span>
               <input
@@ -1523,10 +1847,10 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
         {/* Live Brand Token Preview */}
         <section className={panelClass}>
-          {brandProfile.coverImageUrl && (
+          {(coverImagePreview || brandProfile.coverImageUrl) && (
             <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 h-24 overflow-hidden rounded-t-lg border-b border-[#1E1E1E] bg-[#090909]">
               <img
-                src={brandProfile.coverImageUrl}
+                src={coverImagePreview || brandProfile.coverImageUrl}
                 alt={`${workspaceName || workspace.name} cover`}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover opacity-60"
@@ -1597,31 +1921,6 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#1E1E1E] pt-4">
-            {onOpenInStudio && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenInStudio({
-                    source: 'profile',
-                    toolId: 'product-ad-designer',
-                    title: `${workspaceName || workspace.name} — Brand Campaign`,
-                    prefillDesign: {
-                      headline: (workspaceName || workspace.name).toUpperCase(),
-                      subtitle: brandProfile.brandVoice || brandProfile.description || 'Brand Identity Visual System',
-                      artistOrBrandName: (workspaceName || workspace.name).toUpperCase(),
-                      primaryColor: brandForm.primaryColor,
-                      secondaryColor: brandForm.secondaryColor,
-                      accentColor: brandForm.accentColor,
-                      genreOrCategory: brandProfile.businessCategory || brandProfile.industry || 'BRAND IDENTITY',
-                    },
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
-              >
-                <Wand2 size={13} />
-                <span>Open Brand Studio</span>
-              </button>
-            )}
             {onNavigateSection && (
               <button
                 type="button"
@@ -1638,47 +1937,9 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 onClick={() => onNavigateSection('documents')}
                 className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
               >
-                <span>Collateral Designers (Cards / IDs)</span>
+                <span>Curated Brand Suites &amp; Guidelines</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                const guidelinesPayload: BrandGuidelinesData = {
-                  brandVoice:
-                    brandProfile.brandVoice || `${workspaceName || workspace.name} maintains clear, authoritative communication.`,
-                  photographyDirection:
-                    brandProfile.photographyDirection ||
-                    'Clean lighting, purposeful composition, and consistent color grading aligned with workspace tokens.',
-                  graphicDesignPrinciples:
-                    brandProfile.graphicDesignPrinciples ||
-                    'Use balanced editorial hierarchy, grid alignment, and restrained color contrast.',
-                  clearSpaceRules:
-                    brandProfile.usageGuidelines ||
-                    'Maintain clear space equal to the height of the brand mark on all sides.',
-                  minLogoSizePrint: '18 mm minimum width',
-                  minLogoSizeDigital: '96 px minimum width',
-                  backgroundRules:
-                    brandProfile.graphicDesignPrinciples ||
-                    'Use high-contrast light or deep charcoal backgrounds paired with official palette tokens.',
-                  incorrectUsageRules: [
-                    'Do not stretch, skew, or alter logo lockup proportions.',
-                    'Do not apply unapproved color gradients over primary marks.',
-                    'Do not place marks over cluttered photography without contrast scrims.',
-                    'Do not substitute unapproved display fonts in official templates.',
-                  ],
-                };
-                generateBrandGuidelinesPdf(guidelinesPayload, {
-                  ...workspace,
-                  name: workspaceName || workspace.name,
-                  brand: { ...brandForm, name: workspaceName || workspace.name, logoUrl: brandProfile.logoUrl },
-                });
-              }}
-              className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
-            >
-              <ArrowDownToLine size={13} />
-              <span>Download Brand Guide PDF</span>
-            </button>
             {onRequestProduction && (
               <button
                 type="button"
@@ -1704,13 +1965,19 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
-              <span className={labelClass}>Brand / Company Name</span>
+              <span className={labelClass}>Brand / Organization Name</span>
               <input required value={workspaceName} onChange={event => setWorkspaceName(event.target.value)} className={fieldClass} />
             </label>
             <label>
-              <span className={labelClass}>Business Sector / Category</span>
+              <span className={labelClass}>Primary Industry Vertical</span>
               <select
-                value={brandProfile.businessCategory || ''}
+                value={
+                  brandProfile.businessCategory
+                    ? (BRAND_INDUSTRY_VERTICALS as readonly string[]).includes(brandProfile.businessCategory)
+                      ? brandProfile.businessCategory
+                      : normalizeBrandIndustryVertical(brandProfile.businessCategory)
+                    : ''
+                }
                 onChange={event =>
                   setBrandProfile(value => ({
                     ...value,
@@ -1720,7 +1987,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 }
                 className={fieldClass}
               >
-                <option value="">Select business category…</option>
+                <option value="">Select primary industry vertical…</option>
                 {BRAND_BUSINESS_CATEGORIES.map(cat => (
                   <option key={cat} value={cat}>
                     {cat}
@@ -1729,14 +1996,174 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </select>
             </label>
             <label>
-              <span className={labelClass}>Industry Sub-Focus</span>
+              <span className={labelClass}>Organization / Business Type</span>
+              <select
+                value={brandProfile.businessType || ''}
+                onChange={event => setBrandProfile(value => ({ ...value, businessType: event.target.value }))}
+                className={fieldClass}
+              >
+                <option value="">Select organization type…</option>
+                {BRAND_BUSINESS_TYPES.map(bt => (
+                  <option key={bt} value={bt}>
+                    {bt}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className={labelClass}>Brand Growth Stage</span>
+              <select
+                value={brandProfile.businessStage || ''}
+                onChange={event => setBrandProfile(value => ({ ...value, businessStage: event.target.value }))}
+                className={fieldClass}
+              >
+                <option value="">Select stage…</option>
+                {BRAND_STAGES.map(st => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className={labelClass}>Niche / Sub-Focus</span>
               <input
                 value={brandProfile.industry}
                 onChange={event => setBrandProfile(value => ({ ...value, industry: event.target.value }))}
                 className={fieldClass}
-                placeholder="Streetwear, Specialty Coffee, FinTech…"
+                placeholder="Streetwear, Specialty Coffee, Parish Outreach, FinTech…"
               />
             </label>
+            <label>
+              <span className={labelClass}>Target Audience / Community</span>
+              <input
+                value={brandProfile.targetAudience || ''}
+                onChange={event => setBrandProfile(value => ({ ...value, targetAudience: event.target.value }))}
+                className={fieldClass}
+                placeholder="e.g. Young families & congregation, Enterprise buyers…"
+              />
+            </label>
+            <label className="sm:col-span-2">
+              <span className={labelClass}>Positioning Tagline (optional)</span>
+              <input
+                value={brandProfile.organizationTagline || ''}
+                onChange={event => setBrandProfile(value => ({ ...value, organizationTagline: event.target.value }))}
+                className={fieldClass}
+                placeholder="Short positioning statement or mission tagline"
+              />
+            </label>
+
+            <div className="sm:col-span-2 space-y-2 border border-[#1E1E1E] bg-[#101010] p-3.5">
+              <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                Secondary Industries / Related Ministries &amp; Sectors
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {BRAND_INDUSTRY_VERTICALS.filter(
+                  v => v !== brandProfile.businessCategory && v !== 'Other',
+                ).map(vertical => {
+                  const list = brandProfile.secondaryIndustries || [];
+                  const selected = list.includes(vertical);
+                  return (
+                    <button
+                      key={vertical}
+                      type="button"
+                      onClick={() =>
+                        setBrandProfile(value => {
+                          const current = value.secondaryIndustries || [];
+                          return {
+                            ...value,
+                            secondaryIndustries: selected
+                              ? current.filter(item => item !== vertical)
+                              : [...current, vertical],
+                          };
+                        })
+                      }
+                      className={`border px-2.5 py-1 text-[11px] font-mono transition-colors ${
+                        selected
+                          ? 'border-[#FF1E1E] bg-[#FF1E1E]/15 text-white'
+                          : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      {vertical}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="sm:col-span-2 grid gap-3 sm:grid-cols-2 border border-[#1E1E1E] bg-[#101010] p-3.5">
+              <div className="space-y-1.5">
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                  Primary Channels &amp; Platforms
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {BRAND_PLATFORMS.map(plat => {
+                    const current = brandProfile.primaryPlatforms || [];
+                    const selected = current.includes(plat);
+                    return (
+                      <button
+                        key={plat}
+                        type="button"
+                        onClick={() =>
+                          setBrandProfile(value => {
+                            const list = value.primaryPlatforms || [];
+                            return {
+                              ...value,
+                              primaryPlatforms: selected
+                                ? list.filter(item => item !== plat)
+                                : [...list, plat],
+                            };
+                          })
+                        }
+                        className={`border px-2 py-1 text-[10px] font-mono transition-colors ${
+                          selected
+                            ? 'border-white bg-white/10 text-white'
+                            : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {plat}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                  Brand Creative Priorities
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {BRAND_CREATIVE_GOALS.map(goal => {
+                    const current = brandProfile.creativeGoals || [];
+                    const selected = current.includes(goal);
+                    return (
+                      <button
+                        key={goal}
+                        type="button"
+                        onClick={() =>
+                          setBrandProfile(value => {
+                            const list = value.creativeGoals || [];
+                            return {
+                              ...value,
+                              creativeGoals: selected
+                                ? list.filter(item => item !== goal)
+                                : [...list, goal],
+                            };
+                          })
+                        }
+                        className={`border px-2 py-1 text-[10px] font-mono transition-colors ${
+                          selected
+                            ? 'border-[#FF1E1E] bg-[#FF1E1E]/15 text-white'
+                            : 'border-[#262626] bg-[#141414] text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {goal}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
             <label>
               <span className={labelClass}>Website</span>
               <input
@@ -2351,7 +2778,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           {release.streamingUrl && (
                             <a
                               className="inline-flex items-center gap-1 text-red-300 hover:text-white underline"
-                              href={release.streamingUrl}
+                              href={safeExternalUrl(release.streamingUrl)}
                               target="_blank"
                               rel="noreferrer"
                             >
@@ -2362,7 +2789,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           {release.preSaveUrl && (
                             <a
                               className="inline-flex items-center gap-1 text-red-300 hover:text-white underline"
-                              href={release.preSaveUrl}
+                              href={safeExternalUrl(release.preSaveUrl)}
                               target="_blank"
                               rel="noreferrer"
                             >
@@ -2390,35 +2817,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           <Pencil size={12} />
                           Edit
                         </button>
-                        {onOpenInStudio && (
+                        {onRequestProduction && (
                           <button
                             type="button"
-                            onClick={() =>
-                              onOpenInStudio({
-                                source: 'release',
-                                toolId: 'release-artwork-studio',
-                                formatId: '1:1-master-cover',
-                                title: `${release.title} — Master Cover`,
-                                linkedReleaseId: release.id,
-                                linkedReleaseTitle: release.title,
-                                linkedProjectId: release.projectId,
-                                prefillDesign: {
-                                  headline: release.title.toUpperCase(),
-                                  subtitle: `OFFICIAL ${release.type.toUpperCase()} RELEASE`,
-                                  artistOrBrandName: (workspaceName || workspace.name).toUpperCase(),
-                                  tagline: release.featuredArtists ? `FEAT. ${release.featuredArtists.toUpperCase()}` : `${release.type.toUpperCase()} RELEASE`,
-                                  dateText: release.releaseDate || `EST. ${new Date().getFullYear()}`,
-                                  isrcSnippet: release.isrc || '',
-                                  barcodeOrUpc: release.upc || '',
-                                  trackListSnippet: release.trackList || '',
-                                  imageUrl: coverPreview || release.artworkUrl || '',
-                                },
-                              })
-                            }
+                            onClick={() => onRequestProduction(buildReleaseProductionPrefill(release, workspace))}
                             className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/50 bg-[#1B0C0C] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
                           >
-                            <Wand2 size={12} />
-                            Create in Studio
+                            <Sparkles size={12} />
+                            Request Visual Pack
                           </button>
                         )}
                         {onNavigateSection && (
@@ -2454,16 +2860,6 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           >
                             <FilePlus2 size={12} />
                             Draft Copy
-                          </button>
-                        )}
-                        {onRequestProduction && (
-                          <button
-                            type="button"
-                            onClick={() => onRequestProduction(buildReleaseProductionPrefill(release, workspace))}
-                            className="inline-flex items-center gap-1 rounded border border-red-500/40 bg-red-950/20 px-2.5 py-1.5 text-xs text-red-200 hover:text-white"
-                          >
-                            <Plus size={12} />
-                            Request Production
                           </button>
                         )}
                         <button
@@ -2812,10 +3208,31 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     <Calendar size={11} />
                     <span>Schedule</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setContentViewMode('monthly')}
+                    className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                      contentViewMode === 'monthly' ? 'bg-[#FF1E1E] text-white font-semibold' : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    <Sparkles size={11} />
+                    <span>Monthly Plan</span>
+                  </button>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {contentViewMode === 'monthly' && (
+                  <label className="inline-flex items-center gap-2 text-xs text-neutral-300">
+                    <span className="font-mono text-[10px] uppercase text-neutral-500">Planning Month</span>
+                    <input
+                      type="month"
+                      value={plannedMonth}
+                      onChange={e => setPlannedMonth(e.target.value || new Date().toISOString().slice(0, 7))}
+                      className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1 text-xs font-mono text-white outline-none focus:border-[#FF1E1E]"
+                    />
+                  </label>
+                )}
                 {isArtist && releases.length > 0 && (
                   <select
                     aria-label="Filter content by release"
@@ -2858,15 +3275,108 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </div>
             </div>
 
-            {filteredContent.length === 0 ? (
+            {contentViewMode === 'monthly' && (() => {
+              const deptQuota = computeCreativeDepartmentUsageSummary(null, workspace);
+              const monthItems = filteredContent.filter(item =>
+                (item.scheduledDate || '').startsWith(plannedMonth),
+              );
+              const monthReleases = isArtist
+                ? releases.filter(r => (r.releaseDate || '').startsWith(plannedMonth))
+                : [];
+              const defaultCategory = isArtist ? 'Artist Promotional Graphics' : 'Social Media Campaign';
+              const estPerSlotCredits = estimateProductionRequestCreditCost(defaultCategory, 1);
+              const projectedCredits = monthItems.length * estPerSlotCredits;
+              return (
+                <div className="mb-4 space-y-3 border border-[#222] bg-[#101010] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1D1D1D] pb-3">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#FF1E1E]">
+                        Monthly Creative Plan · {plannedMonth}
+                      </p>
+                      <p className="mt-0.5 text-xs text-neutral-300 font-mono tabular-nums">
+                        {monthItems.length} scheduled slot(s) ·{' '}
+                        {isArtist ? `${monthReleases.length} release(s) · ` : ''}
+                        Projected {projectedCredits} cr vs{' '}
+                        {deptQuota.isUnlimitedCredits
+                          ? 'Unlimited'
+                          : `${(deptQuota.creditsRemaining ?? 0) + deptQuota.extraCreditsRemaining} cr available`}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setContentField('scheduledDate', `${plannedMonth}-15`)}
+                        className="border border-[#2C2C2C] bg-[#141414] hover:border-white px-2.5 py-1.5 text-[11px] text-white"
+                      >
+                        Preset Date ({plannedMonth}-15)
+                      </button>
+                      {onRequestProduction && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRequestProduction({
+                              title: `${workspaceName || workspace.name} — ${plannedMonth} Monthly Creative Batch`,
+                              category: defaultCategory,
+                              dueDate: `${plannedMonth}-20`,
+                              description: `Monthly Creative Plan execution for ${plannedMonth}.\nPlanned deliverables (${monthItems.length}):\n${monthItems
+                                .map(i => `- ${i.scheduledDate || plannedMonth}: ${i.title} (${i.kind})`)
+                                .join('\n')}`,
+                            })
+                          }
+                          className="bg-[#FF1E1E] hover:bg-red-600 px-3 py-1.5 text-[11px] font-semibold text-white"
+                        >
+                          Dispatch Month Batch to Studio
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {monthReleases.length > 0 && (
+                    <div className="text-xs space-y-1">
+                      <p className="font-mono text-[10px] uppercase text-amber-400">Release Milestones This Month</p>
+                      {monthReleases.map(rel => (
+                        <div key={rel.id} className="flex items-center justify-between border border-[#1E1E1E] bg-[#141414] px-3 py-2">
+                          <span className="text-white font-medium">
+                            {rel.title} ({rel.type}) · {rel.releaseDate}
+                          </span>
+                          {onRequestProduction && (
+                            <button
+                              type="button"
+                              onClick={() => onRequestProduction(buildReleaseProductionPrefill(rel, workspace))}
+                              className="text-[11px] text-[#FF1E1E] hover:text-white font-mono"
+                            >
+                              Request Release Kit
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {monthItems.length === 0 ? (
+                    <p className="text-xs text-neutral-500">
+                      No content briefs dated in {plannedMonth} yet. Use the form on the right with a target date in {plannedMonth} to map this month&apos;s rollout against your request allowance.
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })()}
+
+            {(contentViewMode === 'monthly'
+              ? filteredContent.filter(item => (item.scheduledDate || '').startsWith(plannedMonth))
+              : filteredContent
+            ).length === 0 ? (
               <p className="rounded border border-dashed border-[#333] p-6 text-center text-sm text-neutral-500">
                 {contentItems.length === 0
                   ? 'No creative material yet. Add the first caption, lyric, promotional copy or social post.'
-                  : 'No content items match your current filter.'}
+                  : contentViewMode === 'monthly'
+                    ? `No scheduled items in ${plannedMonth}. Add a brief dated inside ${plannedMonth} on the right.`
+                    : 'No content items match your current filter.'}
               </p>
             ) : (
               <div className="space-y-3">
-                {filteredContent.map(item => {
+                {(contentViewMode === 'monthly'
+                  ? filteredContent.filter(item => (item.scheduledDate || '').startsWith(plannedMonth))
+                  : filteredContent
+                ).map(item => {
                   const linkedRelease = item.releaseId ? releaseById.get(item.releaseId) : undefined;
                   const linkedProject = item.projectId ? projectById.get(item.projectId) : undefined;
                   const linkedDeliverable = item.deliverableId ? deliverableById.get(item.deliverableId) : undefined;
@@ -2911,31 +3421,25 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         </p>
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {onOpenInStudio && (
+                        {onRequestProduction && (
                           <button
                             type="button"
                             onClick={() =>
-                              onOpenInStudio({
-                                source: 'scratch',
-                                toolId: item.kind === 'Lyrics' ? 'lyric-card-studio' : 'launch-social-studio',
-                                formatId: item.kind === 'Lyrics' ? '4:5-portrait' : '1:1-square',
-                                title: `${item.title} — Visual Card`,
-                                linkedReleaseId: item.releaseId,
-                                linkedReleaseTitle: linkedRelease?.title,
-                                linkedProjectId: item.projectId,
-                                linkedProjectTitle: linkedProject?.title,
-                                prefillDesign: {
-                                  headline: item.title.toUpperCase(),
-                                  subtitle: item.kind === 'Lyrics' ? `${item.phase} Lyric Spotlight` : item.body.slice(0, 140),
-                                  quoteOrLyricsText: item.kind === 'Lyrics' ? item.body.slice(0, 260) : '',
-                                  tagline: `${item.kind} · ${item.phase}`.toUpperCase(),
-                                },
+                              onRequestProduction({
+                                title: `${workspaceName || workspace.name} — Produce Visual: ${item.title}`.slice(0, 160),
+                                category: isArtist ? 'Artist Promotional Graphics' : 'Social Media Campaign',
+                                description: `Requesting studio-crafted visual adaptation from content brief "${item.title}" (${item.kind} · ${item.phase}).\n\nCopy / Concept:\n${item.body.slice(0, 1200)}`,
+                                requirements: `Create campaign visuals aligned to ${item.kind} (${item.phase}).`,
+                                intendedUse: `${item.kind} — ${item.phase}`,
+                                requiredDeliverables: [`${item.kind} Visual Graphic Package`],
+                                packagingSpec: 'PNG + Web/Social Stills',
+                                ...(linkedRelease ? { linkedReleaseId: linkedRelease.id, linkedReleaseTitle: linkedRelease.title } : {}),
                               })
                             }
                             className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/40 bg-[#1B0C0C] px-2.5 py-1.5 text-xs text-white hover:bg-[#FF1E1E] transition-colors"
                           >
-                            <Wand2 size={12} />
-                            Design in Studio
+                            <Sparkles size={12} />
+                            Request Visual Production
                           </button>
                         )}
                         <button
@@ -3469,27 +3973,25 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           Use as logo
                         </button>
                       )}
-                      {asset.mimeType?.startsWith('image/') && onOpenInStudio && (
+                      {onRequestProduction && (
                         <button
                           type="button"
                           onClick={() =>
-                            onOpenInStudio({
-                              source: 'asset',
-                              toolId: isArtist ? 'release-artwork-studio' : 'launch-social-studio',
-                              title: `${asset.name} — Studio Adaptation`,
-                              linkedAssetId: asset.id,
-                              linkedReleaseId: asset.releaseId,
-                              linkedProjectId: asset.projectId,
-                              prefillDesign: {
-                                tagline: asset.category.toUpperCase(),
-                                imageUrl: previewUrl || '',
-                              },
+                            onRequestProduction({
+                              title: `${workspaceName || workspace.name} — Custom Production with "${asset.name}"`.slice(0, 160),
+                              category: isArtist ? 'Artist Promotional Graphics' : 'Brand Identity',
+                              description: `Use workspace asset "${asset.name}" (${asset.category} · ${asset.fileType}) in custom studio production.`,
+                              requirements: `Incorporate reference asset "${asset.name}" and apply studio layout & QA.`,
+                              intendedUse: `${asset.category} campaign production`,
+                              requiredDeliverables: ['Studio-Approved Visual Deliverables'],
+                              packagingSpec: 'PNG + JPG + Print/Social PDF',
+                              ...(asset.releaseId ? { linkedReleaseId: asset.releaseId } : {}),
                             })
                           }
                           className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/40 bg-[#1B0C0C] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#FF1E1E] transition-colors"
                         >
-                          <Wand2 size={11} />
-                          Use in Studio
+                          <Sparkles size={11} />
+                          Request with Asset
                         </button>
                       )}
                       {asset.mimeType?.startsWith('image/') && (
@@ -4076,6 +4578,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         onOpenReleases={() => onNavigateSection?.('releases')}
         onOpenBilling={() => onNavigateSection?.('invoices')}
         onOpenCreativeHub={onNavigateSection ? () => onNavigateSection('creative-hub') : undefined}
+        onRequestProduction={onRequestProduction ? prefill => onRequestProduction(prefill as ProductionRequestPrefill) : undefined}
       />
     ) : (
       <BrandDocumentLibrary
@@ -4088,6 +4591,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         onOpenBilling={() => onNavigateSection?.('invoices')}
         onOpenProposals={() => onNavigateSection?.('proposals')}
         onOpenCreativeHub={onNavigateSection ? () => onNavigateSection('creative-hub') : undefined}
+        onRequestProduction={onRequestProduction ? prefill => onRequestProduction(prefill as ProductionRequestPrefill) : undefined}
         onRequestCollateral={
           onRequestProduction
             ? () =>
@@ -4352,36 +4856,6 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </div>
 
               <div className="flex flex-wrap justify-end gap-2 border-t border-[#1E1E1E] pt-3">
-                {onOpenInStudio && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInspectedRelease(null);
-                      onOpenInStudio({
-                        source: 'release',
-                        toolId: 'release-artwork-studio',
-                        formatId: '1:1-master-cover',
-                        title: `${liveRelease.title} — Master Cover`,
-                        linkedReleaseId: liveRelease.id,
-                        linkedReleaseTitle: liveRelease.title,
-                        linkedProjectId: liveRelease.projectId,
-                        prefillDesign: {
-                          headline: liveRelease.title.toUpperCase(),
-                          subtitle: `OFFICIAL ${liveRelease.type.toUpperCase()} RELEASE`,
-                          artistOrBrandName: (workspaceName || workspace.name).toUpperCase(),
-                          isrcSnippet: liveRelease.isrc || '',
-                          barcodeOrUpc: liveRelease.upc || '',
-                          trackListSnippet: liveRelease.trackList || '',
-                          imageUrl: coverPreview || liveRelease.artworkUrl || '',
-                        },
-                      });
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#FF1E1E]/60 bg-[#1B0C0C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
-                  >
-                    <Wand2 size={13} />
-                    <span>Design Cover in Studio</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -4488,30 +4962,27 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#1E1E1E] pt-3">
-                {inspectedAsset.mimeType?.startsWith('image/') && onOpenInStudio && (
+                {onRequestProduction && (
                   <button
                     type="button"
                     onClick={() => {
                       const target = inspectedAsset;
-                      const url = previewUrl || '';
                       setInspectedAsset(null);
-                      onOpenInStudio({
-                        source: 'asset',
-                        toolId: isArtist ? 'release-artwork-studio' : 'launch-social-studio',
-                        title: `${target.name} — Studio Visual`,
-                        linkedAssetId: target.id,
-                        linkedReleaseId: target.releaseId,
-                        linkedProjectId: target.projectId,
-                        prefillDesign: {
-                          tagline: target.category.toUpperCase(),
-                          imageUrl: url,
-                        },
+                      onRequestProduction({
+                        title: `${workspaceName || workspace.name} — Production with "${target.name}"`.slice(0, 160),
+                        category: isArtist ? 'Artist Promotional Graphics' : 'Brand Identity',
+                        description: `Use workspace asset "${target.name}" (${target.category}) in custom studio production.`,
+                        requirements: `Produce Admin-approved deliverable incorporating "${target.name}".`,
+                        intendedUse: `${target.category} asset production`,
+                        requiredDeliverables: ['Studio-Approved Visual Deliverables'],
+                        packagingSpec: 'PNG + JPG + Print/Social PDF',
+                        ...(target.releaseId ? { linkedReleaseId: target.releaseId } : {}),
                       });
                     }}
                     className="inline-flex items-center gap-1.5 rounded border border-[#FF1E1E]/60 bg-[#1B0C0C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
                   >
-                    <Wand2 size={13} />
-                    <span>Open in Studio</span>
+                    <Sparkles size={13} />
+                    <span>Request Production with Asset</span>
                   </button>
                 )}
                 {inspectedAsset.mimeType?.startsWith('image/') && (

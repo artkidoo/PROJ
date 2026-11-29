@@ -42,6 +42,8 @@ export const ENTITLED_SUBSCRIPTION_STATUSES = new Set<SubscriptionStatus>([
   'Grace Period',
 ]);
 
+export type RequestPriorityTier = 'Standard' | 'Priority' | 'VIP Express';
+
 export interface SanitizedPlanInput {
   id?: string;
   name: string;
@@ -57,6 +59,13 @@ export interface SanitizedPlanInput {
   includedCategories: string[];
   includedPackageIds: string[];
   downloadLimitPerPeriod: number;
+  requestAllowancePerPeriod: number;
+  productionCreditsPerPeriod: number;
+  requestPriority: RequestPriorityTier;
+  revisionPolicy: string;
+  turnaroundGuidance: string;
+  extraRequestPrice: number;
+  extraRequestCredits: number;
   usageLimitsSummary: string;
   accessRestrictionsSummary: string;
   serviceBenefits: string[];
@@ -88,7 +97,17 @@ export interface PaymentSettingsData {
   refundWindowDays: number;
   autoGenerateInvoices: boolean;
   autoGenerateReceipts: boolean;
+  extraProductionRequestPriceByCurrency: Record<AllowedCurrency, number>;
+  extraProductionRequestCredits: number;
 }
+
+export const DEFAULT_EXTRA_REQUEST_PRICES: Record<AllowedCurrency, number> = {
+  NGN: 25000,
+  USD: 25,
+  GBP: 20,
+  EUR: 24,
+  CAD: 35,
+};
 
 export const DEFAULT_PAYMENT_SETTINGS: PaymentSettingsData = {
   activeProvider: 'paystack',
@@ -105,6 +124,8 @@ export const DEFAULT_PAYMENT_SETTINGS: PaymentSettingsData = {
   refundWindowDays: 14,
   autoGenerateInvoices: true,
   autoGenerateReceipts: true,
+  extraProductionRequestPriceByCurrency: { ...DEFAULT_EXTRA_REQUEST_PRICES },
+  extraProductionRequestCredits: 25,
 };
 
 function sanitizeStringArray(raw: unknown, maxItems: number, maxLen: number): string[] {
@@ -195,6 +216,49 @@ export function sanitizeSubscriptionPlanInput(raw: Record<string, unknown>): San
   }
   const downloadLimitPerPeriod = Math.floor(downloadLimitRaw);
 
+  const requestAllowanceRaw = raw.requestAllowancePerPeriod === undefined ? 3 : Number(raw.requestAllowancePerPeriod);
+  if (!Number.isFinite(requestAllowanceRaw) || requestAllowanceRaw < -1 || requestAllowanceRaw > 100000) {
+    throw new FinanceValidationError('invalid-argument', 'Creative request allowance must be -1 (unlimited) or 0 and above.');
+  }
+  const requestAllowancePerPeriod = Math.floor(requestAllowanceRaw);
+
+  const creditsAllowanceRaw = raw.productionCreditsPerPeriod === undefined ? 60 : Number(raw.productionCreditsPerPeriod);
+  if (!Number.isFinite(creditsAllowanceRaw) || creditsAllowanceRaw < -1 || creditsAllowanceRaw > 1000000) {
+    throw new FinanceValidationError('invalid-argument', 'Production credits allowance must be -1 (unlimited) or 0 and above.');
+  }
+  const productionCreditsPerPeriod = Math.floor(creditsAllowanceRaw);
+
+  const priorityRaw = String(raw.requestPriority || 'Standard').trim();
+  const requestPriority: RequestPriorityTier =
+    priorityRaw === 'VIP Express' || priorityRaw === 'Priority' ? priorityRaw : 'Standard';
+
+  const revisionPolicy =
+    cleanText(
+      raw.revisionPolicy ?? '2–3 structured Admin QA revision rounds per deliverable',
+      'Revision policy',
+      300,
+      false,
+    ) || '2–3 structured Admin QA revision rounds per deliverable';
+  const turnaroundGuidance =
+    cleanText(
+      raw.turnaroundGuidance ?? '3–5 business days per deliverable',
+      'Turnaround guidance',
+      300,
+      false,
+    ) || '3–5 business days per deliverable';
+
+  const extraRequestPriceRaw = raw.extraRequestPrice === undefined ? 0 : Number(raw.extraRequestPrice);
+  if (!Number.isFinite(extraRequestPriceRaw) || extraRequestPriceRaw < 0 || extraRequestPriceRaw > 100_000_000) {
+    throw new FinanceValidationError('invalid-argument', 'Extra request price must be 0 or greater.');
+  }
+  const extraRequestPrice = roundCurrency(extraRequestPriceRaw);
+
+  const extraRequestCreditsRaw = raw.extraRequestCredits === undefined ? 25 : Number(raw.extraRequestCredits);
+  const extraRequestCredits =
+    Number.isFinite(extraRequestCreditsRaw) && extraRequestCreditsRaw >= 1 && extraRequestCreditsRaw <= 1000
+      ? Math.floor(extraRequestCreditsRaw)
+      : 25;
+
   const durationDaysRaw = raw.durationDays === undefined ? 30 : Number(raw.durationDays);
   const durationDays = Number.isFinite(durationDaysRaw) && durationDaysRaw >= 1 && durationDaysRaw <= 3650
     ? Math.floor(durationDaysRaw)
@@ -250,6 +314,13 @@ export function sanitizeSubscriptionPlanInput(raw: Record<string, unknown>): San
     includedCategories: sanitizeStringArray(raw.includedCategories, 50, 120),
     includedPackageIds: sanitizeSafeIdArray(raw.includedPackageIds, 50),
     downloadLimitPerPeriod,
+    requestAllowancePerPeriod,
+    productionCreditsPerPeriod,
+    requestPriority,
+    revisionPolicy,
+    turnaroundGuidance,
+    extraRequestPrice,
+    extraRequestCredits,
     usageLimitsSummary: cleanText(raw.usageLimitsSummary ?? '', 'Usage limits summary', 500, false),
     accessRestrictionsSummary: cleanText(raw.accessRestrictionsSummary ?? '', 'Access restrictions', 500, false),
     serviceBenefits: sanitizeStringArray(raw.serviceBenefits, 25, 240),
@@ -333,6 +404,32 @@ export function sanitizePaymentSettingsInput(
       ? cancelPolicyRaw
       : 'immediate_or_period_end';
 
+  const rawPricesMap =
+    raw.extraProductionRequestPriceByCurrency && typeof raw.extraProductionRequestPriceByCurrency === 'object'
+      ? (raw.extraProductionRequestPriceByCurrency as Record<string, unknown>)
+      : {};
+  const extraProductionRequestPriceByCurrency: Record<AllowedCurrency, number> = {
+    NGN: DEFAULT_EXTRA_REQUEST_PRICES.NGN,
+    USD: DEFAULT_EXTRA_REQUEST_PRICES.USD,
+    GBP: DEFAULT_EXTRA_REQUEST_PRICES.GBP,
+    EUR: DEFAULT_EXTRA_REQUEST_PRICES.EUR,
+    CAD: DEFAULT_EXTRA_REQUEST_PRICES.CAD,
+  };
+  for (const cur of ['NGN', 'USD', 'GBP', 'EUR', 'CAD'] as AllowedCurrency[]) {
+    const candidate = Number(
+      rawPricesMap[cur] ?? existing.extraProductionRequestPriceByCurrency?.[cur] ?? DEFAULT_EXTRA_REQUEST_PRICES[cur],
+    );
+    extraProductionRequestPriceByCurrency[cur] =
+      Number.isFinite(candidate) && candidate > 0 ? roundCurrency(candidate) : DEFAULT_EXTRA_REQUEST_PRICES[cur];
+  }
+  const extraCreditsRaw = Number(
+    raw.extraProductionRequestCredits ?? existing.extraProductionRequestCredits ?? DEFAULT_PAYMENT_SETTINGS.extraProductionRequestCredits,
+  );
+  const extraProductionRequestCredits =
+    Number.isFinite(extraCreditsRaw) && extraCreditsRaw >= 1 && extraCreditsRaw <= 1000
+      ? Math.floor(extraCreditsRaw)
+      : 25;
+
   return {
     activeProvider,
     enabledProviders,
@@ -360,6 +457,8 @@ export function sanitizePaymentSettingsInput(
       raw.autoGenerateReceipts !== undefined
         ? Boolean(raw.autoGenerateReceipts)
         : existing.autoGenerateReceipts,
+    extraProductionRequestPriceByCurrency,
+    extraProductionRequestCredits,
   };
 }
 
@@ -844,6 +943,13 @@ export function computeWorkspaceEntitlementSyncPatch(params: {
     includedProductIds: string[];
     includedCategories: string[];
     includedPackageIds: string[];
+    requestAllowancePerPeriod?: number;
+    requestsUsedThisPeriod?: number;
+    productionCreditsPerPeriod?: number;
+    creditsUsedThisPeriod?: number;
+    requestPriority?: RequestPriorityTier | string;
+    turnaroundGuidance?: string;
+    revisionPolicy?: string;
   } | null;
   activePurchasedProductIds: string[];
   activePurchasedPackageIds: string[];
@@ -866,6 +972,10 @@ export function computeWorkspaceEntitlementSyncPatch(params: {
     new Set([...contractedPackages, ...activePurchasedPackageIds, ...subPackages]),
   );
 
+  const priorityRaw = String(subscription?.requestPriority || 'Standard');
+  const subscriptionRequestPriority: RequestPriorityTier =
+    priorityRaw === 'VIP Express' || priorityRaw === 'Priority' ? priorityRaw : 'Standard';
+
   return {
     activePackageIds: mergedActivePackages,
     activeSubscriptionId: subscription ? subscription.id : '',
@@ -875,8 +985,258 @@ export function computeWorkspaceEntitlementSyncPatch(params: {
     subscriptionEntitledProductIds: subProducts,
     subscriptionEntitledCategories: subCategories,
     purchasedProductIds: Array.from(new Set(activePurchasedProductIds)),
+    subscriptionRequestAllowance: isSubEntitled ? Number(subscription?.requestAllowancePerPeriod ?? 0) : 0,
+    subscriptionRequestsUsed: subscription ? Math.max(0, Number(subscription.requestsUsedThisPeriod ?? 0)) : 0,
+    subscriptionCreditsTotal: isSubEntitled ? Number(subscription?.productionCreditsPerPeriod ?? 0) : 0,
+    subscriptionCreditsUsed: subscription ? Math.max(0, Number(subscription.creditsUsedThisPeriod ?? 0)) : 0,
+    subscriptionRequestPriority: isSubEntitled ? subscriptionRequestPriority : 'Standard',
+    subscriptionTurnaroundGuidance: isSubEntitled ? String(subscription?.turnaroundGuidance || '') : '',
+    subscriptionRevisionPolicy: isSubEntitled ? String(subscription?.revisionPolicy || '') : '',
     updatedAt: nowIso,
   };
+}
+
+// =========================================================================
+// Creative Department Quota, Credit & Paid Request Add-On Engine
+// =========================================================================
+
+const HIGH_COMPLEXITY_REQUEST_CATEGORIES = new Set([
+  'Motion Graphics',
+  '2D Animation',
+  'Brand Identity',
+  'Website UI/UX Design',
+  'Streaming Pack',
+]);
+
+const MEDIUM_COMPLEXITY_REQUEST_CATEGORIES = new Set([
+  'Music Cover Artwork',
+  'Artist Promotional Graphics',
+  'Visual Design',
+  'Merch & Packaging',
+]);
+
+export function estimateProductionRequestCreditCostServer(category?: string, deliverableCount = 1): number {
+  const cleanCat = String(category || '').trim();
+  const baseCost = HIGH_COMPLEXITY_REQUEST_CATEGORIES.has(cleanCat)
+    ? 20
+    : MEDIUM_COMPLEXITY_REQUEST_CATEGORIES.has(cleanCat)
+      ? 15
+      : 10;
+  const count = Math.max(1, Math.min(10, Math.floor(Number(deliverableCount) || 1)));
+  return Math.min(60, baseCost + Math.max(0, count - 1) * 3);
+}
+
+export function mapSubscriptionPriorityToProjectPriority(
+  subPriority?: string,
+  requestedPriority?: string,
+): 'Low' | 'Normal' | 'High' | 'Urgent' {
+  const reqNorm = ['Low', 'Normal', 'High', 'Urgent'].includes(String(requestedPriority || ''))
+    ? (requestedPriority as 'Low' | 'Normal' | 'High' | 'Urgent')
+    : 'Normal';
+  if (subPriority === 'VIP Express') return 'Urgent';
+  if (subPriority === 'Priority') return reqNorm === 'Urgent' ? 'Urgent' : 'High';
+  return reqNorm;
+}
+
+export function resolveExtraProductionRequestPrice(params: {
+  planData?: Record<string, unknown> | null;
+  paymentSettings: PaymentSettingsData;
+  preferredCurrency?: string;
+  quantity?: unknown;
+}): {
+  unitPrice: number;
+  totalAmount: number;
+  currency: AllowedCurrency;
+  creditsPerRequest: number;
+  totalCredits: number;
+  quantity: number;
+} {
+  const { planData, paymentSettings, preferredCurrency, quantity: rawQty } = params;
+  const qtyNum = Math.floor(Number(rawQty ?? 1));
+  if (!Number.isFinite(qtyNum) || qtyNum < 1 || qtyNum > 10) {
+    throw new FinanceValidationError('invalid-argument', 'Additional request quantity must be between 1 and 10.');
+  }
+  const currency = validateCurrency(
+    preferredCurrency || planData?.currency || paymentSettings.defaultCurrency || 'NGN',
+  );
+  const planOverridePrice = Number(planData?.extraRequestPrice || 0);
+  const planCurrency = planData?.currency ? String(planData.currency).toUpperCase() : '';
+  const settingsPrice = Number(
+    paymentSettings.extraProductionRequestPriceByCurrency?.[currency] ?? DEFAULT_EXTRA_REQUEST_PRICES[currency],
+  );
+  const unitPrice =
+    planCurrency === currency && Number.isFinite(planOverridePrice) && planOverridePrice > 0
+      ? roundCurrency(planOverridePrice)
+      : roundCurrency(settingsPrice > 0 ? settingsPrice : DEFAULT_EXTRA_REQUEST_PRICES[currency]);
+
+  const creditsRaw = Number(planData?.extraRequestCredits || paymentSettings.extraProductionRequestCredits || 25);
+  const creditsPerRequest =
+    Number.isFinite(creditsRaw) && creditsRaw >= 1 && creditsRaw <= 1000 ? Math.floor(creditsRaw) : 25;
+
+  return {
+    unitPrice,
+    totalAmount: roundCurrency(unitPrice * qtyNum),
+    currency,
+    creditsPerRequest,
+    totalCredits: creditsPerRequest * qtyNum,
+    quantity: qtyNum,
+  };
+}
+
+export interface ProductionRequestQuotaDecision {
+  allowed: boolean;
+  reason?: string;
+  errorCode?: 'resource-exhausted' | 'failed-precondition';
+  billingSource: 'subscription_allowance' | 'paid_addon' | 'standard_quote';
+  creditsCharged: number;
+  effectivePriority: 'Low' | 'Normal' | 'High' | 'Urgent';
+  subscriptionId?: string;
+  nextSubscriptionRequestsUsed?: number;
+  nextSubscriptionCreditsUsed?: number;
+  nextExtraRequestsRemaining?: number;
+  nextExtraCreditsRemaining?: number;
+}
+
+export function evaluateProductionRequestQuota(params: {
+  workspace: Record<string, unknown>;
+  subscription?: Record<string, unknown> | null;
+  category: string;
+  deliverableCount?: number;
+  requestedPriority?: string;
+  nowIso?: string;
+}): ProductionRequestQuotaDecision {
+  const { workspace, subscription, category, deliverableCount = 1, requestedPriority, nowIso = new Date().toISOString() } = params;
+  const creditCost = estimateProductionRequestCreditCostServer(category, deliverableCount);
+  const extraRequests = Math.max(0, Math.floor(Number(workspace.extraProductionRequestsRemaining ?? 0)));
+  const extraCredits = Math.max(0, Math.floor(Number(workspace.extraProductionCreditsRemaining ?? 0)));
+
+  const subStatus = subscription ? String(subscription.status || '') : '';
+  const subPeriodEnd = subscription ? String(subscription.currentPeriodEnd || '') : '';
+  const subNotExpired = !subPeriodEnd || Date.parse(subPeriodEnd) > Date.parse(nowIso);
+  const isEntitledSub = Boolean(
+    subscription && ENTITLED_SUBSCRIPTION_STATUSES.has(subStatus as SubscriptionStatus) && subNotExpired,
+  );
+  const isFailedSub = Boolean(subscription && ['Past Due', 'Suspended', 'Failed'].includes(subStatus));
+
+  if (isEntitledSub && subscription) {
+    const subId = String(subscription.id || '');
+    const allowance = Number(subscription.requestAllowancePerPeriod ?? -1);
+    const usedReqs = Math.max(0, Math.floor(Number(subscription.requestsUsedThisPeriod ?? 0)));
+    const creditsCap = Number(subscription.productionCreditsPerPeriod ?? -1);
+    const usedCredits = Math.max(0, Math.floor(Number(subscription.creditsUsedThisPeriod ?? 0)));
+    const subPriority = String(subscription.requestPriority || 'Standard');
+
+    const hasRequestSlot = allowance < 0 || usedReqs < allowance;
+    const hasCreditBudget = creditsCap < 0 || usedCredits + creditCost <= creditsCap;
+
+    if (hasRequestSlot && hasCreditBudget) {
+      return {
+        allowed: true,
+        billingSource: 'subscription_allowance',
+        creditsCharged: creditCost,
+        effectivePriority: mapSubscriptionPriorityToProjectPriority(subPriority, requestedPriority),
+        subscriptionId: subId,
+        nextSubscriptionRequestsUsed: usedReqs + 1,
+        nextSubscriptionCreditsUsed: usedCredits + creditCost,
+      };
+    }
+
+    if (extraRequests >= 1) {
+      return {
+        allowed: true,
+        billingSource: 'paid_addon',
+        creditsCharged: creditCost,
+        effectivePriority: mapSubscriptionPriorityToProjectPriority(subPriority, requestedPriority),
+        subscriptionId: subId,
+        nextExtraRequestsRemaining: extraRequests - 1,
+        nextExtraCreditsRemaining: Math.max(0, extraCredits - creditCost),
+      };
+    }
+
+    return {
+      allowed: false,
+      errorCode: 'resource-exhausted',
+      billingSource: 'subscription_allowance',
+      creditsCharged: creditCost,
+      effectivePriority: mapSubscriptionPriorityToProjectPriority(subPriority, requestedPriority),
+      subscriptionId: subId,
+      reason: !hasRequestSlot
+        ? `Your membership request allowance (${usedReqs}/${allowance}) for this billing cycle has been reached. Purchase an additional paid request or upgrade your plan.`
+        : `This brief requires ${creditCost} production credits, exceeding your remaining balance (${Math.max(0, creditsCap - usedCredits)} left). Purchase an additional paid request or upgrade your plan.`,
+    };
+  }
+
+  if (extraRequests >= 1) {
+    return {
+      allowed: true,
+      billingSource: 'paid_addon',
+      creditsCharged: creditCost,
+      effectivePriority: ['Low', 'Normal', 'High', 'Urgent'].includes(String(requestedPriority || ''))
+        ? (requestedPriority as 'Low' | 'Normal' | 'High' | 'Urgent')
+        : 'Normal',
+      nextExtraRequestsRemaining: extraRequests - 1,
+      nextExtraCreditsRemaining: Math.max(0, extraCredits - creditCost),
+    };
+  }
+
+  if (isFailedSub) {
+    return {
+      allowed: false,
+      errorCode: 'failed-precondition',
+      billingSource: 'subscription_allowance',
+      creditsCharged: creditCost,
+      effectivePriority: 'Normal',
+      subscriptionId: String(subscription?.id || ''),
+      reason: `Your Creative Department membership is currently ${subStatus}. Settle your renewal payment in Membership & Billing or purchase an additional paid production request.`,
+    };
+  }
+
+  return {
+    allowed: true,
+    billingSource: 'standard_quote',
+    creditsCharged: 0,
+    effectivePriority: ['Low', 'Normal', 'High', 'Urgent'].includes(String(requestedPriority || ''))
+      ? (requestedPriority as 'Low' | 'Normal' | 'High' | 'Urgent')
+      : 'Normal',
+  };
+}
+
+export function evaluateCreativeDownloadQuota(params: {
+  isFree: boolean;
+  isAssigned: boolean;
+  isPurchased: boolean;
+  isPackageEligible: boolean;
+  isSubscriptionEligible: boolean;
+  downloadsUsedThisPeriod: number;
+  downloadLimitPerPeriod: number;
+}): { allowed: boolean; consumeSubscriptionDownload: boolean; reason?: string } {
+  const {
+    isFree,
+    isAssigned,
+    isPurchased,
+    isPackageEligible,
+    isSubscriptionEligible,
+    downloadsUsedThisPeriod,
+    downloadLimitPerPeriod,
+  } = params;
+
+  const grantedWithoutSubscriptionCap = isFree || isAssigned || isPurchased || isPackageEligible;
+  if (grantedWithoutSubscriptionCap) {
+    return { allowed: true, consumeSubscriptionDownload: false };
+  }
+  if (!isSubscriptionEligible) {
+    return { allowed: false, consumeSubscriptionDownload: false, reason: 'No active subscription entitlement.' };
+  }
+  const limit = Number(downloadLimitPerPeriod ?? -1);
+  const used = Math.max(0, Number(downloadsUsedThisPeriod ?? 0));
+  if (limit >= 0 && used >= limit) {
+    return {
+      allowed: false,
+      consumeSubscriptionDownload: false,
+      reason: `Monthly membership download allowance (${used}/${limit}) reached for this billing cycle. Upgrade your plan or wait for renewal.`,
+    };
+  }
+  return { allowed: true, consumeSubscriptionDownload: true };
 }
 
 // =========================================================================

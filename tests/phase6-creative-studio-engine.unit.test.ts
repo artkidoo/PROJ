@@ -266,16 +266,16 @@ async function run() {
   assert.ok(!clientStudioSrc.includes('DesignCanvasEditor'), 'ClientStudio must not expose Admin DesignCanvasEditor');
   assert.ok(!clientHubSrc.includes('DesignCanvasEditor'), 'ClientCreativeHub must not expose Admin DesignCanvasEditor');
   assert.ok(
-    !workspaceStudioHubSrc.includes('generateBrandGuidelinesPdf(workspace'),
-    'WorkspaceStudioHub must call generateBrandGuidelinesPdf(payload, workspace) in correct parameter order',
+    !workspaceStudioHubSrc.includes('CreativeProductionStudio'),
+    'WorkspaceStudioHub must operate as a read-only Managed Studio Production Desk without client DIY canvas editing',
   );
   assert.ok(
-    workspaceStudioHubSrc.includes('generateBrandGuidelinesPdf(payload, workspace)'),
-    'WorkspaceStudioHub must call generateBrandGuidelinesPdf(payload, workspace)',
+    !workspaceStudioHubSrc.includes('generateBrandGuidelinesPdf'),
+    'WorkspaceStudioHub must not generate client DIY Brand Guidelines PDFs',
   );
   assert.ok(
-    clientHubSrc.includes('exportReady && onOpenInStudio'),
-    'Customize in Studio on Creative Hub cards must remain strictly gated by exportReady',
+    !clientHubSrc.includes('onOpenInStudio') && !clientHubSrc.includes('generateEditableProductSvgBlob'),
+    'ClientCreativeHub must route customization through Admin-managed production requests rather than DIY SVG/Studio editors',
   );
   assert.ok(
     adminProdSrc.includes('Launch Studio Canvas for Brief'),

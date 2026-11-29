@@ -30,6 +30,11 @@ import {
   WorkspaceStatus,
 } from '../../types';
 import { normalizeAccountType, normalizeWorkspaceType } from '../../lib/accountNormalization';
+import {
+  ARTIST_GENRES,
+  BRAND_INDUSTRY_VERTICALS,
+  getWorkspaceSpecializationSummary,
+} from '../../lib/industryTaxonomy';
 import { Modal } from '../common/Modal';
 
 interface Props {
@@ -143,6 +148,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
   const [typeFilter, setTypeFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [ownerFilter, setOwnerFilter] = useState<string>('All');
+  const [specializationFilter, setSpecializationFilter] = useState<string>('All');
 
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null>(
     initialSelectedWorkspaceId || null
@@ -475,8 +481,13 @@ export const WorkspacesManagement: React.FC<Props> = ({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const specQ = specializationFilter.trim().toLowerCase();
     return departmentWorkspaces.filter(ws => {
       const owner = ws.ownerId ? clientsByUid.get(ws.ownerId) : undefined;
+      const expGroup = workspaceExperienceGroup(ws);
+      const spec = getWorkspaceSpecializationSummary({ isArtist: expGroup === 'Artist', workspace: ws });
+      const specHay = `${spec.primaryLabel} ${spec.roleOrTypeLabel} ${spec.stageLabel} ${spec.secondaryLabels.join(' ')}`.toLowerCase();
+
       const matchesSearch =
         !q ||
         ws.name.toLowerCase().includes(q) ||
@@ -485,9 +496,9 @@ export const WorkspacesManagement: React.FC<Props> = ({
         (ws.contactEmail || '').toLowerCase().includes(q) ||
         (owner?.displayName || '').toLowerCase().includes(q) ||
         (owner?.email || '').toLowerCase().includes(q) ||
-        (owner?.organizationName || '').toLowerCase().includes(q);
+        (owner?.organizationName || '').toLowerCase().includes(q) ||
+        specHay.includes(q);
 
-      const expGroup = workspaceExperienceGroup(ws);
       const matchesType =
         lockedDepartment
           ? expGroup === lockedDepartment
@@ -500,21 +511,28 @@ export const WorkspacesManagement: React.FC<Props> = ({
 
       const matchesOwner = ownerFilter === 'All' || ws.ownerId === ownerFilter;
 
-      return matchesSearch && matchesType && matchesStatus && matchesOwner;
+      const matchesSpec =
+        specializationFilter === 'All' ||
+        spec.primaryLabel.toLowerCase() === specQ ||
+        spec.allTagsLower.some(tag => tag.includes(specQ));
+
+      return matchesSearch && matchesType && matchesStatus && matchesOwner && matchesSpec;
     });
-  }, [departmentWorkspaces, clientsByUid, search, typeFilter, statusFilter, ownerFilter, lockedDepartment]);
+  }, [departmentWorkspaces, clientsByUid, search, typeFilter, statusFilter, ownerFilter, specializationFilter, lockedDepartment]);
 
   const hasActiveFilters =
     Boolean(search.trim()) ||
     (!lockedDepartment && typeFilter !== 'All') ||
     statusFilter !== 'All' ||
-    ownerFilter !== 'All';
+    ownerFilter !== 'All' ||
+    specializationFilter !== 'All';
 
   const clearFilters = () => {
     setSearch('');
     setTypeFilter('All');
     setStatusFilter('All');
     setOwnerFilter('All');
+    setSpecializationFilter('All');
   };
 
   // Compute live member count ONLY when memberships subcollection is loaded for selected workspace
@@ -782,7 +800,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
       {/* Search, Filters & Provision Trigger */}
       <div className="border border-[#1A1A1A] bg-[#0C0C0C] p-3.5 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
-          <div className="relative md:col-span-4">
+          <div className="relative md:col-span-3">
             <Search
               size={14}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500"
@@ -791,7 +809,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
               type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search name, workspace ID, or owner…"
+              placeholder="Search name, genre, vertical, owner…"
               aria-label="Search workspaces"
               className="w-full bg-[#121212] border border-[#242424] text-white pl-9 pr-3 py-2 text-xs placeholder-neutral-500 focus:border-[#FF1E1E] focus:outline-none"
             />
@@ -818,6 +836,31 @@ export const WorkspacesManagement: React.FC<Props> = ({
 
           <div className="md:col-span-2">
             <select
+              aria-label="Filter by workspace specialization"
+              value={specializationFilter}
+              onChange={e => setSpecializationFilter(e.target.value)}
+              className="w-full bg-[#121212] border border-[#242424] text-white px-3 py-2 text-xs focus:border-[#FF1E1E] focus:outline-none"
+            >
+              <option value="All">All Verticals &amp; Genres</option>
+              {lockedDepartment !== 'Brand' && (
+                <optgroup label="Artist Genres">
+                  {ARTIST_GENRES.map(g => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
+                </optgroup>
+              )}
+              {lockedDepartment !== 'Artist' && (
+                <optgroup label="Brand Verticals">
+                  {BRAND_INDUSTRY_VERTICALS.map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <select
               aria-label="Filter by workspace status"
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
@@ -831,12 +874,12 @@ export const WorkspacesManagement: React.FC<Props> = ({
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div className="md:col-span-3 flex items-center gap-2">
             <select
               aria-label="Filter by workspace owner"
               value={ownerFilter}
               onChange={e => setOwnerFilter(e.target.value)}
-              className="w-full bg-[#121212] border border-[#242424] text-white px-3 py-2 text-xs focus:border-[#FF1E1E] focus:outline-none"
+              className="flex-1 bg-[#121212] border border-[#242424] text-white px-3 py-2 text-xs focus:border-[#FF1E1E] focus:outline-none min-w-0"
             >
               <option value="All">All Owners</option>
               {ownerFilterOptions.map(opt => (
@@ -845,14 +888,11 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="md:col-span-2 flex items-center justify-end gap-2">
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="border border-[#2A2A2A] bg-[#141414] px-2.5 py-2 text-xs text-neutral-300 hover:text-white hover:border-[#444]"
+                className="border border-[#2A2A2A] bg-[#141414] px-2.5 py-2 text-xs text-neutral-300 hover:text-white hover:border-[#444] shrink-0"
               >
                 Clear
               </button>
@@ -952,7 +992,13 @@ export const WorkspacesManagement: React.FC<Props> = ({
                         </td>
 
                         <td className="px-3 py-3 whitespace-nowrap text-neutral-300">
-                          {ws.type}
+                          <div>{ws.type}</div>
+                          <div className="text-[10px] font-mono text-neutral-400 truncate max-w-[170px]">
+                            {getWorkspaceSpecializationSummary({
+                              isArtist: workspaceExperienceGroup(ws) === 'Artist',
+                              workspace: ws,
+                            }).primaryLabel}
+                          </div>
                         </td>
 
                         <td className="px-3 py-3 min-w-[160px] max-w-[210px]">
@@ -1349,19 +1395,63 @@ export const WorkspacesManagement: React.FC<Props> = ({
                   </div>
                   {selectedWorkspace.artistProfile?.genre && (
                     <div>
-                      <dt className="text-[10px] font-mono uppercase text-neutral-500">Genre</dt>
+                      <dt className="text-[10px] font-mono uppercase text-neutral-500">Primary Genre</dt>
                       <dd className="mt-0.5 text-neutral-300">
                         {selectedWorkspace.artistProfile.genre}
                       </dd>
                     </div>
                   )}
-                  {selectedWorkspace.brandProfile?.industry && (
+                  {selectedWorkspace.artistProfile?.primaryRole && (
+                    <div>
+                      <dt className="text-[10px] font-mono uppercase text-neutral-500">Creative Role</dt>
+                      <dd className="mt-0.5 text-neutral-300">
+                        {selectedWorkspace.artistProfile.primaryRole}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedWorkspace.artistProfile?.careerStage && (
+                    <div>
+                      <dt className="text-[10px] font-mono uppercase text-neutral-500">Career Stage</dt>
+                      <dd className="mt-0.5 text-neutral-300">
+                        {selectedWorkspace.artistProfile.careerStage}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedWorkspace.artistProfile?.ministryAffiliation && (
+                    <div>
+                      <dt className="text-[10px] font-mono uppercase text-neutral-500">Ministry Affiliation</dt>
+                      <dd className="mt-0.5 text-neutral-300">
+                        {selectedWorkspace.artistProfile.ministryAffiliation}
+                      </dd>
+                    </div>
+                  )}
+                  {(selectedWorkspace.brandProfile?.businessCategory || selectedWorkspace.brandProfile?.industry) && (
                     <div>
                       <dt className="text-[10px] font-mono uppercase text-neutral-500">
-                        Industry
+                        Brand Vertical / Industry
                       </dt>
                       <dd className="mt-0.5 text-neutral-300">
-                        {selectedWorkspace.brandProfile.industry}
+                        {selectedWorkspace.brandProfile.businessCategory || selectedWorkspace.brandProfile.industry}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedWorkspace.brandProfile?.businessType && (
+                    <div>
+                      <dt className="text-[10px] font-mono uppercase text-neutral-500">
+                        Organization Type
+                      </dt>
+                      <dd className="mt-0.5 text-neutral-300">
+                        {selectedWorkspace.brandProfile.businessType}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedWorkspace.brandProfile?.businessStage && (
+                    <div>
+                      <dt className="text-[10px] font-mono uppercase text-neutral-500">
+                        Growth Stage
+                      </dt>
+                      <dd className="mt-0.5 text-neutral-300">
+                        {selectedWorkspace.brandProfile.businessStage}
                       </dd>
                     </div>
                   )}

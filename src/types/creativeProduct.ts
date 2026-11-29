@@ -50,6 +50,20 @@ export interface ProductPreviewItem {
   caption?: string;
 }
 
+export interface PackDesignItem {
+  id: string;
+  title: string;
+  format: string;
+  dimensions: string;
+  aspectRatio: string;
+  templateId?: string;
+  artworkId?: string;
+  previewUrl?: string;
+  paletteMode?: 'Dark Studio' | 'Monochrome Light' | 'Accent Crimson';
+  notes?: string;
+  artDirectionNote?: string;
+}
+
 export interface ProductVariationOption {
   id: string;
   label: string;
@@ -85,6 +99,12 @@ export interface CreativeProduct {
   subcategory: string;
   resourceType?: CreativeResourceType;
   industryTag?: string;
+  industryTags?: string[];
+  artistGenres?: string[];
+  artistRoles?: string[];
+  specializations?: string[];
+  platforms?: string[];
+  collectionTags?: string[];
   summary: string;
   description: string;
   status: CreativeProductStatus;
@@ -103,6 +123,10 @@ export interface CreativeProduct {
   linkedServiceCategory: string;
   linkedCanvasDesignId?: string;
   linkedTemplateId?: string;
+  packItems?: PackDesignItem[];
+  licensingNotes?: string;
+  requestIntakeHint?: string;
+  documentSuiteKey?: string;
   version: string;
   supportedFormats: string[];
   deliverablesSummary: string[];

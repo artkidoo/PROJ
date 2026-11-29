@@ -9,8 +9,10 @@ import {
   Globe,
   History,
   Lock,
+  Rocket,
   Settings,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import type { PlatformSettingsTab } from '../../lib/adminHQNavigation';
 import { AdminManagement } from './AdminManagement';
@@ -18,6 +20,8 @@ import { SecurityAccessManagement } from './SecurityAccessManagement';
 import { AuditHistoryManagement } from './AuditHistoryManagement';
 import { PlatformSettingsManagement } from './PlatformSettingsManagement';
 import { AdminWebsiteCmsConsole } from './cms/AdminWebsiteCmsConsole';
+import { AdminLaunchConsole } from './AdminLaunchConsole';
+import { AdminConciergeConsole } from './AdminConciergeConsole';
 
 interface AdminPlatformSettingsConsoleProps {
   subTab: PlatformSettingsTab;
@@ -33,7 +37,9 @@ const SETTINGS_TABS: {
   { id: 'security-access', label: 'Security & Access', icon: Lock },
   { id: 'audit-history', label: 'Audit History', icon: History },
   { id: 'platform-settings', label: 'Platform Settings', icon: Settings },
+  { id: 'concierge', label: 'AI Creative Concierge', icon: Sparkles },
   { id: 'website-cms', label: 'Website & Journal CMS', icon: Globe },
+  { id: 'launch-validation', label: 'Launch & Validation', icon: Rocket },
 ];
 
 export const AdminPlatformSettingsConsole: React.FC<AdminPlatformSettingsConsoleProps> = ({
@@ -78,7 +84,9 @@ export const AdminPlatformSettingsConsole: React.FC<AdminPlatformSettingsConsole
       {activeTab === 'security-access' && <SecurityAccessManagement />}
       {activeTab === 'audit-history' && <AuditHistoryManagement />}
       {activeTab === 'platform-settings' && <PlatformSettingsManagement />}
+      {activeTab === 'concierge' && <AdminConciergeConsole />}
       {activeTab === 'website-cms' && <AdminWebsiteCmsConsole />}
+      {activeTab === 'launch-validation' && <AdminLaunchConsole />}
     </div>
   );
 };

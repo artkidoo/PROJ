@@ -13,6 +13,10 @@ import { deleteObject, ref, uploadBytes } from 'firebase/storage';
 import { functions, storage } from '../../lib/firebase';
 import { UNIFIED_PRODUCTION_CATEGORIES, defaultCategoryForAudience } from '../../lib/productionCategories';
 import { normalizeAccountType } from '../../lib/accountNormalization';
+import {
+  computeCreativeDepartmentUsageSummary,
+  estimateProductionRequestCreditCost,
+} from '../../lib/subscriptions';
 
 const ALLOWED_ATTACHMENT_MIME = /^(image\/(jpeg|png|svg\+xml|webp|gif|avif)|audio\/(mpeg|wav|x-wav|aac|flac|mp4|m4a|ogg)|video\/(mp4|webm|quicktime)|application\/(pdf|json|xml|zip|x-zip-compressed|font-woff)|font\/(ttf|otf|woff|woff2)|text\/(plain|xml))$/;
 
@@ -170,6 +174,7 @@ export const ClientRequestModal: React.FC<ClientRequestModalProps> = ({
         category,
         dueDate,
         priority,
+        deliverableCount: 1,
         description: fullNotes,
         attachments,
       });
@@ -280,6 +285,32 @@ export const ClientRequestModal: React.FC<ClientRequestModalProps> = ({
                 <span>No active workspace selected. Choose an active workspace before submitting a request.</span>
               </div>
             )}
+            {(() => {
+              const deptQuota = computeCreativeDepartmentUsageSummary(null, activeWorkspace);
+              const estimatedCredits = estimateProductionRequestCreditCost(category, 1);
+              if (!deptQuota.hasSubscription && deptQuota.extraRequestsRemaining <= 0) {
+                return null;
+              }
+              const totalReqAvail = (deptQuota.requestsRemaining ?? 0) + deptQuota.extraRequestsRemaining;
+              const totalCredAvail = (deptQuota.creditsRemaining ?? 0) + deptQuota.extraCreditsRemaining;
+              return (
+                <div className="rounded border border-[#242424] bg-[#121212] px-3 py-2 text-[11px] font-mono tabular-nums text-neutral-300 flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Dept Allowance:{' '}
+                    <strong className="text-white">
+                      {deptQuota.isUnlimitedRequests ? 'Unlimited' : `${totalReqAvail} req`}
+                    </strong>{' '}
+                    · Credits:{' '}
+                    <strong className="text-white">
+                      {deptQuota.isUnlimitedCredits ? 'Unlimited' : totalCredAvail}
+                    </strong>
+                  </span>
+                  <span className="text-amber-300">
+                    Est. cost: {estimatedCredits} cr · {deptQuota.requestPriority} queue
+                  </span>
+                </div>
+              );
+            })()}
             {error && <div role="alert" className="flex items-center gap-2 rounded border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-300"><AlertCircle size={14} />{error}</div>}
             {/* Request Title */}
             <div>

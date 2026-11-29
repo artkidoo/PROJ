@@ -117,16 +117,11 @@ export const ArticlePage: React.FC<Props> = ({ navigate, param }) => {
     }
   };
 
-  const handleShareTwitter = () => {
-    const text = encodeURIComponent(`${article.title} via @KeedoHub`);
-    const url = encodeURIComponent(currentUrl);
-    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'noopener,noreferrer');
-  };
+  const twitterShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+    `${article.title} via @KeedoHub`,
+  )}&url=${encodeURIComponent(currentUrl)}`;
 
-  const handleShareLinkedIn = () => {
-    const url = encodeURIComponent(currentUrl);
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank', 'noopener,noreferrer');
-  };
+  const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`;
 
   const handleNativeShare = () => {
     if (typeof navigator !== 'undefined' && navigator.share) {
@@ -238,25 +233,27 @@ export const ArticlePage: React.FC<Props> = ({ navigate, param }) => {
                     </span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={handleShareTwitter}
+                  <a
+                    href={twitterShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     title="Share on X"
-                    className="p-2 border border-[#242424] bg-[#101010] hover:border-[#FF1E1E] text-neutral-300 hover:text-white transition-colors"
+                    className="p-2 border border-[#242424] bg-[#101010] hover:border-[#FF1E1E] text-neutral-300 hover:text-white transition-colors inline-flex items-center justify-center"
                     aria-label="Share on X"
                   >
                     <Twitter size={13} />
-                  </button>
+                  </a>
 
-                  <button
-                    type="button"
-                    onClick={handleShareLinkedIn}
+                  <a
+                    href={linkedInShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     title="Share on LinkedIn"
-                    className="p-2 border border-[#242424] bg-[#101010] hover:border-[#FF1E1E] text-neutral-300 hover:text-white transition-colors"
+                    className="p-2 border border-[#242424] bg-[#101010] hover:border-[#FF1E1E] text-neutral-300 hover:text-white transition-colors inline-flex items-center justify-center"
                     aria-label="Share on LinkedIn"
                   >
                     <Linkedin size={13} />
-                  </button>
+                  </a>
 
                   {typeof navigator !== 'undefined' && 'share' in navigator && (
                     <button

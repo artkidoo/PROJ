@@ -19,6 +19,9 @@ This guide documents exact manual steps to restore/test Admin HQ login on Fireba
    - `AppContext.tsx` defaults `status: 'Active'` when hydrating `clientProfiles/{uid}` documents missing `status`.
 3. **Google Sign-In `auth/unauthorized-domain` in Preview (`firebaseAuth.ts` & `AdminLoginPage.tsx`)**:
    - Added explicit `auth/unauthorized-domain` error guidance and restored Email & Password login + Forgot Password reset on `/admin-login`.
+4. **Customer Feedback Collection Rules & Resilient Local Storage (`launchValidation.ts` & `firestore.rules`)**:
+   - `match /customerFeedback/{feedbackId}` rules permit platform admin list/management and client-scoped retrieval.
+   - `subscribeCustomerFeedback` and `submitCustomerFeedback` now employ optimistic local caching and role-aware query scoping (`where('clientUid', '==', uid)` for clients), preventing permission exceptions while awaiting owner rules deployment.
 
 ---
 

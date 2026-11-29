@@ -3,6 +3,12 @@ import { useApp } from '../../context/AppContext';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { ensureClientWorkspace } from '../../lib/clientWorkspace';
+import {
+  ARTIST_CREATIVE_ROLES,
+  ARTIST_GENRES,
+  BRAND_BUSINESS_TYPES,
+  BRAND_INDUSTRY_VERTICALS,
+} from '../../lib/industryTaxonomy';
 
 export interface ClientProfile {
   uid: string;
@@ -26,6 +32,10 @@ export const ClientOnboarding: React.FC<ClientOnboardingProps> = ({ onComplete }
   const [displayName, setDisplayName] = useState(firebaseUser?.displayName || '');
   const [accountType, setAccountType] = useState<'Artist' | 'Brand'>('Artist');
   const [organizationName, setOrganizationName] = useState('');
+  const [primaryGenre, setPrimaryGenre] = useState<string>('Afrobeats');
+  const [primaryRole, setPrimaryRole] = useState<string>('Recording Artist');
+  const [industryVertical, setIndustryVertical] = useState<string>('Corporate & Professional Services');
+  const [businessType, setBusinessType] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +70,11 @@ export const ClientOnboarding: React.FC<ClientOnboardingProps> = ({ onComplete }
           createdAt: now,
         });
       }
-      await ensureClientWorkspace(firebaseUser.uid);
+      await ensureClientWorkspace(firebaseUser.uid, {
+        ...(accountType === 'Artist'
+          ? { primaryGenre, primaryRole }
+          : { industryVertical, businessType: businessType || undefined }),
+      });
 
       const userRef = doc(db, 'users', firebaseUser.uid);
       const existingUser = await getDoc(userRef);
@@ -115,10 +129,50 @@ export const ClientOnboarding: React.FC<ClientOnboardingProps> = ({ onComplete }
           </div>
           <div>
             <label className="block text-[10px] font-mono tracking-widest uppercase text-neutral-500 mb-2">
-              {accountType === 'Artist' ? 'Artist Name' : 'Brand Name'} *
+              {accountType === 'Artist' ? 'Artist / Stage Name' : 'Brand / Organization Name'} *
             </label>
             <input type="text" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} className="w-full bg-[#0C0C0C] border border-[#222] text-white px-4 py-3 rounded text-sm focus:border-[#FF1E1E] focus:outline-none transition-colors" placeholder={`Your ${accountType.toLowerCase()} name`} required />
           </div>
+          {accountType === 'Artist' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-mono tracking-widest uppercase text-neutral-500 mb-2">Primary Genre *</label>
+                <select value={primaryGenre} onChange={(e) => setPrimaryGenre(e.target.value)} className="w-full bg-[#0C0C0C] border border-[#222] text-white px-3.5 py-3 rounded text-sm focus:border-[#FF1E1E] focus:outline-none">
+                  {ARTIST_GENRES.map(genre => (
+                    <option key={genre} value={genre}>{genre}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-mono tracking-widest uppercase text-neutral-500 mb-2">Creative Role</label>
+                <select value={primaryRole} onChange={(e) => setPrimaryRole(e.target.value)} className="w-full bg-[#0C0C0C] border border-[#222] text-white px-3.5 py-3 rounded text-sm focus:border-[#FF1E1E] focus:outline-none">
+                  {ARTIST_CREATIVE_ROLES.map(role => (
+                    <option key={role} value={role}>{role}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-mono tracking-widest uppercase text-neutral-500 mb-2">Industry Vertical *</label>
+                <select value={industryVertical} onChange={(e) => setIndustryVertical(e.target.value)} className="w-full bg-[#0C0C0C] border border-[#222] text-white px-3.5 py-3 rounded text-sm focus:border-[#FF1E1E] focus:outline-none">
+                  {BRAND_INDUSTRY_VERTICALS.map(vertical => (
+                    <option key={vertical} value={vertical}>{vertical}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-mono tracking-widest uppercase text-neutral-500 mb-2">Organization Type</label>
+                <select value={businessType} onChange={(e) => setBusinessType(e.target.value)} className="w-full bg-[#0C0C0C] border border-[#222] text-white px-3.5 py-3 rounded text-sm focus:border-[#FF1E1E] focus:outline-none">
+                  <option value="">Select type…</option>
+                  {BRAND_BUSINESS_TYPES.map(bType => (
+                    <option key={bType} value={bType}>{bType}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
           <div className="pt-4">
             <button type="submit" disabled={isSubmitting} className="w-full bg-[#FF1E1E] hover:bg-[#E01E1E] text-white px-6 py-3 rounded font-bold tracking-tight transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
               {isSubmitting ? 'Saving...' : 'Complete Profile'}

@@ -883,7 +883,7 @@ async function runClientSecurityTests() {
     }));
     await assertFails(dbClientA.doc('workspaces/ws-client-a/documents/legacy-admin-doc').delete());
 
-    // Clients CAN create, update, and delete valid non-commercial Artist/Brand docs
+    // Clients CAN create draft workspace docs, CANNOT self-approve them, and CANNOT mutate studioProductions
     await assertSucceeds(dbClientA.doc('workspaces/ws-client-a/documents/split-sheet-1').set({
       id: 'split-sheet-1',
       workspaceId: 'ws-client-a',
@@ -893,17 +893,44 @@ async function runClientSecurityTests() {
       status: 'Draft',
       bodyContent: 'Writer A: 50%, Writer B: 50%',
     }));
-    await assertSucceeds(dbClientA.doc('workspaces/ws-client-a/documents/split-sheet-1').update({
+    await assertFails(dbClientA.doc('workspaces/ws-client-a/documents/split-sheet-1').update({
       id: 'split-sheet-1',
       workspaceId: 'ws-client-a',
       library: 'artist',
       type: 'split_sheet',
-      title: 'Midnight Echoes Split Sheet Final',
+      title: 'Midnight Echoes Split Sheet Self-Approved',
       status: 'Approved',
       bodyContent: 'Writer A: 50%, Writer B: 50%',
     }));
-    await assertSucceeds(dbClientA.doc('workspaces/ws-client-a/documents/split-sheet-1').delete());
-    console.log('  [PASS] Phase 2 /invoices, /proposals, and non-commercial /workspaces/{id}/documents rules verified.');
+    await assertSucceeds(dbAdmin.doc('workspaces/ws-client-a/documents/split-sheet-1').update({
+      id: 'split-sheet-1',
+      workspaceId: 'ws-client-a',
+      library: 'artist',
+      type: 'split_sheet',
+      title: 'Midnight Echoes Split Sheet Admin Approved',
+      status: 'Approved',
+      issuedByAdmin: true,
+      bodyContent: 'Writer A: 50%, Writer B: 50%',
+    }));
+    await assertFails(dbClientA.doc('workspaces/ws-client-a/documents/split-sheet-1').delete());
+    await assertFails(dbClientA.doc('workspaces/ws-client-a/studioProductions/client-diy-1').set({
+      id: 'client-diy-1',
+      workspaceId: 'ws-client-a',
+      title: 'Client DIY Bypass Attempt',
+      toolId: 'cover-studio',
+      audience: 'Artist',
+      status: 'Draft',
+    }));
+    await assertSucceeds(dbAdmin.doc('workspaces/ws-client-a/studioProductions/admin-prod-1').set({
+      id: 'admin-prod-1',
+      workspaceId: 'ws-client-a',
+      title: 'Admin Managed Cover Production',
+      toolId: 'cover-studio',
+      audience: 'Artist',
+      status: 'Approved',
+    }));
+    await assertSucceeds(dbClientA.doc('workspaces/ws-client-a/studioProductions/admin-prod-1').get());
+    console.log('  [PASS] Phase 2 /invoices, /proposals, Admin-only studioProductions & non-commercial /workspaces/{id}/documents rules verified.');
 
     // =========================================================================
     // PHASE 4 CREATIVE ECOSYSTEM SECURITY RULES

@@ -10,7 +10,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { db, functions, OperationType, handleFirestoreError } from './firebase';
+import { db, functions, OperationType, handleFirestoreError, stripUndefined } from './firebase';
 import type {
   CreativeProduct,
   CreativeProductAudience,
@@ -81,7 +81,7 @@ export async function toggleFavouriteResource(params: {
       previewImageUrlSnapshot: (product.previewImageUrl || '').slice(0, 1024),
       savedAt: new Date().toISOString(),
     };
-    await setDoc(ref, payload);
+    await setDoc(ref, stripUndefined(payload));
     void trackResourceEvent({
       productId: product.id,
       action: 'favourite_add',
@@ -156,7 +156,7 @@ export async function createResourceCollection(params: {
     updatedAt: now,
   };
   try {
-    await setDoc(ref, record);
+    await setDoc(ref, stripUndefined(record));
     return record;
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, `users/${uid}/resourceCollections/${ref.id}`);
@@ -177,12 +177,12 @@ export async function renameResourceCollection(params: {
   try {
     await setDoc(
       ref,
-      {
+      stripUndefined({
         ...collectionItem,
         name: cleanName,
         description: (description ?? collectionItem.description ?? '').trim().slice(0, 400),
         updatedAt: new Date().toISOString(),
-      },
+      }),
       { merge: true },
     );
   } catch (err) {
@@ -206,7 +206,7 @@ export async function addProductToCollection(params: {
   };
   const ref = doc(db, 'users', uid, 'resourceCollections', collectionItem.id);
   try {
-    await setDoc(ref, updated, { merge: true });
+    await setDoc(ref, stripUndefined(updated), { merge: true });
     if (nextIds.length > (collectionItem.productIds || []).length) {
       void trackResourceEvent({
         productId: product.id,
@@ -238,7 +238,7 @@ export async function removeProductFromCollection(params: {
   };
   const ref = doc(db, 'users', uid, 'resourceCollections', collectionItem.id);
   try {
-    await setDoc(ref, updated, { merge: true });
+    await setDoc(ref, stripUndefined(updated), { merge: true });
     return updated;
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `users/${uid}/resourceCollections/${collectionItem.id}`);
@@ -304,7 +304,7 @@ export async function recordResourceHistoryEntry(params: {
       previewImageUrlSnapshot: (product.previewImageUrl || '').slice(0, 1024),
       lastAccessedAt: new Date().toISOString(),
     };
-    await setDoc(ref, entry, { merge: true });
+    await setDoc(ref, stripUndefined(entry), { merge: true });
   } catch (err) {
     // Non-blocking history recording; log context cleanly
     console.warn('Unable to update resource history:', err);

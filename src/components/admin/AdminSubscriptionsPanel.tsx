@@ -11,7 +11,8 @@ import {
   Sparkles,
   Tag,
 } from 'lucide-react';
-import { db } from '../../lib/firebase';
+import { db, logFirestoreError, OperationType } from '../../lib/firebase';
+import { useApp } from '../../context/AppContext';
 import { ALL_PRODUCT_CATEGORIES } from '../../lib/creativeProductAccess';
 import {
   adminManageSubscriptionAction,
@@ -45,10 +46,12 @@ export interface AdminSubscriptionsPanelProps {
   onOpenWorkspace: (workspaceId: string) => void;
 }
 
+type SubscriptionRequestPriority = SubscriptionPlan['requestPriority'];
 const CURRENCY_OPTIONS: CommercialCurrency[] = ['NGN', 'USD', 'GBP', 'EUR', 'CAD'];
 const AUDIENCE_OPTIONS: PlanAudience[] = ['Artist', 'Brand', 'Shared', 'Both'];
 const STATUS_OPTIONS: PlanStatus[] = ['Draft', 'Published', 'Inactive', 'Archived'];
 const VISIBILITY_OPTIONS: PlanVisibility[] = ['Public', 'Workspace Only', 'Hidden'];
+const PRIORITY_OPTIONS: SubscriptionRequestPriority[] = ['Standard', 'Priority', 'VIP Express'];
 
 interface PlanFormState {
   id?: string;
@@ -62,6 +65,13 @@ interface PlanFormState {
   monthlyPrice: string;
   annualPrice: string;
   downloadLimitPerPeriod: string;
+  requestAllowancePerPeriod: string;
+  productionCreditsPerPeriod: string;
+  requestPriority: SubscriptionRequestPriority;
+  turnaroundGuidance: string;
+  revisionPolicy: string;
+  extraRequestPrice: string;
+  extraRequestCredits: string;
   usageLimitsSummary: string;
   accessRestrictionsSummary: string;
   serviceBenefitsText: string;
@@ -91,9 +101,16 @@ function emptyPlanForm(): PlanFormState {
     monthlyPrice: '25000',
     annualPrice: '250000',
     downloadLimitPerPeriod: '-1',
+    requestAllowancePerPeriod: '3',
+    productionCreditsPerPeriod: '60',
+    requestPriority: 'Priority',
+    turnaroundGuidance: '3–5 business days standard studio SLA',
+    revisionPolicy: 'Up to 2 revision rounds per production brief',
+    extraRequestPrice: '',
+    extraRequestCredits: '25',
     usageLimitsSummary: 'Unlimited verified downloads for active members.',
     accessRestrictionsSummary: 'Personal and workspace commercial usage rights.',
-    serviceBenefitsText: 'Priority Creative Studio queue\nInstant ZIP/PDF/SVG resource exports',
+    serviceBenefitsText: 'Dedicated Creative Department production queue\nInstant ZIP/PDF/SVG resource exports',
     packageBenefitsText: '',
     includedCategories: [],
     includedProductIds: [],
@@ -122,6 +139,13 @@ function planToForm(plan: SubscriptionPlan): PlanFormState {
     monthlyPrice: String(plan.monthlyPrice ?? 0),
     annualPrice: String(plan.annualPrice ?? 0),
     downloadLimitPerPeriod: String(plan.downloadLimitPerPeriod ?? -1),
+    requestAllowancePerPeriod: String(plan.requestAllowancePerPeriod ?? 3),
+    productionCreditsPerPeriod: String(plan.productionCreditsPerPeriod ?? 60),
+    requestPriority: plan.requestPriority || 'Standard',
+    turnaroundGuidance: plan.turnaroundGuidance || '3–5 business days',
+    revisionPolicy: plan.revisionPolicy || 'Up to 2 revision rounds per deliverable',
+    extraRequestPrice: typeof plan.extraRequestPrice === 'number' && plan.extraRequestPrice > 0 ? String(plan.extraRequestPrice) : '',
+    extraRequestCredits: typeof plan.extraRequestCredits === 'number' && plan.extraRequestCredits > 0 ? String(plan.extraRequestCredits) : '25',
     usageLimitsSummary: plan.usageLimitsSummary || '',
     accessRestrictionsSummary: plan.accessRestrictionsSummary || '',
     serviceBenefitsText: (plan.serviceBenefits || []).join('\n'),
@@ -167,6 +191,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
   workspaces,
   onOpenWorkspace,
 }) => {
+  const { firebaseUser, canAccessAdminCenter } = useApp();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [events, setEvents] = useState<SubscriptionEventRecord[]>([]);
@@ -197,6 +222,15 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
   const [grantFreq, setGrantFreq] = useState<BillingFrequency>('Monthly');
   const [grantNote, setGrantNote] = useState('');
 
+  // Inline quota adjustment state
+  const [quotaAdjustOpen, setQuotaAdjustOpen] = useState(false);
+  const [adjRequestsUsed, setAdjRequestsUsed] = useState('');
+  const [adjCreditsUsed, setAdjCreditsUsed] = useState('');
+  const [adjDownloadsUsed, setAdjDownloadsUsed] = useState('');
+  const [adjExtraRequestsDelta, setAdjExtraRequestsDelta] = useState('0');
+  const [adjExtraCreditsDelta, setAdjExtraCreditsDelta] = useState('0');
+  const [adjNote, setAdjNote] = useState('');
+
   // Payments / Refunds state
   const [txStatusFilter, setTxStatusFilter] = useState('All');
   const [txSearch, setTxSearch] = useState('');
@@ -206,40 +240,67 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
   const [refundRevoke, setRefundRevoke] = useState(true);
 
   useEffect(() => {
+    if (!firebaseUser || !canAccessAdminCenter) {
+      return;
+    }
+    const handleSubError = (path: string, err: unknown) => {
+      logFirestoreError(err, OperationType.LIST, path);
+      const msg = err instanceof Error ? err.message : `Unable to load ${path}.`;
+      setError(prev => prev || msg);
+    };
     const unsubs = [
-      onSnapshot(query(collection(db, 'subscriptionPlans'), orderBy('updatedAt', 'desc')), snap => {
-        setPlans(snap.docs.map(d => ({ ...(d.data() as SubscriptionPlan), id: d.id })));
-      }),
-      onSnapshot(query(collection(db, 'subscriptions'), orderBy('updatedAt', 'desc')), snap => {
-        setSubscriptions(snap.docs.map(d => ({ ...(d.data() as SubscriptionRecord), id: d.id })));
-      }),
+      onSnapshot(
+        query(collection(db, 'subscriptionPlans'), orderBy('updatedAt', 'desc')),
+        snap => {
+          setPlans(snap.docs.map(d => ({ ...(d.data() as SubscriptionPlan), id: d.id })));
+        },
+        err => handleSubError('subscriptionPlans', err),
+      ),
+      onSnapshot(
+        query(collection(db, 'subscriptions'), orderBy('updatedAt', 'desc')),
+        snap => {
+          setSubscriptions(snap.docs.map(d => ({ ...(d.data() as SubscriptionRecord), id: d.id })));
+        },
+        err => handleSubError('subscriptions', err),
+      ),
       onSnapshot(
         query(collection(db, 'subscriptionEvents'), orderBy('createdAt', 'desc'), limit(40)),
         snap => {
           setEvents(snap.docs.map(d => ({ ...(d.data() as SubscriptionEventRecord), id: d.id })));
         },
+        err => handleSubError('subscriptionEvents', err),
       ),
       onSnapshot(
         query(collection(db, 'paymentTransactions'), orderBy('createdAt', 'desc'), limit(120)),
         snap => {
           setTransactions(snap.docs.map(d => ({ ...(d.data() as PaymentTransactionRecord), id: d.id })));
         },
+        err => handleSubError('paymentTransactions', err),
       ),
       onSnapshot(
         query(collection(db, 'oneTimePurchases'), orderBy('purchasedAt', 'desc'), limit(100)),
         snap => {
           setPurchases(snap.docs.map(d => ({ ...(d.data() as OneTimePurchaseRecord), id: d.id })));
         },
+        err => handleSubError('oneTimePurchases', err),
       ),
-      onSnapshot(collection(db, 'creativeProducts'), snap => {
-        setProducts(snap.docs.map(d => ({ ...(d.data() as CreativeProduct), id: d.id })));
-      }),
-      onSnapshot(collection(db, 'services'), snap => {
-        setServices(snap.docs.map(d => ({ ...(d.data() as ServicePackage), id: d.id })));
-      }),
+      onSnapshot(
+        collection(db, 'creativeProducts'),
+        snap => {
+          setProducts(snap.docs.map(d => ({ ...(d.data() as CreativeProduct), id: d.id })));
+        },
+        err => handleSubError('creativeProducts', err),
+      ),
+      onSnapshot(
+        collection(db, 'services'),
+        snap => {
+          setServices(snap.docs.map(d => ({ ...(d.data() as ServicePackage), id: d.id })));
+        },
+        err => handleSubError('services', err),
+      ),
     ];
     return () => unsubs.forEach(u => u());
-  }, []);
+  }, [firebaseUser, canAccessAdminCenter]);
 
   const workspacesById = useMemo(() => new Map(workspaces.map(w => [w.id, w])), [workspaces]);
 
@@ -306,6 +367,12 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
     setError('');
     setNotice('');
     try {
+      const parsedExtraPrice = planForm.extraRequestPrice.trim()
+        ? Number(planForm.extraRequestPrice)
+        : undefined;
+      const parsedExtraCredits = planForm.extraRequestCredits.trim()
+        ? Number(planForm.extraRequestCredits)
+        : undefined;
       const result = await adminSaveSubscriptionPlanAction({
         ...(planForm.id ? { id: planForm.id } : {}),
         name: planForm.name.trim(),
@@ -318,6 +385,17 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
         monthlyPrice: Number(planForm.monthlyPrice || 0),
         annualPrice: Number(planForm.annualPrice || 0),
         downloadLimitPerPeriod: Number(planForm.downloadLimitPerPeriod || -1),
+        requestAllowancePerPeriod: Number(planForm.requestAllowancePerPeriod || 3),
+        productionCreditsPerPeriod: Number(planForm.productionCreditsPerPeriod || 60),
+        requestPriority: planForm.requestPriority,
+        turnaroundGuidance: planForm.turnaroundGuidance.trim(),
+        revisionPolicy: planForm.revisionPolicy.trim(),
+        ...(parsedExtraPrice !== undefined && !Number.isNaN(parsedExtraPrice)
+          ? { extraRequestPrice: parsedExtraPrice }
+          : {}),
+        ...(parsedExtraCredits !== undefined && !Number.isNaN(parsedExtraCredits)
+          ? { extraRequestCredits: parsedExtraCredits }
+          : {}),
         usageLimitsSummary: planForm.usageLimitsSummary.trim(),
         accessRestrictionsSummary: planForm.accessRestrictionsSummary.trim(),
         serviceBenefits: planForm.serviceBenefitsText.split('\n').map(s => s.trim()).filter(Boolean),
@@ -343,6 +421,60 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
     }
   };
 
+  const applyDepartmentPreset = (dept: 'Artist' | 'Brand') => {
+    if (dept === 'Artist') {
+      setPlanForm(prev => ({
+        ...prev,
+        name: prev.name || 'Artist Creative Department Pro',
+        audience: 'Artist',
+        tierName: 'Creative Department',
+        monthlyPrice: '45000',
+        annualPrice: '450000',
+        downloadLimitPerPeriod: '-1',
+        requestAllowancePerPeriod: '4',
+        productionCreditsPerPeriod: '80',
+        requestPriority: 'Priority',
+        turnaroundGuidance: '2–4 business days · Release-day priority turnaround',
+        revisionPolicy: 'Up to 3 revision rounds per release visual request',
+        extraRequestPrice: '15000',
+        extraRequestCredits: '25',
+        description:
+          'Ongoing creative department for recording artists covering release artwork, Spotify Canvas loops, EPKs, and monthly rollout visuals.',
+        serviceBenefitsText: [
+          '4 custom creative requests & 80 production credits per cycle',
+          'Unlimited Artist Creative Hub packs, templates & streaming kits',
+          'Priority turnaround aligned with single/EP release dates',
+          'Dedicated monthly release creative planner',
+        ].join('\n'),
+      }));
+    } else {
+      setPlanForm(prev => ({
+        ...prev,
+        name: prev.name || 'Brand Creative Department Studio',
+        audience: 'Brand',
+        tierName: 'Creative Department',
+        monthlyPrice: '75000',
+        annualPrice: '750000',
+        downloadLimitPerPeriod: '-1',
+        requestAllowancePerPeriod: '6',
+        productionCreditsPerPeriod: '120',
+        requestPriority: 'Priority',
+        turnaroundGuidance: '2–4 business days · Brand-consistent SLA',
+        revisionPolicy: 'Up to 3 revision rounds per campaign brief',
+        extraRequestPrice: '20000',
+        extraRequestCredits: '30',
+        description:
+          'Ongoing creative department for businesses and brands covering campaign graphics, social packs, investor/sales decks, and brand collateral.',
+        serviceBenefitsText: [
+          '6 custom creative requests & 120 production credits per cycle',
+          'Unlimited Brand Creative Hub templates, collateral & corporate kits',
+          'Priority production queue & strict brand-token governance',
+          'Dedicated monthly brand campaign & content planner',
+        ].join('\n'),
+      }));
+    }
+  };
+
   const handlePlanStatus = async (planId: string, status: PlanStatus) => {
     setBusy(true);
     setError('');
@@ -359,7 +491,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
 
   const handleAdminSubAction = async (
     sub: SubscriptionRecord,
-    action: 'suspend' | 'reactivate' | 'cancel_immediate' | 'sync_entitlements',
+    action: 'suspend' | 'reactivate' | 'cancel_immediate' | 'sync_entitlements' | 'retry_renewal',
   ) => {
     setBusy(true);
     setError('');
@@ -373,6 +505,34 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
       setNotice(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update subscription.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAdjustQuotas = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSub) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const res = await adminManageSubscriptionAction({
+        subscriptionId: selectedSub.id,
+        workspaceId: selectedSub.workspaceId,
+        action: 'adjust_quotas',
+        ...(adjRequestsUsed.trim() !== '' ? { requestsUsedThisPeriod: Number(adjRequestsUsed) } : {}),
+        ...(adjCreditsUsed.trim() !== '' ? { creditsUsedThisPeriod: Number(adjCreditsUsed) } : {}),
+        ...(adjDownloadsUsed.trim() !== '' ? { downloadsUsedThisPeriod: Number(adjDownloadsUsed) } : {}),
+        extraRequestsDelta: Number(adjExtraRequestsDelta || 0),
+        extraCreditsDelta: Number(adjExtraCreditsDelta || 0),
+        note: adjNote.trim() || undefined,
+      });
+      setNotice(res.message);
+      setQuotaAdjustOpen(false);
+      setAdjNote('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to adjust workspace quotas.');
     } finally {
       setBusy(false);
     }
@@ -523,10 +683,14 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
                           </div>
                         </td>
                         <td className="py-3 px-4 text-[11px] font-mono tabular-nums text-neutral-300">
-                          {plan.includedCategories?.length || 0} cat · {plan.includedProductIds?.length || 0} prod ·{' '}
-                          {plan.includedPackageIds?.length || 0} pkg
+                          <div>
+                            Req: {(plan.requestAllowancePerPeriod ?? 3) < 0 ? '∞' : (plan.requestAllowancePerPeriod ?? 3)} · Cr:{' '}
+                            {(plan.productionCreditsPerPeriod ?? 60) < 0 ? '∞' : (plan.productionCreditsPerPeriod ?? 60)} ·{' '}
+                            {plan.requestPriority || 'Standard'}
+                          </div>
                           <div className="text-neutral-500">
-                            Cap: {plan.downloadLimitPerPeriod < 0 ? 'Unlimited' : `${plan.downloadLimitPerPeriod}/period`}
+                            DL: {plan.downloadLimitPerPeriod < 0 ? 'Unlimited' : `${plan.downloadLimitPerPeriod}/cycle`} ·{' '}
+                            {plan.includedCategories?.length || 0} cat · {plan.includedProductIds?.length || 0} prod
                           </div>
                         </td>
                         <td className="py-3 px-4">
@@ -706,20 +870,55 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
                       <span className="text-white font-semibold">{selectedSub.status}</span>
                     </div>
                     <div className="border border-[#1E1E1E] bg-[#111] p-2.5">
+                      <span className="block text-[10px] uppercase text-neutral-500">Requests Used</span>
+                      <span className="text-white font-semibold">
+                        {selectedSub.requestsUsedThisPeriod || 0} /{' '}
+                        {(selectedSub.requestAllowancePerPeriod ?? 3) < 0 ? '∞' : (selectedSub.requestAllowancePerPeriod ?? 3)}
+                      </span>
+                    </div>
+                    <div className="border border-[#1E1E1E] bg-[#111] p-2.5">
+                      <span className="block text-[10px] uppercase text-neutral-500">Credits Used</span>
+                      <span className="text-white font-semibold">
+                        {selectedSub.creditsUsedThisPeriod || 0} /{' '}
+                        {(selectedSub.productionCreditsPerPeriod ?? 60) < 0 ? '∞' : (selectedSub.productionCreditsPerPeriod ?? 60)}
+                      </span>
+                    </div>
+                    <div className="border border-[#1E1E1E] bg-[#111] p-2.5">
                       <span className="block text-[10px] uppercase text-neutral-500">Downloads Used</span>
                       <span className="text-white font-semibold">
                         {selectedSub.downloadsUsedThisPeriod || 0} / {selectedSub.downloadLimitPerPeriod < 0 ? '∞' : selectedSub.downloadLimitPerPeriod}
                       </span>
                     </div>
                     <div className="border border-[#1E1E1E] bg-[#111] p-2.5">
-                      <span className="block text-[10px] uppercase text-neutral-500">Retries</span>
-                      <span className="text-white font-semibold">{selectedSub.retryCount} / {selectedSub.maxRetries}</span>
+                      <span className="block text-[10px] uppercase text-neutral-500">Priority · Retries</span>
+                      <span className="text-white font-semibold">
+                        {selectedSub.requestPriority || 'Standard'} · {selectedSub.retryCount}/{selectedSub.maxRetries}
+                      </span>
                     </div>
                     <div className="border border-[#1E1E1E] bg-[#111] p-2.5">
-                      <span className="block text-[10px] uppercase text-neutral-500">Period End</span>
-                      <span className="text-white font-semibold">{selectedSub.currentPeriodEnd?.slice(0, 10) || '—'}</span>
+                      <span className="block text-[10px] uppercase text-neutral-500">Extra Paid Add-Ons</span>
+                      <span className="text-white font-semibold">
+                        {workspacesById.get(selectedSub.workspaceId)?.extraProductionRequestsRemaining || 0} req ·{' '}
+                        {workspacesById.get(selectedSub.workspaceId)?.extraProductionCreditsRemaining || 0} cr
+                      </span>
                     </div>
                   </div>
+
+                  {selectedSub.lastPaymentError && (
+                    <div className="border border-red-900/60 bg-red-950/25 p-2.5 text-[11px] text-red-200">
+                      <span className="font-mono uppercase text-[10px] text-[#FF1E1E] block">Last Payment Error</span>
+                      <span>{selectedSub.lastPaymentError}</span>
+                    </div>
+                  )}
+
+                  {selectedSub.pendingPlanId && (
+                    <div className="border border-amber-800/60 bg-amber-950/20 p-2.5 text-[11px] text-amber-200">
+                      <span className="font-mono uppercase text-[10px] text-amber-300 block">Scheduled Switch at Period End</span>
+                      <span>
+                        Target plan {selectedSub.pendingPlanId} ({selectedSub.pendingPlanFrequency || selectedSub.billingFrequency})
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -730,6 +929,32 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
                     >
                       <RefreshCw size={11} />
                       <span>Sync Entitlements</span>
+                    </button>
+                    {['Past Due', 'Suspended', 'Failed', 'Grace Period'].includes(selectedSub.status) && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleAdminSubAction(selectedSub, 'retry_renewal')}
+                        className="border border-amber-600/70 bg-amber-950/40 hover:bg-amber-900/50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200"
+                      >
+                        Retry Renewal
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setAdjRequestsUsed(String(selectedSub.requestsUsedThisPeriod || 0));
+                        setAdjCreditsUsed(String(selectedSub.creditsUsedThisPeriod || 0));
+                        setAdjDownloadsUsed(String(selectedSub.downloadsUsedThisPeriod || 0));
+                        setAdjExtraRequestsDelta('0');
+                        setAdjExtraCreditsDelta('0');
+                        setAdjNote('');
+                        setQuotaAdjustOpen(v => !v);
+                      }}
+                      className="border border-[#2E2E2E] bg-[#141414] hover:border-[#FF1E1E] px-2.5 py-1.5 text-[11px] text-neutral-200"
+                    >
+                      {quotaAdjustOpen ? 'Close Quotas' : 'Adjust Quotas'}
                     </button>
                     {selectedSub.status !== 'Active' && (
                       <button
@@ -762,6 +987,86 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
                       </button>
                     )}
                   </div>
+
+                  {quotaAdjustOpen && (
+                    <form onSubmit={e => void handleAdjustQuotas(e)} className="border border-[#262626] bg-[#111] p-3 space-y-2.5 text-[11px]">
+                      <p className="font-mono uppercase text-[10px] text-[#FF1E1E]">Adjust Period Usage &amp; Extra Requests</p>
+                      <div className="grid grid-cols-3 gap-2 font-mono">
+                        <label className="block">
+                          <span className="text-[10px] text-neutral-500 block">Req Used</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={adjRequestsUsed}
+                            onChange={e => setAdjRequestsUsed(e.target.value)}
+                            className="mt-0.5 w-full border border-[#2E2E2E] bg-[#161616] px-2 py-1 text-white"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[10px] text-neutral-500 block">Credits Used</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={adjCreditsUsed}
+                            onChange={e => setAdjCreditsUsed(e.target.value)}
+                            className="mt-0.5 w-full border border-[#2E2E2E] bg-[#161616] px-2 py-1 text-white"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[10px] text-neutral-500 block">DL Used</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={adjDownloadsUsed}
+                            onChange={e => setAdjDownloadsUsed(e.target.value)}
+                            className="mt-0.5 w-full border border-[#2E2E2E] bg-[#161616] px-2 py-1 text-white"
+                          />
+                        </label>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 font-mono">
+                        <label className="block">
+                          <span className="text-[10px] text-neutral-500 block">Extra Req (+/-)</span>
+                          <input
+                            type="number"
+                            value={adjExtraRequestsDelta}
+                            onChange={e => setAdjExtraRequestsDelta(e.target.value)}
+                            className="mt-0.5 w-full border border-[#2E2E2E] bg-[#161616] px-2 py-1 text-white"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[10px] text-neutral-500 block">Extra Credits (+/-)</span>
+                          <input
+                            type="number"
+                            value={adjExtraCreditsDelta}
+                            onChange={e => setAdjExtraCreditsDelta(e.target.value)}
+                            className="mt-0.5 w-full border border-[#2E2E2E] bg-[#161616] px-2 py-1 text-white"
+                          />
+                        </label>
+                      </div>
+                      <input
+                        value={adjNote}
+                        onChange={e => setAdjNote(e.target.value)}
+                        placeholder="Audit note (e.g. Goodwill credit adjustment)"
+                        className="w-full border border-[#2E2E2E] bg-[#161616] px-2 py-1 text-white"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setQuotaAdjustOpen(false)}
+                          className="border border-[#2E2E2E] px-2.5 py-1 text-neutral-300"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={busy}
+                          className="bg-[#FF1E1E] px-3 py-1 font-semibold text-white disabled:opacity-50"
+                        >
+                          Apply Quota Update
+                        </button>
+                      </div>
+                    </form>
+                  )}
 
                   <div className="space-y-2 border-t border-[#1A1A1A] pt-3">
                     <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">Audit Trail</p>
@@ -965,6 +1270,28 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
         subtitle="Configure NGN/USD recurring pricing, resource category & item entitlements, and renewal rules."
       >
         <form onSubmit={e => void handleSavePlan(e)} className="space-y-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border border-[#1E1E1E] bg-[#101010] px-3 py-2">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+              Creative Department Templates
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => applyDepartmentPreset('Artist')}
+                className="border border-[#2E2E2E] bg-[#141414] hover:border-[#FF1E1E] px-2.5 py-1 text-[11px] text-neutral-200 whitespace-nowrap"
+              >
+                Apply Artist Dept Preset
+              </button>
+              <button
+                type="button"
+                onClick={() => applyDepartmentPreset('Brand')}
+                className="border border-[#2E2E2E] bg-[#141414] hover:border-[#FF1E1E] px-2.5 py-1 text-[11px] text-neutral-200 whitespace-nowrap"
+              >
+                Apply Brand Dept Preset
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="sm:col-span-2 block">
               <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Plan Name *</span>
@@ -972,7 +1299,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
                 required
                 value={planForm.name}
                 onChange={e => setPlanForm({ ...planForm, name: e.target.value })}
-                placeholder="Artist Growth Pass"
+                placeholder="Artist Creative Department Pro"
                 className="w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </label>
@@ -1045,6 +1372,36 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Requests/Cycle (-1=Unl.)</span>
+              <input
+                type="number"
+                min={-1}
+                value={planForm.requestAllowancePerPeriod}
+                onChange={e => setPlanForm({ ...planForm, requestAllowancePerPeriod: e.target.value })}
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white font-mono tabular-nums"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Credits/Cycle (-1=Unl.)</span>
+              <input
+                type="number"
+                min={-1}
+                value={planForm.productionCreditsPerPeriod}
+                onChange={e => setPlanForm({ ...planForm, productionCreditsPerPeriod: e.target.value })}
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white font-mono tabular-nums"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Request Priority</span>
+              <select
+                value={planForm.requestPriority}
+                onChange={e => setPlanForm({ ...planForm, requestPriority: e.target.value as SubscriptionRequestPriority })}
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white"
+              >
+                {PRIORITY_OPTIONS.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </label>
+            <label className="block">
               <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Download Cap (-1 = Unl.)</span>
               <input
                 type="number"
@@ -1052,6 +1409,52 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
                 value={planForm.downloadLimitPerPeriod}
                 onChange={e => setPlanForm({ ...planForm, downloadLimitPerPeriod: e.target.value })}
                 className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white font-mono"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Turnaround Guidance</span>
+              <input
+                value={planForm.turnaroundGuidance}
+                onChange={e => setPlanForm({ ...planForm, turnaroundGuidance: e.target.value })}
+                placeholder="3–5 business days standard studio SLA"
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Revision Policy</span>
+              <input
+                value={planForm.revisionPolicy}
+                onChange={e => setPlanForm({ ...planForm, revisionPolicy: e.target.value })}
+                placeholder="Up to 2 revision rounds per deliverable"
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Extra Req Price ({planForm.currency})</span>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={planForm.extraRequestPrice}
+                onChange={e => setPlanForm({ ...planForm, extraRequestPrice: e.target.value })}
+                placeholder="Platform default"
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white font-mono tabular-nums"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-[10px] font-mono uppercase text-neutral-500">Extra Req Credits</span>
+              <input
+                type="number"
+                min={1}
+                value={planForm.extraRequestCredits}
+                onChange={e => setPlanForm({ ...planForm, extraRequestCredits: e.target.value })}
+                className="w-full border border-[#2E2E2E] bg-[#141414] px-2.5 py-2 text-white font-mono tabular-nums"
               />
             </label>
             <label className="block">

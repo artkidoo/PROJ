@@ -13,13 +13,24 @@ import {
   adminUpdatePaymentSettingsAction,
   fetchPaymentSystemConfig,
 } from '../../lib/subscriptions';
+import {
+  ARTIST_CREATIVE_ROLES,
+  ARTIST_GENRES,
+  BRAND_INDUSTRY_VERTICALS,
+  DEFAULT_INDUSTRY_TAXONOMY_CONFIG,
+} from '../../lib/industryTaxonomy';
+import {
+  saveIndustryTaxonomySettings,
+  subscribeIndustryTaxonomy,
+} from '../../lib/industryTaxonomyStore';
 import type {
   CommercialCurrency,
+  IndustryTaxonomyConfig,
   PaymentGatewayRuntimeStatus,
   PaymentProviderId,
   PaymentProviderSettings,
 } from '../../types';
-import { Settings, Save, CheckCircle2, ShieldAlert, Globe, Mail, Building, Sliders, CreditCard } from 'lucide-react';
+import { Settings, Save, CheckCircle2, ShieldAlert, Globe, Mail, Building, Sliders, CreditCard, Layers, Plus, X } from 'lucide-react';
 
 interface PlatformSettings {
   platformName: string;
@@ -71,8 +82,21 @@ export const PlatformSettingsManagement: React.FC = () => {
     enableOneTimePurchases: true,
     autoGenerateInvoices: true,
     autoGenerateReceipts: true,
+    extraProductionRequestCredits: 25,
+    extraProductionRequestPriceByCurrency: {
+      NGN: 15000,
+      USD: 25,
+      GBP: 20,
+      EUR: 22,
+      CAD: 32,
+    },
   });
   const [savingPaymentSettings, setSavingPaymentSettings] = useState(false);
+  const [taxonomyConfig, setTaxonomyConfig] = useState<IndustryTaxonomyConfig>(DEFAULT_INDUSTRY_TAXONOMY_CONFIG);
+  const [savingTaxonomy, setSavingTaxonomy] = useState(false);
+  const [newGenreInput, setNewGenreInput] = useState('');
+  const [newRoleInput, setNewRoleInput] = useState('');
+  const [newVerticalInput, setNewVerticalInput] = useState('');
 
   useEffect(() => {
     if (!firebaseUser || !canAccessAdminCenter) {
@@ -98,7 +122,13 @@ export const PlatformSettingsManagement: React.FC = () => {
       setError(err?.message || 'Failed to load platform settings.');
       setLoading(false);
     });
-    return () => { active = false; };
+    const unsubTaxonomy = subscribeIndustryTaxonomy(cfg => {
+      if (active) setTaxonomyConfig(cfg);
+    });
+    return () => {
+      active = false;
+      unsubTaxonomy();
+    };
   }, [firebaseUser, canAccessAdminCenter]);
 
   // Fail-closed guard: deny access to suspension or non-admin accounts
@@ -178,6 +208,23 @@ export const PlatformSettingsManagement: React.FC = () => {
       setError(err?.message || 'Failed to save payment gateway settings.');
     } finally {
       setSavingPaymentSettings(false);
+    }
+  };
+
+  const handleSaveTaxonomy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firebaseUser) return;
+    setSavingTaxonomy(true);
+    setError('');
+    setSuccessMessage('');
+    try {
+      const saved = await saveIndustryTaxonomySettings(taxonomyConfig, firebaseUser.uid);
+      setTaxonomyConfig(saved);
+      setSuccessMessage('Industry Expansion & Specialization Taxonomy saved.');
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save industry taxonomy settings.');
+    } finally {
+      setSavingTaxonomy(false);
     }
   };
 
@@ -462,6 +509,69 @@ export const PlatformSettingsManagement: React.FC = () => {
           </label>
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs border-t border-[#1C1C1C] pt-4">
+          <label className="block">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+              Default Extra Request Fee (NGN)
+            </span>
+            <input
+              type="number"
+              min={0}
+              step="100"
+              value={paymentSettings.extraProductionRequestPriceByCurrency?.NGN ?? 15000}
+              onChange={e =>
+                setPaymentSettings({
+                  ...paymentSettings,
+                  extraProductionRequestPriceByCurrency: {
+                    ...(paymentSettings.extraProductionRequestPriceByCurrency || {}),
+                    NGN: Number(e.target.value) || 0,
+                  },
+                })
+              }
+              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
+            />
+          </label>
+          <label className="block">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+              Default Extra Request Fee (USD)
+            </span>
+            <input
+              type="number"
+              min={0}
+              step="1"
+              value={paymentSettings.extraProductionRequestPriceByCurrency?.USD ?? 25}
+              onChange={e =>
+                setPaymentSettings({
+                  ...paymentSettings,
+                  extraProductionRequestPriceByCurrency: {
+                    ...(paymentSettings.extraProductionRequestPriceByCurrency || {}),
+                    USD: Number(e.target.value) || 0,
+                  },
+                })
+              }
+              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
+            />
+          </label>
+          <label className="block">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+              Credits Granted Per Extra Request
+            </span>
+            <input
+              type="number"
+              min={1}
+              max={500}
+              value={paymentSettings.extraProductionRequestCredits ?? 25}
+              onChange={e =>
+                setPaymentSettings({
+                  ...paymentSettings,
+                  extraProductionRequestCredits: Math.max(1, Number(e.target.value) || 25),
+                })
+              }
+              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
+            />
+          </label>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs pt-1">
           {(['paystack', 'flutterwave'] as const).map(prov => (
             <label key={prov} className="flex items-center gap-2.5 text-neutral-300 cursor-pointer">
@@ -525,6 +635,200 @@ export const PlatformSettingsManagement: React.FC = () => {
           >
             <Save size={14} />
             <span>{savingPaymentSettings ? 'Saving Payment Rules…' : 'Save Payment & Automation Rules'}</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Industry Expansion & Specialization Taxonomy Governance */}
+      <form onSubmit={e => void handleSaveTaxonomy(e)} className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-5">
+        <div className="border-b border-[#1C1C1C] pb-4 space-y-1">
+          <div className="flex items-center gap-2 text-white">
+            <Layers size={18} className="text-[#FF1E1E]" />
+            <h3 className="text-base font-bold">Industry Expansion &amp; Specialization Taxonomy</h3>
+          </div>
+          <p className="text-xs text-neutral-400">
+            Govern canonical Artist Genres, Creative Roles, and the 14 Brand Industry Verticals (strictly within KeedoHub&apos;s canonical Artist &amp; Brand account architecture).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 text-xs">
+          {/* Artist Genres */}
+          <div className="border border-[#1E1E1E] bg-[#111] p-4 space-y-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#FF1E1E]">Artist OS · Genres</p>
+              <p className="mt-1 text-[11px] text-neutral-400">Canonical: {ARTIST_GENRES.join(' · ')}</p>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newGenreInput}
+                onChange={e => setNewGenreInput(e.target.value)}
+                placeholder="Add custom artist genre…"
+                className="flex-1 rounded border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const val = newGenreInput.trim();
+                  if (!val) return;
+                  setTaxonomyConfig({
+                    ...taxonomyConfig,
+                    customArtistGenres: Array.from(new Set([...taxonomyConfig.customArtistGenres, val])),
+                  });
+                  setNewGenreInput('');
+                }}
+                className="inline-flex items-center gap-1 border border-[#333] bg-[#181818] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+              >
+                <Plus size={12} />
+                <span>Add</span>
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {taxonomyConfig.customArtistGenres.length === 0 ? (
+                <span className="text-[11px] text-neutral-500">No custom artist genres added yet.</span>
+              ) : (
+                taxonomyConfig.customArtistGenres.map(item => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() =>
+                      setTaxonomyConfig({
+                        ...taxonomyConfig,
+                        customArtistGenres: taxonomyConfig.customArtistGenres.filter(x => x !== item),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 border border-[#FF1E1E]/40 bg-[#1B0D0D] px-2 py-1 text-[11px] text-white hover:bg-red-950"
+                  >
+                    <span>{item}</span>
+                    <X size={11} />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Artist Roles */}
+          <div className="border border-[#1E1E1E] bg-[#111] p-4 space-y-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#FF1E1E]">Artist OS · Creative Roles</p>
+              <p className="mt-1 text-[11px] text-neutral-400">Canonical: {ARTIST_CREATIVE_ROLES.join(' · ')}</p>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newRoleInput}
+                onChange={e => setNewRoleInput(e.target.value)}
+                placeholder="Add custom artist role…"
+                className="flex-1 rounded border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const val = newRoleInput.trim();
+                  if (!val) return;
+                  setTaxonomyConfig({
+                    ...taxonomyConfig,
+                    customArtistRoles: Array.from(new Set([...taxonomyConfig.customArtistRoles, val])),
+                  });
+                  setNewRoleInput('');
+                }}
+                className="inline-flex items-center gap-1 border border-[#333] bg-[#181818] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+              >
+                <Plus size={12} />
+                <span>Add</span>
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {taxonomyConfig.customArtistRoles.length === 0 ? (
+                <span className="text-[11px] text-neutral-500">No custom artist roles added yet.</span>
+              ) : (
+                taxonomyConfig.customArtistRoles.map(item => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() =>
+                      setTaxonomyConfig({
+                        ...taxonomyConfig,
+                        customArtistRoles: taxonomyConfig.customArtistRoles.filter(x => x !== item),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 border border-[#FF1E1E]/40 bg-[#1B0D0D] px-2 py-1 text-[11px] text-white hover:bg-red-950"
+                  >
+                    <span>{item}</span>
+                    <X size={11} />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Brand Industry Verticals */}
+          <div className="border border-[#1E1E1E] bg-[#111] p-4 space-y-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#FF1E1E]">Brand OS · 14 Verticals</p>
+              <p className="mt-1 text-[11px] text-neutral-400">Canonical: {BRAND_INDUSTRY_VERTICALS.join(' · ')}</p>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newVerticalInput}
+                onChange={e => setNewVerticalInput(e.target.value)}
+                placeholder="Add custom brand vertical…"
+                className="flex-1 rounded border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const val = newVerticalInput.trim();
+                  if (!val) return;
+                  setTaxonomyConfig({
+                    ...taxonomyConfig,
+                    customBrandVerticals: Array.from(new Set([...taxonomyConfig.customBrandVerticals, val])),
+                  });
+                  setNewVerticalInput('');
+                }}
+                className="inline-flex items-center gap-1 border border-[#333] bg-[#181818] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+              >
+                <Plus size={12} />
+                <span>Add</span>
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {taxonomyConfig.customBrandVerticals.length === 0 ? (
+                <span className="text-[11px] text-neutral-500">No custom brand verticals added yet.</span>
+              ) : (
+                taxonomyConfig.customBrandVerticals.map(item => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() =>
+                      setTaxonomyConfig({
+                        ...taxonomyConfig,
+                        customBrandVerticals: taxonomyConfig.customBrandVerticals.filter(x => x !== item),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 border border-[#FF1E1E]/40 bg-[#1B0D0D] px-2 py-1 text-[11px] text-white hover:bg-red-950"
+                  >
+                    <span>{item}</span>
+                    <X size={11} />
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-[#1C1C1C] flex items-center justify-between gap-3">
+          <span className="font-mono text-[10px] text-neutral-500">
+            Document: settings/industryTaxonomy{taxonomyConfig.updatedAt ? ` · Last saved ${taxonomyConfig.updatedAt.slice(0, 10)}` : ''}
+          </span>
+          <button
+            type="submit"
+            disabled={savingTaxonomy}
+            className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+          >
+            <Save size={14} />
+            <span>{savingTaxonomy ? 'Saving Taxonomy…' : 'Save Industry Taxonomy'}</span>
           </button>
         </div>
       </form>

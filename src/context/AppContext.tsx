@@ -120,6 +120,10 @@ export interface RegisterWithEmailInput {
   password: string;
   accountType: 'Artist' | 'Brand';
   organizationName?: string;
+  primaryGenre?: string;
+  primaryRole?: string;
+  industryVertical?: string;
+  businessType?: string;
 }
 
 export interface GoogleLoginOptions {
@@ -127,6 +131,10 @@ export interface GoogleLoginOptions {
   accountType?: 'Artist' | 'Brand';
   organizationName?: string;
   fullName?: string;
+  primaryGenre?: string;
+  primaryRole?: string;
+  industryVertical?: string;
+  businessType?: string;
 }
 
 interface AppContextType {
@@ -829,6 +837,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     password,
     accountType,
     organizationName,
+    primaryGenre,
+    primaryRole,
+    industryVertical,
+    businessType,
   }: RegisterWithEmailInput) => {
     setAuthError(null);
     const trimmedName = fullName.trim();
@@ -873,7 +885,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       await setDoc(doc(db, 'clientProfiles', user.uid), profilePayload);
-      const workspace = await ensureClientWorkspace(user.uid);
+      const workspace = await ensureClientWorkspace(user.uid, {
+        primaryGenre,
+        primaryRole,
+        industryVertical,
+        businessType,
+      });
 
       const userRef = doc(db, 'users', user.uid);
       const existingUser = await getDoc(userRef);
@@ -1116,6 +1133,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             persistAppMode('client');
             return;
           }
+          if (isFirestorePermissionError(profileError) && !isAdmin) {
+            setAuthError('Could not load your client profile due to Firestore permissions. Confirm security rules are deployed and try again.');
+          }
         }
 
         if (isSuspended) {
@@ -1162,7 +1182,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             });
           }
 
-          const workspace = await ensureClientWorkspace(res.user.uid);
+          const workspace = await ensureClientWorkspace(res.user.uid, {
+            primaryGenre: options?.primaryGenre,
+            primaryRole: options?.primaryRole,
+            industryVertical: options?.industryVertical,
+            businessType: options?.businessType,
+          });
 
           const userRef = doc(db, 'users', res.user.uid);
           const existingUser = await getDoc(userRef);

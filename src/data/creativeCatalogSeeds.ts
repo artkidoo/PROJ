@@ -2,10 +2,12 @@ import {
   CREATIVE_PREVIEW_IMAGES,
   DEFAULT_VARIATION_OPTIONS,
 } from '../lib/creativeResourcePreviews';
+import { getFlagshipPackItemsForProduct } from './flagshipPackArtworks';
 import type {
   CreativeProduct,
   CreativeResourceDrop,
   CreativeResourceType,
+  PackDesignItem,
   ProductPreviewItem,
 } from '../types/creativeProduct';
 
@@ -321,16 +323,16 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   // =========================================================================
   {
     id: 'prod-single-release-pack',
-    title: 'Single Release Complete Visual Pack',
+    title: 'Single Release Promotion Pack',
     slug: 'single-release-complete-visual-pack',
     audience: 'Artist',
     productFamily: 'Music Release Packs',
     category: 'Music Release Promo Packs',
     subcategory: 'Single Release',
     resourceType: 'Template',
-    summary: 'End-to-end single drop pack: 3000×3000 cover art, Coming Soon, Out Now, and Spotify Canvas guide.',
+    summary: 'Complete 10-piece single rollout system: Single cover, Alternate cover, Release & Release-day announcements, Pre-save, Countdown, Streaming promo, IG Story, Lyric art & Post-release milestone.',
     description:
-      'Everything an artist needs for a tight, cohesive single launch: hero cover art, pre-release buzz graphics, launch-day assets, and credits card.',
+      'Flagship single campaign engineered for independent and label artists: includes clean 3000×3000 primary & deluxe covers, countdown stories, lyric quotes, interactive player frames, and first-week stream milestone graphics.',
     status: 'Published',
     accessType: 'IncludedInPackage',
     includedPackageIds: ['pkg-artwork-flagship', 'pkg-music-promo-deluxe'],
@@ -338,26 +340,28 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Music Cover Artwork',
     linkedTemplateId: 'tpl-ld-01',
-    version: 'v3.0',
+    version: 'v3.2',
     supportedFormats: ['PNG', 'JPG', 'SVG', 'PSD', 'ZIP'],
     deliverablesSummary: [
-      'Single Cover Master (3000 × 3000 px)',
-      'Coming Soon / Out Now Square & Story Cards',
-      'Audio Snippet Visualizer Backdrop',
-      'Credits & Producer Spotlight Frame',
+      'Single Cover Artwork & Collector Alternate Cover (3000 × 3000 px)',
+      'Release Announcement, Pre-Save & Release-Day Out Now Artwork (4:5)',
+      'Countdown & Instagram Story UI-Safe Promotional Designs (9:16)',
+      'Streaming Player Card, Lyric Art & Post-Release Acclaim Graphic',
     ],
     dimensionSpecs: [
-      { platform: 'Master Single Cover', dimensions: '3000 × 3000 px', aspectRatio: '1:1 Square' },
-      { platform: 'Vertical Drop Story', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
+      { platform: 'Single & Alternate Covers', dimensions: '3000 × 3000 px', aspectRatio: '1:1 Square' },
+      { platform: 'Feed Promo / Lyric / Acclaim', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Portrait' },
+      { platform: 'Countdown & Story Frames', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.artistRolloutImg,
-    previewAlt: 'Single release pack preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.artistSingleCoverHeroImg,
+    previewAlt: 'Single Release Promotion Pack flagship artwork preview',
     previewGallery: galleryPair(
+      CREATIVE_PREVIEW_IMAGES.artistSingleCoverHeroImg,
+      'Single cover artwork flagship studio portrait',
       CREATIVE_PREVIEW_IMAGES.artistRolloutImg,
-      'Single release launch kit preview',
-      CREATIVE_PREVIEW_IMAGES.artistShowcaseImg,
-      'Single launch portrait layout',
+      'Release rollout visual composition',
     ),
+    packItems: getFlagshipPackItemsForProduct('prod-single-release-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
     featured: true,
@@ -365,36 +369,40 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   },
   {
     id: 'prod-ep-release-pack',
-    title: 'EP Release Multi-Track Visual Pack',
+    title: 'EP Release Pack',
     slug: 'ep-release-multi-track-visual-pack',
     audience: 'Artist',
     productFamily: 'Music Release Packs',
     category: 'Music Release Promo Packs',
     subcategory: 'EP Release',
     resourceType: 'Template',
-    summary: 'Coordinated EP cover artwork, multi-slide tracklist carousel, focus-single frames, and producer credits deck.',
+    summary: 'Complete 9-piece multi-track EP visual system: EP cover, Tracklist sheet, Announcement, Pre-save, Countdown, Release-day, Individual track spotlight, Streaming promo & Story/Feed adapters.',
     description:
-      'Designed specifically for 4–7 track EP campaigns so the title track, focus singles, and tracklist reveal look visually unified.',
+      'Art-directed for 4–6 track EP drops so front cover, tracklist index, individual focus-single promos, widescreen YouTube banners, and vertical Reels frames carry one unmistakable sonic identity.',
     status: 'Published',
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Music Cover Artwork',
     linkedTemplateId: 'tpl-mp-01',
-    version: 'v2.3',
+    version: 'v3.0',
     supportedFormats: ['PNG', 'JPG', 'PDF', 'PSD', 'ZIP'],
     deliverablesSummary: [
-      'EP Front Cover Art (3000 × 3000 px)',
-      'Tracklist Back Cover & Carousel Slides (4:5)',
-      'Lead Single vs Full EP Announcement Set',
+      'EP Front Cover (3000 × 3000 px) & Editorial Tracklist Back Art',
+      'Announcement, Pre-Save, Countdown & Release-Day Campaign Suite',
+      'Individual Focus-Track Promotional Spotlight Card (4:5)',
+      '16:9 Widescreen DSP Hero + Paired 9:16 Story & Feed Formats',
     ],
     dimensionSpecs: [
-      { platform: 'EP Artwork & Back Sleeve', dimensions: '3000 × 3000 px', aspectRatio: '1:1 Square' },
-      { platform: 'Tracklist Carousel', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Portrait' },
+      { platform: 'EP Artwork & Pre-Save', dimensions: '3000 × 3000 px', aspectRatio: '1:1 Square' },
+      { platform: 'Tracklist & Focus Track', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Portrait' },
+      { platform: 'Streaming Hero & Story', dimensions: '1920 × 1080 / 1080 × 1920 px', aspectRatio: '16:9 & 9:16' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.vinylPressImg,
-    previewAlt: 'EP release visual pack preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.artistShowcaseImg,
+    previewAlt: 'EP Release Pack artwork preview',
+    packItems: getFlagshipPackItemsForProduct('prod-ep-release-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+    featured: true,
   },
   {
     id: 'prod-album-release-pack',
@@ -566,6 +574,56 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
   },
+  {
+    id: 'prod-gospel-worship-release-pack',
+    title: 'Gospel & Worship Release + Ministration Pack',
+    slug: 'gospel-worship-release-ministration-pack',
+    audience: 'Artist',
+    productFamily: 'Music Release Packs',
+    category: 'Music Release Promo Packs',
+    subcategory: 'Gospel & Worship',
+    artistGenres: ['Gospel / Worship', 'R&B / Soul', 'Acoustic / Folk'],
+    artistRoles: ['Gospel Minister / Worship Leader', 'Choir / Ensemble', 'Recording Artist'],
+    platforms: ['Spotify', 'Apple Music', 'YouTube', 'Instagram', 'TikTok'],
+    specializations: ['Worship Live Recording', 'Sanctuary Lyric Visuals', 'Ministration Night Flyer'],
+    collectionTags: ['Gospel & Worship Flagship', 'Artist Expansion'],
+    resourceType: 'Template',
+    summary: 'Sanctuary-grade Gospel & Worship rollout pack: 3000×3000 Single Cover, Live Worship YouTube 16:9 Premiere art, Scripture & Lyric Story, and Worship Night Ministration Flyer.',
+    description:
+      'Designed specifically for Gospel Ministers, Worship Leaders, Choirs, and Ensembles launching live recordings, sanctuary singles, and acoustic worship nights with reverent editorial art direction.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Music Cover Artwork',
+    linkedTemplateId: 'tpl-ld-01',
+    version: 'v1.4',
+    supportedFormats: ['PNG', 'JPG', 'PDF', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'Gospel Single / Live Recording Cover (3000 × 3000 px)',
+      'Live Worship Session YouTube 16:9 Premiere Thumbnail',
+      'Scripture & Chorus Lyric Story Card (9:16 Reels/IG)',
+      'Worship Night Ministration Event Flyer (4:5 & A4 Print)',
+    ],
+    dimensionSpecs: [
+      { platform: 'DSP Single Cover', dimensions: '3000 × 3000 px', aspectRatio: '1:1 Square' },
+      { platform: 'YouTube Premiere', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Widescreen' },
+      { platform: 'Scripture Lyric Story', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.gospelWorshipImg,
+    previewAlt: 'Gospel and Worship Release Pack preview',
+    previewGallery: galleryPair(
+      CREATIVE_PREVIEW_IMAGES.gospelWorshipImg,
+      'Live worship recording dark sanctuary showcase',
+      CREATIVE_PREVIEW_IMAGES.artistSingleCoverHeroImg,
+      'Editorial release art pairing',
+    ),
+    packItems: getFlagshipPackItemsForProduct('prod-gospel-worship-release-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    featured: true,
+    dropIds: ['drop-2026-11-artist-rollout'],
+  },
 
   // =========================================================================
   // ARTIST C — ARTIST BRANDING & PRESS (5 PACKS)
@@ -681,35 +739,40 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   },
   {
     id: 'prod-artist-identity-pack',
-    title: 'Artist Visual Identity & Custom Monogram Pack',
+    title: 'Artist Brand & Promotion Pack',
     slug: 'artist-visual-identity-custom-monogram-pack',
     audience: 'Artist',
     productFamily: 'Artist Branding & Press',
     category: 'Artist Branding & Press',
     subcategory: 'Artist Identity',
     resourceType: 'Brand Kit',
-    summary: 'Custom artist stage-name wordmark, signature monogram seal, palette tokens, and typography pairing system.',
+    summary: 'Complete 7-piece artist identity & live promo suite: Artist profile graphics, promotional posters, EPK cover & presentation, artist introduction, booking graphic, event artwork & social system.',
     description:
-      'Establishes a recognizable visual signature across album covers, stage visuals, merch tags, and digital channels.',
+      'Built as a signature artist world system covering DSP banners, constructivist tour/residency posters, press dossiers, booking agent sheets, headline show flyers, and social highlights.',
     status: 'Published',
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Artist Promotional Graphics',
     linkedTemplateId: 'tpl-ab-02',
-    version: 'v2.2',
+    version: 'v3.0',
     supportedFormats: ['SVG', 'PNG', 'PDF', 'ZIP'],
     deliverablesSummary: [
-      'Artist Wordmark & Emblem Lockups (SVG & Transparent PNG)',
-      'Black / White / Accent Inverted Seal Versions',
-      'Artist Identity Usage Sheet PDF',
+      'Artist Profile Graphics & DSP Header Banner (2660 × 1140 px)',
+      'Promotional Residency Poster (A4 Print) & Event Artwork (1:1)',
+      'EPK Cover Presentation Deck (16:9) & Artist Introduction Card',
+      'Booking Agent Promotional Graphic & Social Media Identity System',
     ],
     dimensionSpecs: [
-      { platform: 'Vector Wordmark & Seal', dimensions: 'Scalable SVG + 2400px PNG', aspectRatio: 'Master Emblem' },
+      { platform: 'DSP Header & Social Kit', dimensions: '2660 × 1140 / 1920 × 1080 px', aspectRatio: '21:9 & 16:9' },
+      { platform: 'Print Promotional Poster', dimensions: '2480 × 3508 px', aspectRatio: 'A4 CMYK' },
+      { platform: 'Booking & Intro Cards', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Social' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.brandIdentityImg,
-    previewAlt: 'Artist visual identity monogram pack preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.artistEditorialImg,
+    previewAlt: 'Artist Brand and Promotion Pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-artist-identity-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+    featured: true,
   },
   {
     id: 'prod-artist-posters-tour-graphics',
@@ -890,40 +953,42 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   // =========================================================================
   {
     id: 'prod-brand-logo-systems-pack',
-    title: 'Complete Logo System & Vector Lockups Pack',
+    title: 'Business Brand Identity Pack',
     slug: 'complete-logo-system-vector-lockups-pack',
     audience: 'Brand & Business',
     productFamily: 'Brand Identity',
     category: 'Brand Identity',
     subcategory: 'Logo Systems',
     resourceType: 'Brand Kit',
-    summary: 'Primary wordmark, horizontal/stacked lockups, monogram icon, and dark/light surface exports in crisp vector SVG & PNG.',
+    summary: 'Complete 7-piece corporate & brand identity kit: Logo presentation, Business card, Brand identity board, Letterhead, Social media identity, Company profile cover & Promotional designs.',
     description:
-      'Every scalable logo variant your company or brand requires across print signage, favicons, pitch decks, packaging, and digital apps.',
+      'Everything a modern business needs to launch with institutional authority — geometric monogram construction, front & back cards, brand swatch boards, A4 letterhead, LinkedIn/IG identity, capabilities cover, and B2B promo cards.',
     status: 'Published',
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Brand Identity',
     linkedTemplateId: 'tpl-bl-02',
-    version: 'v3.2',
+    version: 'v3.5',
     supportedFormats: ['SVG', 'PNG', 'PDF', 'ZIP'],
     deliverablesSummary: [
-      'Primary, Horizontal & Stacked Logo Lockups (SVG + PNG)',
-      'Square App Icon & Monochrome Monogram Seal',
-      'Inverted White-on-Black & Black-on-White Versions',
+      'Logo Presentation Grid & Vector Monogram Suite (16:9 + SVG)',
+      'Executive Front & Back Business Cards & A4 Letterhead',
+      'Master Brand Identity Board (Colors, Type, Hierarchy)',
+      'Social Media Identity Kit, Company Profile Cover & B2B Promos',
     ],
     dimensionSpecs: [
-      { platform: 'Master Vector Suite', dimensions: 'Infinite SVG + 2400px PNG', aspectRatio: 'Multi-Lockup' },
-      { platform: 'Social & App Avatar', dimensions: '1024 × 1024 px', aspectRatio: '1:1 Square' },
+      { platform: 'Logo & Identity Board', dimensions: '1920 × 1080 px + SVG', aspectRatio: '16:9 Presentation' },
+      { platform: 'Business Card & Letterhead', dimensions: '1050 × 600 / 2480 × 3508 px', aspectRatio: 'Print CMYK' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.brandIdentityImg,
-    previewAlt: 'Logo system and vector lockups preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.brandSystemImg,
+    previewAlt: 'Business Brand Identity Pack preview',
     previewGallery: galleryPair(
-      CREATIVE_PREVIEW_IMAGES.brandIdentityImg,
-      'Brand identity lockup & monogram showcase',
       CREATIVE_PREVIEW_IMAGES.brandSystemImg,
-      'Typography & brand palette spread',
+      'Business brand identity system showcase',
+      CREATIVE_PREVIEW_IMAGES.brandStationeryImg,
+      'Corporate stationery & business cards suite',
     ),
+    packItems: getFlagshipPackItemsForProduct('prod-brand-logo-systems-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
     featured: true,
@@ -1562,17 +1627,20 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   // =========================================================================
   {
     id: 'prod-industry-restaurant-hospitality-pack',
-    title: 'Restaurant & Hospitality Menu, Signage & QR Suite',
+    title: 'Restaurant Promotion Pack',
     slug: 'restaurant-hospitality-menu-signage-qr-suite',
     audience: 'Brand & Business',
     productFamily: 'Marketing Materials',
     category: 'Marketing & Promotional',
     subcategory: 'Hospitality & Dining',
-    industryTag: 'Hospitality & Dining',
+    industryTag: 'Food & Restaurants',
+    industryTags: ['Food & Restaurants', 'Events & Hospitality'],
+    platforms: ['Instagram', 'Print', 'Website'],
+    collectionTags: ['Industry Vertical Flagship', 'Hospitality'],
     resourceType: 'Mockup & Print',
-    summary: 'Fine-dining / cafe print menu grids, drinks & wine list spreads, table tent QR placards, and chef special social stories.',
+    summary: 'Complete 8-piece culinary & hospitality suite: Promotional poster, Signature dish ad, Menu promotion, Special offer, Food delivery ad, Instagram feed graphics, Story designs & New product launch.',
     description:
-      'Complete restaurant, lounge, and boutique hotel guest print system engineered for clean typography legibility and instant menu scanning.',
+      'Designed for restaurants, bistros, lounges, and boutique culinary brands — uniting high-appetite signature dish photography, serif tasting menus, 2-for-1 aperitivo promos, direct delivery ads, and vertical booking stories.',
     status: 'Published',
     accessType: 'IncludedInPackage',
     includedPackageIds: ['pkg-brand-monolith', 'pkg-biz-corporate'],
@@ -1580,25 +1648,28 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Flyers & Posters',
     linkedTemplateId: 'tpl-ep-03',
-    version: 'v1.4',
+    version: 'v2.4',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
-      'A4 Main Dining Menu & Sommelier Wine List Spreads (300 DPI PDF)',
-      'DL Folded Table Tent & Scan-to-Order QR Standee',
-      'Weekly Chef Special & Brunch Story Promo Cards (9:16)',
+      'Restaurant Promotional Poster (A4) & Evening Tasting Menu (A5 PDF)',
+      'Signature Dish Advertisement, Food Delivery Promo & Special Offer Card',
+      'Instagram Feed Carousel Graphics & Same-Night Booking Story Designs (9:16)',
+      'In-House CPG / Pantry New Product Launch Artwork',
     ],
     dimensionSpecs: [
-      { platform: 'Print Menu & Drinks Sheet', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Portrait w/ Bleed' },
-      { platform: 'Table Tent Placard', dimensions: '1181 × 2480 px', aspectRatio: 'DL Countertop' },
+      { platform: 'Print Poster & Menu', dimensions: '2480 × 3508 / 1748 × 2480 px', aspectRatio: 'A4 & A5 Print' },
+      { platform: 'Dish Ad & Delivery Feed', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Social' },
+      { platform: 'Reservation Story', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.hospitalityImg,
-    previewAlt: 'Restaurant and hospitality menu pack preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.restaurantDishImg,
+    previewAlt: 'Restaurant Promotion Pack plated signature dish preview',
     previewGallery: galleryPair(
+      CREATIVE_PREVIEW_IMAGES.restaurantDishImg,
+      'Signature dish editorial culinary photography',
       CREATIVE_PREVIEW_IMAGES.hospitalityImg,
-      'Hospitality menu and gold-accent stationery suite',
-      CREATIVE_PREVIEW_IMAGES.brandStationeryImg,
-      'Executive print texture alignment',
+      'Hospitality menu and dining presentation',
     ),
+    packItems: getFlagshipPackItemsForProduct('prod-industry-restaurant-hospitality-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
     featured: true,
@@ -1606,17 +1677,20 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   },
   {
     id: 'prod-industry-fashion-apparel-pack',
-    title: 'Fashion & Apparel Lookbook & Hang-Tag Print Pack',
+    title: 'Fashion Brand Pack',
     slug: 'fashion-apparel-lookbook-hang-tag-print-pack',
     audience: 'Brand & Business',
     productFamily: 'Brand Identity',
     category: 'Brand Identity',
     subcategory: 'Fashion & Apparel',
-    industryTag: 'Fashion & Apparel',
+    industryTag: 'Fashion',
+    industryTags: ['Fashion', 'Retail & E-commerce'],
+    platforms: ['Instagram', 'TikTok', 'Print', 'Website'],
+    collectionTags: ['Industry Vertical Flagship', 'Fashion Atelier'],
     resourceType: 'Brand Kit',
-    summary: 'Editorial seasonal collection lookbook, woven clothing label & hang-tag die-lines, garment care card, and drop look stories.',
+    summary: 'Complete 8-piece fashion house system: Collection campaign, Fashion advertisements, Product promotion, Archive sale graphics, Lookbook cover, Social media designs, Story graphics & Brand editorial layouts.',
     description:
-      'Crafted for luxury streetwear houses, tailoring ateliers, and seasonal apparel capsules launching wholesale and direct-to-consumer lines.',
+      'Editorial art direction tailored for contemporary clothing labels and luxury ateliers — pairing travertine runway photography with minimalist SKU cards, private archive sale posters, lookbook monographs, and double-page spreads.',
     status: 'Published',
     accessType: 'IncludedInPackage',
     includedPackageIds: ['pkg-brand-monolith', 'pkg-exec-retainer'],
@@ -1624,21 +1698,24 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Brand Identity',
     linkedTemplateId: 'tpl-ca-03',
-    version: 'v1.6',
+    version: 'v2.6',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
-      'Seasonal Collection Lookbook & Buyer Line Sheet (A4 / 16:9 PDF)',
-      'Woven Neck Label & Die-Cut Swing Hang-Tag Vector Artboard',
-      'Capsule Drop Countdown & Editorial Story Grids (9:16)',
+      'Collection Campaign Hero (4:5) & Fashion Display Ads (16:9)',
+      'Garment Product SKU Card w/ Colorway Swatches & Archive Sale Graphic',
+      'Printed Lookbook Monograph Cover (A4) & Double-Page Editorial Spread',
+      'Tailoring Social Feed Tiles (1:1) & Runway Capsule Story Graphics (9:16)',
     ],
     dimensionSpecs: [
-      { platform: 'Apparel Hang Tag', dimensions: '600 × 1050 px', aspectRatio: '50 × 90 mm + Drill Mark' },
-      { platform: 'Lookbook Editorial Spread', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Landscape' },
+      { platform: 'Collection & Lookbook Cover', dimensions: '1080 × 1350 / 2480 × 3508 px', aspectRatio: '4:5 & A4' },
+      { platform: 'Widescreen Display & Editorial Spread', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Spread' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.commerceImg,
-    previewAlt: 'Fashion and apparel lookbook pack preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.fashionLookbookImg,
+    previewAlt: 'Fashion Brand Pack editorial lookbook preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-fashion-apparel-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+    featured: true,
     dropIds: ['drop-2026-11-brand-industry'],
   },
   {
@@ -1649,9 +1726,12 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     productFamily: 'Business Documents',
     category: 'Business Documents',
     subcategory: 'Real Estate & Architecture',
-    industryTag: 'Real Estate & Property',
+    industryTag: 'Real Estate',
+    industryTags: ['Real Estate', 'Corporate & Professional Services'],
+    platforms: ['Instagram', 'LinkedIn', 'Print', 'Pitch Deck'],
+    collectionTags: ['Industry Vertical Flagship', 'Property & Architecture'],
     resourceType: 'Document Suite',
-    summary: 'Luxury property listing dossier, open house invitation flyer, architectural floorplan summary card & Just Sold carousel.',
+    summary: 'Luxury property listing dossier, open house invitation flyer, architectural floorplan summary card & developer investor pitch deck.',
     description:
       'Present residential developments, commercial leases, and brokerage listings with high-trust editorial polish.',
     status: 'Published',
@@ -1660,21 +1740,23 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
     linkedTemplateId: 'tpl-ca-01',
-    version: 'v1.5',
+    version: 'v1.8',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
       'Property Specification & Investment Dossier PDF (A4)',
       'Private Viewing / Open House Invitation Card',
-      'New Listing & Just Sold Carousel Masters (4:5)',
+      'Developer Investor & Co-Investment Pitch Deck (16:9)',
     ],
     dimensionSpecs: [
       { platform: 'Property Dossier PDF', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Print & Email PDF' },
       { platform: 'Listing Social Carousel', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Portrait' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.businessDocsImg,
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.realEstateImg,
     previewAlt: 'Real estate listing and property dossier preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-real-estate-kit'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
   },
   {
     id: 'prod-industry-retail-ecommerce-pack',
@@ -1684,9 +1766,12 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     productFamily: 'Marketing Materials',
     category: 'Marketing & Promotional',
     subcategory: 'Retail & E-Commerce',
-    industryTag: 'Retail & E-Commerce',
+    industryTag: 'Retail & E-commerce',
+    industryTags: ['Retail & E-commerce', 'Fashion', 'Beauty'],
+    platforms: ['Website', 'Instagram', 'TikTok', 'Print'],
+    collectionTags: ['Industry Vertical Flagship', 'E-Commerce'],
     resourceType: 'Mockup & Print',
-    summary: 'E-commerce packaging insert thank-you cards, corrugated box seal stickers, SKU hero product frames & promo email banners.',
+    summary: 'E-commerce packaging insert thank-you cards, storefront capsule drop banners, SKU hero product frames & unboxing collateral.',
     description:
       'Turns every physical parcel delivery and online storefront campaign into a repeatable brand retention experience.',
     status: 'Published',
@@ -1695,12 +1780,12 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
     linkedTemplateId: 'tpl-ld-03',
-    version: 'v1.7',
+    version: 'v1.9',
     supportedFormats: ['PNG', 'PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
       'A6 Packaging Thank-You & Care Insert Card',
-      'Circular Box Seal & Custom Tape Pattern Vector',
-      'Shopify Hero & Product Card Thumbnail Frames (1:1 & 16:9)',
+      'Shopify Storefront Drop Hero Banner (1920 × 1080 px)',
+      'Product SKU Hero Card Thumbnail Frames (1:1)',
     ],
     dimensionSpecs: [
       { platform: 'Packaging Insert A6', dimensions: '1240 × 1748 px', aspectRatio: 'A6 + 3mm Bleed' },
@@ -1708,44 +1793,51 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     ],
     previewImageUrl: CREATIVE_PREVIEW_IMAGES.commerceImg,
     previewAlt: 'Retail and e-commerce packaging pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-retail-ecommerce-pack'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
     dropIds: ['drop-2026-11-brand-industry'],
   },
   {
     id: 'prod-industry-beauty-salon-kit',
-    title: 'Beauty, Skincare & Salon Service Menu & Social Kit',
+    title: 'Beauty Brand Pack',
     slug: 'beauty-skincare-salon-service-menu-social-kit',
     audience: 'Brand & Business',
     productFamily: 'Social Content',
     category: 'Social Media & Content',
     subcategory: 'Beauty & Wellness',
-    industryTag: 'Beauty & Wellness',
+    industryTag: 'Beauty',
+    industryTags: ['Beauty', 'Wellness & Lifestyle', 'Retail & E-commerce'],
+    platforms: ['Instagram', 'TikTok', 'Print'],
+    collectionTags: ['Industry Vertical Flagship', 'Beauty & Aesthetics'],
     resourceType: 'Social Pack',
-    summary: 'Minimalist treatment price list, appointment policy card, loyalty stamp layout, and before/after client highlight frames.',
+    summary: 'Complete 7-piece beauty & skincare campaign kit: Product ads, Promotional campaigns, Service promotions, Price-list rate card, Special gift offer, Social routine guide & Appointment booking stories.',
     description:
-      'Designed for aesthetic clinics, skincare studios, and salons seeking serene luxury typography across bookings and Instagram.',
+      'Sunlit pearl & rose-clay creative suite tailored for skincare brands, aesthetic clinics, and luxury salons — merging tactile botanical still-life imagery with serene treatment menus and high-converting social promotions.',
     status: 'Published',
     accessType: 'Free',
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
     linkedTemplateId: 'tpl-sm-04',
-    version: 'v1.4',
+    version: 'v2.4',
     supportedFormats: ['PNG', 'PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
-      'Treatment & Service Tier Price List (A5 & IG Story)',
-      'Appointment Booking & Aftercare Policy Cards',
-      'Loyalty Reward Card Front & Back Print Layout',
+      'Skincare Product Advertisement (4:5) & Hero Radiance Campaign (16:9)',
+      'Aesthetic Studio Service Promo & Print/Digital Price-List Rate Card (A5)',
+      'Gift-with-Purchase Special Offer Graphic & 3-Step Routine Carousel',
+      'Booking Slot Instagram Story Frames (9:16)',
     ],
     dimensionSpecs: [
-      { platform: 'Booking Menu Story', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
-      { platform: 'Print Service Card', dimensions: '1748 × 2480 px', aspectRatio: 'A5 Portrait' },
+      { platform: 'Product Ad & Gift Promo', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Portrait' },
+      { platform: 'Booking Menu & Rate Card', dimensions: '1748 × 2480 / 1080 × 1920 px', aspectRatio: 'A5 & 9:16 Story' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.hospitalityImg,
-    previewAlt: 'Beauty and wellness service kit preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.beautySkincareImg,
+    previewAlt: 'Beauty Brand Pack botanical skincare preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-beauty-salon-kit'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+    featured: true,
   },
   {
     id: 'prod-industry-startup-agency-growth',
@@ -1754,12 +1846,15 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     audience: 'Brand & Business',
     productFamily: 'Business Documents',
     category: 'Business Documents',
-    subcategory: 'Startups & Agencies',
-    industryTag: 'Startups & Agencies',
+    subcategory: 'Corporate & Agencies',
+    industryTag: 'Corporate & Professional Services',
+    industryTags: ['Corporate & Professional Services', 'Technology & Startups'],
+    platforms: ['LinkedIn', 'Pitch Deck', 'Print'],
+    collectionTags: ['Industry Vertical Flagship', 'B2B Advisory'],
     resourceType: 'Document Suite',
-    summary: 'High-velocity SaaS/agency growth one-pager, monthly retainer scope brief, quarterly KPI review slides & referral deck.',
+    summary: 'High-velocity corporate/agency growth deck, monthly retainer SLA sheet, executive LinkedIn insight cards & quarterly KPI review slides.',
     description:
-      'Helps consultancies, tech startups, and B2B studios close retainer contracts faster with transparent scope matrices and executive summaries.',
+      'Helps consultancies, law/advisory firms, startups, and B2B studios close retainer contracts faster with transparent scope matrices and executive summaries.',
     status: 'Published',
     accessType: 'IncludedInPackage',
     includedPackageIds: ['pkg-biz-corporate', 'pkg-exec-retainer'],
@@ -1767,21 +1862,196 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
     linkedTemplateId: 'tpl-bl-04',
-    version: 'v1.8',
+    version: 'v2.1',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
-      'Retainer Scope & SLA Agreement Summary Sheet (A4 PDF)',
-      'Quarterly Impact & ROI Executive Review Deck (16:9)',
-      'LinkedIn B2B Case Study Carousel System',
+      'Corporate & Agency Capabilities Pitch Deck (16:9)',
+      'Executive LinkedIn Thought-Leadership Card (4:5)',
+      'Retainer Scope & SLA Agreement Matrix Sheet (A4 PDF)',
     ],
     dimensionSpecs: [
       { platform: 'Executive Summary One-Pager', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Document' },
       { platform: 'QBR Slide Deck', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Widescreen' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.brandIdentityImg,
-    previewAlt: 'Startup and agency retainer growth kit preview',
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.corporateTechImg,
+    previewAlt: 'Corporate and agency retainer growth kit preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-startup-agency-growth'),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+  },
+  {
+    id: 'prod-industry-church-ministry-pack',
+    title: 'Churches & Ministries Outreach, Sermon & Sanctuary Kit',
+    slug: 'churches-ministries-outreach-sermon-sanctuary-kit',
+    audience: 'Brand & Business',
+    productFamily: 'Marketing Materials',
+    category: 'Marketing & Promotional',
+    subcategory: 'Churches & Ministries',
+    industryTag: 'Churches & Ministries',
+    industryTags: ['Churches & Ministries', 'NGOs & Community', 'Events & Hospitality'],
+    platforms: ['Instagram', 'WhatsApp', 'YouTube', 'Print', 'Sanctuary Screen'],
+    specializations: ['Sunday Service Invite', 'Sermon Series Identity', 'Revival & Conference', 'Guest Minister Spotlight'],
+    collectionTags: ['Church & Ministry Flagship', 'Brand Industry Expansion'],
+    resourceType: 'Mockup & Print',
+    summary: 'Reverent & high-clarity ministry pack: Sunday Service Poster, Revival & Crusade Flyer, 16:9 Sanctuary Screen Slide & Guest Minister Announcement.',
+    description:
+      'Built for churches, ministries, and faith fellowships to communicate weekly services, sermon series, conferences, giving moments, and community outreach cleanly across print bulletins, sanctuary LED screens, WhatsApp, and social feeds.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Flyers & Posters',
+    linkedTemplateId: 'tpl-ep-02',
+    version: 'v1.5',
+    supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'Sunday Service & Sermon Series Poster (A4 Print & 4:5 Social)',
+      'Revival, Crusade & Outreach Conference Flyer (4:5)',
+      '16:9 Sanctuary Projection & Livestream Sermon Slide (1920 × 1080 px)',
+      'Guest Minister Spotlight & Fellowship Announcement Card',
+    ],
+    dimensionSpecs: [
+      { platform: 'Print & Social Service Poster', dimensions: '2480 × 3508 / 1080 × 1350 px', aspectRatio: 'A4 & 4:5' },
+      { platform: 'Sanctuary Screen 16:9', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Widescreen' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.churchMinistryImg,
+    previewAlt: 'Churches and Ministries outreach creative pack preview',
+    previewGallery: galleryPair(
+      CREATIVE_PREVIEW_IMAGES.churchMinistryImg,
+      'Sanctuary architectural creative showcase',
+      CREATIVE_PREVIEW_IMAGES.studioHeroImg,
+      'Editorial layout system',
+    ),
+    packItems: getFlagshipPackItemsForProduct('prod-industry-church-ministry-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    featured: true,
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-industry-tech-saas-pack',
+    title: 'Technology & SaaS Product Launch & Pitch System',
+    slug: 'technology-saas-product-launch-pitch-system',
+    audience: 'Brand & Business',
+    productFamily: 'Business Documents',
+    category: 'Business Documents',
+    subcategory: 'Technology & Startups',
+    industryTag: 'Technology & Startups',
+    industryTags: ['Technology & Startups', 'Corporate & Professional Services'],
+    platforms: ['LinkedIn', 'Website', 'Pitch Deck', 'Product Hunt'],
+    specializations: ['SaaS Launch Graphics', 'Seed/Series A Pitch Deck', 'Release Changelog Cards'],
+    collectionTags: ['Industry Vertical Flagship', 'Tech & SaaS'],
+    resourceType: 'Document Suite',
+    summary: 'Dark-studio SaaS launch banner, Series A investor pitch master, and developer changelog / feature spotlight cards.',
+    description:
+      'Equips software founders and product marketers with institutional investor slide architecture alongside crisp dark-UI product launch graphics for Product Hunt, LinkedIn, and X.',
+    status: 'Published',
+    accessType: 'IncludedInPackage',
+    includedPackageIds: ['pkg-biz-corporate', 'pkg-brand-monolith'],
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Other Creative Work',
+    linkedTemplateId: 'tpl-bl-03',
+    version: 'v1.6',
+    supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'SaaS General Availability & Product Hunt Launch Banner (16:9)',
+      'Seed / Series A Traction & Roadmap Pitch Master (16:9 PDF)',
+      'Dark-UI Feature Release Carousel Card (4:5)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Launch & Pitch Deck', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Widescreen' },
+      { platform: 'Feature Spotlight', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Portrait' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.corporateTechImg,
+    previewAlt: 'Technology and SaaS launch pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-tech-saas-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    featured: true,
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-industry-events-entertainment-pack',
+    title: 'Events, Venues & Entertainment Ticketing Kit',
+    slug: 'events-venues-entertainment-ticketing-kit',
+    audience: 'Brand & Business',
+    productFamily: 'Marketing Materials',
+    category: 'Marketing & Promotional',
+    subcategory: 'Events & Entertainment',
+    industryTag: 'Events & Hospitality',
+    industryTags: ['Events & Hospitality', 'Entertainment', 'Food & Restaurants'],
+    platforms: ['Instagram', 'TikTok', 'Print', 'Stage LED'],
+    specializations: ['Festival Key Art', 'VIP Stage LED Backdrop', 'Ticket Tier Push'],
+    collectionTags: ['Industry Vertical Flagship', 'Live Events'],
+    resourceType: 'Mockup & Print',
+    summary: 'Complete live-event campaign kit: Festival & Concert Key Art Poster, 16:9 VIP Stage Screen Backdrop, and Ticket Tier Reveal Stories.',
+    description:
+      'Built for live event promoters, entertainment venues, festivals, and hospitality groups driving ticket conversions and stage screen continuity.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Flyers & Posters',
+    linkedTemplateId: 'tpl-ep-02',
+    version: 'v1.4',
+    supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'Festival & Concert Key Art Poster (A4 Print & 4:5 Feed)',
+      '16:9 Main Stage LED Backdrop Slide (1920 × 1080 px)',
+      'Final Release & VIP Ticket Tier Story Frame (9:16)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Event Key Art', dimensions: '2480 × 3508 / 1080 × 1350 px', aspectRatio: 'A4 & 4:5' },
+      { platform: 'Stage Screen & Story', dimensions: '1920 × 1080 / 1080 × 1920 px', aspectRatio: '16:9 & 9:16' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.motionStageImg,
+    previewAlt: 'Events and entertainment ticketing kit preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-events-entertainment-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-industry-education-wellness-pack',
+    title: 'Education, Wellness & NGO Impact Program Kit',
+    slug: 'education-wellness-ngo-impact-program-kit',
+    audience: 'Brand & Business',
+    productFamily: 'Business Documents',
+    category: 'Business Documents',
+    subcategory: 'Education, Wellness & Community',
+    industryTag: 'Education',
+    industryTags: ['Education', 'Wellness & Lifestyle', 'NGOs & Community'],
+    platforms: ['Instagram', 'LinkedIn', 'Print', 'Email'],
+    specializations: ['Cohort Admissions Flyer', 'Weekly Class Schedule', 'Annual Impact Report'],
+    collectionTags: ['Industry Vertical Flagship', 'Community & Impact'],
+    resourceType: 'Document Suite',
+    summary: 'Unified program & impact suite: Academy Admissions Flyer, Holistic Studio Weekly Class Schedule & NGO Annual Donor Impact Cover.',
+    description:
+      'Designed for academies, coaching cohorts, wellness clinics, and non-profits that need trustworthy admissions materials, weekly schedules, and donor-ready annual impact reports.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Other Creative Work',
+    linkedTemplateId: 'tpl-ca-02',
+    version: 'v1.4',
+    supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'Cohort & Academy Admissions Flyer (4:5 & A4 Print)',
+      'Studio / Program Weekly Timetable Graphic (1080 × 1350 px)',
+      'NGO / Foundation Annual Impact Report Cover (A4 PDF)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Admissions & Schedule', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Social & Print' },
+      { platform: 'Impact Report Cover', dimensions: '2480 × 3508 px', aspectRatio: 'A4 PDF' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.educationWellnessImg,
+    previewAlt: 'Education wellness and NGO impact kit preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-education-wellness-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
   },
 
   // =========================================================================
@@ -1937,17 +2207,210 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
   },
 ];
 
-export const CREATIVE_CATALOG_SEEDS: CreativeCatalogSeed[] = BASE_CREATIVE_SEEDS;
+const ARTIST_COMPANION_TEMPLATES: Record<string, string[]> = {
+  'Streaming & Music Platform Assets': ['fam-um-02', 'fam-ab-01', 'tpl-pre-01', 'mkt-c001-04-for-artists'],
+  'Music Release Packs': ['fam-ci-01', 'fam-pe-01', 'tpl-ld-02', 'fam-um-05'],
+  'Artist Branding & Press': ['fam-ab-03', 'fam-ab-06', 'tpl-pm-02', 'mkt-c001-04-for-artists'],
+  'Social Content': ['fam-um-03', 'tpl-sm-02', 'tpl-qm-01', 'fam-um-04'],
+};
+
+const BRAND_COMPANION_TEMPLATES: Record<string, string[]> = {
+  'Brand Identity': ['fam-pe-02', 'fam-cc-01', 'tpl-ca-01', 'mkt-c001-05-for-brands'],
+  'Social Content': ['fam-cc-02', 'fam-cc-04', 'tpl-bp-03', 'fam-pe-04'],
+  'Business Documents': ['fam-cc-03', 'fam-pe-05', 'tpl-ca-02', 'mkt-c001-06-for-businesses'],
+  'Marketing Materials': ['fam-cc-05', 'fam-ex-03', 'tpl-ep-03', 'mkt-c001-05-for-brands'],
+};
+
+const SHARED_COMPANION_TEMPLATES = ['tpl-cd-01', 'tpl-cd-02', 'tpl-cd-03', 'mkt-c001-03-creative-ecosystem'];
+
+function buildPackItemsForSeed(seed: CreativeCatalogSeed): PackDesignItem[] {
+  const family = seed.productFamily || '';
+  const companions =
+    seed.audience === 'Artist'
+      ? ARTIST_COMPANION_TEMPLATES[family] || ['fam-ab-01', 'fam-um-01', 'tpl-ld-01']
+      : seed.audience === 'Shared'
+        ? SHARED_COMPANION_TEMPLATES
+        : BRAND_COMPANION_TEMPLATES[family] || ['fam-cc-01', 'fam-pe-02', 'tpl-bp-01'];
+
+  const candidateIds = Array.from(
+    new Set([seed.linkedTemplateId, ...companions].filter((v): v is string => Boolean(v))),
+  );
+
+  const items: PackDesignItem[] = [];
+  const sourceDeliverables = seed.deliverablesSummary.length > 0
+    ? seed.deliverablesSummary
+    : [seed.title];
+
+  sourceDeliverables.forEach((deliverableTitle, idx) => {
+    const spec = seed.dimensionSpecs[idx] || seed.dimensionSpecs[0];
+    const format = seed.supportedFormats[idx % Math.max(1, seed.supportedFormats.length)] || 'PNG';
+    const templateId = candidateIds[idx % candidateIds.length];
+    items.push({
+      id: `${seed.id}-item-0${idx + 1}`,
+      title: deliverableTitle,
+      format,
+      dimensions: spec?.dimensions || '1080 × 1350 px',
+      aspectRatio: spec?.aspectRatio || '4:5 Portrait',
+      templateId,
+      paletteMode:
+        idx === 1
+          ? 'Monochrome Light'
+          : idx === 2
+            ? 'Accent Crimson'
+            : 'Dark Studio',
+      notes: spec?.notes || `${seed.audience} studio deliverable crafted & QA-verified by KeedoHub.`,
+    });
+  });
+
+  // Ensure at least 3 distinct visual layouts inside every pack
+  while (items.length < 3) {
+    const idx = items.length;
+    const spec = seed.dimensionSpecs[0];
+    items.push({
+      id: `${seed.id}-item-0${idx + 1}`,
+      title: `${seed.subcategory || seed.category} Variant 0${idx + 1}`,
+      format: seed.supportedFormats[idx % Math.max(1, seed.supportedFormats.length)] || 'PDF',
+      dimensions: spec?.dimensions || '1920 × 1080 px',
+      aspectRatio: spec?.aspectRatio || '16:9 Landscape',
+      templateId: candidateIds[idx % candidateIds.length],
+      paletteMode: idx === 1 ? 'Monochrome Light' : 'Accent Crimson',
+      notes: 'Companion layout variation included for campaign continuity.',
+    });
+  }
+
+  return items;
+}
+
+function deriveSeedSpecializationMetadata(seed: CreativeCatalogSeed): {
+  industryTags: string[];
+  artistGenres: string[];
+  artistRoles: string[];
+  platforms: string[];
+  specializations: string[];
+  collectionTags: string[];
+} {
+  const existingIndustries = seed.industryTags || (seed.industryTag ? [seed.industryTag] : []);
+  const industryTags = Array.from(
+    new Set(
+      seed.audience === 'Artist'
+        ? existingIndustries
+        : existingIndustries.length > 0
+          ? existingIndustries
+          : seed.audience === 'Shared'
+            ? ['Universal Studio']
+            : seed.productFamily === 'Business Documents'
+              ? ['Corporate & Professional Services', 'Technology & Startups']
+              : seed.productFamily === 'Brand Identity'
+                ? ['Corporate & Professional Services', 'Fashion', 'Retail & E-commerce', 'Churches & Ministries']
+                : ['Retail & E-commerce', 'Events & Hospitality', 'Beauty', 'Food & Restaurants'],
+    ),
+  );
+
+  const artistGenres = Array.from(
+    new Set(
+      seed.artistGenres && seed.artistGenres.length > 0
+        ? seed.artistGenres
+        : seed.audience === 'Artist'
+          ? [
+              'Afrobeats',
+              'Hip-Hop / Rap',
+              'R&B / Soul',
+              'Gospel / Worship',
+              'Pop / Alt-Pop',
+              'Electronic / Dance',
+            ]
+          : [],
+    ),
+  );
+
+  const artistRoles = Array.from(
+    new Set(
+      seed.artistRoles && seed.artistRoles.length > 0
+        ? seed.artistRoles
+        : seed.audience === 'Artist'
+          ? ['Recording Artist', 'Independent Musician', 'Gospel Minister / Worship Leader']
+          : [],
+    ),
+  );
+
+  const platforms = Array.from(
+    new Set(
+      seed.platforms && seed.platforms.length > 0
+        ? seed.platforms
+        : seed.audience === 'Artist'
+          ? ['Spotify', 'Apple Music', 'YouTube', 'Instagram', 'TikTok']
+          : seed.audience === 'Shared'
+            ? ['Instagram', 'YouTube', 'Print', 'Spotify']
+            : ['Instagram', 'LinkedIn', 'Website', 'Print'],
+    ),
+  );
+
+  const specializations = Array.from(
+    new Set(
+      seed.specializations && seed.specializations.length > 0
+        ? seed.specializations
+        : [seed.subcategory || seed.category, seed.productFamily || 'Studio Resource'].filter(Boolean),
+    ),
+  );
+
+  const collectionTags = Array.from(
+    new Set(
+      seed.collectionTags && seed.collectionTags.length > 0
+        ? seed.collectionTags
+        : [
+            seed.featured ? 'Studio Flagship' : 'Core Library',
+            seed.audience === 'Artist' ? 'Artist OS' : seed.audience === 'Shared' ? 'Universal OS' : 'Brand OS',
+          ],
+    ),
+  );
+
+  return {
+    industryTags,
+    artistGenres,
+    artistRoles,
+    platforms,
+    specializations,
+    collectionTags,
+  };
+}
+
+function enrichSeed(seed: CreativeCatalogSeed): CreativeCatalogSeed {
+  const licensingNotes =
+    seed.licensingNotes ||
+    (seed.audience === 'Artist'
+      ? 'Cleared for official DSP streaming, release promotion, social rollout, and press circulation by the entitled Artist workspace. Master source layouts remain managed by KeedoHub Studio.'
+      : seed.audience === 'Shared'
+        ? 'Licensed for internal production planning, print preflight, and presentation across entitled KeedoHub client workspaces.'
+        : 'Licensed for commercial brand identity, client pitching, marketing distribution, and print collateral for the entitled Brand workspace. Master layout systems remain managed by KeedoHub Studio.');
+
+  const requestIntakeHint =
+    seed.requestIntakeHint ||
+    (seed.audience === 'Artist'
+      ? 'Share your track/EP title, release date, collaborator credits, cover photography, and target DSPs so our studio adapts every slide cleanly.'
+      : 'Share your brand guidelines, target copy/metrics, product photography, and distribution format so KeedoHub Studio prepares production-ready finals.');
+
+  const meta = deriveSeedSpecializationMetadata(seed);
+
+  return {
+    ...seed,
+    ...meta,
+    packItems: seed.packItems && seed.packItems.length > 0 ? seed.packItems : buildPackItemsForSeed(seed),
+    licensingNotes,
+    requestIntakeHint,
+  };
+}
+
+export const CREATIVE_CATALOG_SEEDS: CreativeCatalogSeed[] = BASE_CREATIVE_SEEDS.map(enrichSeed);
 
 export const STARTER_CREATIVE_DROPS: CreativeDropSeed[] = [
   {
     id: 'drop-2026-11-artist-rollout',
-    title: 'November Studio Drop: Flagship Release & DSP Kit',
+    title: 'November Studio Drop: Flagship Release, Gospel & DSP Kit',
     slug: 'november-studio-drop-flagship-release-dsp-kit',
     monthKey: '2026-11',
-    headline: 'Fresh streaming visual systems, EPK press spreads & launch-day rollout packs.',
+    headline: 'Fresh streaming visual systems, Gospel & Worship live packs, EPK spreads & rollout kits.',
     description:
-      'Monthly curated artist bundle engineered for seamless Spotify Canvas framing, milestone social celebration cards, pre-save teasers, and press-ready EPKs.',
+      'Monthly curated artist bundle engineered for seamless Spotify Canvas framing, Gospel & Worship live ministrations, milestone social cards, pre-save teasers, and press-ready EPKs.',
     audience: 'Artist',
     accessLevel: 'Free',
     status: 'Published',
@@ -1957,31 +2420,37 @@ export const STARTER_CREATIVE_DROPS: CreativeDropSeed[] = [
       'prod-streaming-milestone-packs',
       'prod-presave-preadd-campaign-pack',
       'prod-single-release-pack',
+      'prod-gospel-worship-release-pack',
       'prod-artist-epk-press-kit',
     ],
-    highlightTags: ['Spotify Canvas', 'EPK Deck', 'Release Rollout'],
+    highlightTags: ['Spotify Canvas', 'Gospel & Worship', 'EPK Deck', 'Release Rollout'],
     publishDate: '2026-11-01T09:00:00.000Z',
   },
   {
     id: 'drop-2026-11-brand-industry',
-    title: 'November Studio Drop: Industry Brand & Document Systems',
+    title: 'November Studio Drop: Multi-Industry Brand & Ministry Systems',
     slug: 'november-studio-drop-industry-brand-document-systems',
     monthKey: '2026-11',
-    headline: 'New hospitality menus, fashion lookbooks, retail unboxing & executive credentials.',
+    headline: 'Hospitality, Churches & Ministries, Fashion, Real Estate, Tech/SaaS, Events & Education systems.',
     description:
-      'Expanded industry-ready creative packs tailored for hospitality venues, apparel houses, e-commerce storefronts, and corporate B2B teams.',
+      'Expanded industry-ready creative packs tailored for churches & ministries, hospitality venues, fashion houses, e-commerce, real estate, tech/SaaS teams, and community foundations.',
     audience: 'Brand & Business',
     accessLevel: 'Restricted',
     status: 'Published',
     heroImageUrl: CREATIVE_PREVIEW_IMAGES.monthlyDropHeroImg,
     productIds: [
       'prod-industry-restaurant-hospitality-pack',
+      'prod-industry-church-ministry-pack',
       'prod-industry-fashion-apparel-pack',
+      'prod-industry-real-estate-kit',
       'prod-industry-retail-ecommerce-pack',
+      'prod-industry-tech-saas-pack',
+      'prod-industry-events-entertainment-pack',
+      'prod-industry-education-wellness-pack',
       'prod-brand-logo-systems-pack',
       'prod-company-profile-booklet',
     ],
-    highlightTags: ['Hospitality', 'Fashion', 'Corporate Docs'],
+    highlightTags: ['Churches & Ministries', 'Tech & SaaS', 'Hospitality', 'Fashion', 'Corporate Docs'],
     publishDate: '2026-11-01T09:00:00.000Z',
   },
   {

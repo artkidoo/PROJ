@@ -16,6 +16,14 @@ import {
   UNIFIED_PRODUCTION_CATEGORIES,
 } from './productionCategories';
 import { inspectAccountType } from './accountNormalization';
+import {
+  ARTIST_GENRES,
+  BRAND_INDUSTRY_VERTICALS,
+  normalizeBrandIndustryVertical,
+  scoreProductForWorkspaceProfile,
+} from './industryTaxonomy';
+
+export { ARTIST_GENRES, BRAND_INDUSTRY_VERTICALS };
 
 export type ClientStudioSection =
   | 'artist-profile'
@@ -30,6 +38,7 @@ export type ClientStudioSection =
 
 export type ClientTab =
   | 'overview'
+  | 'concierge'
   | 'creative-hub'
   | 'studio'
   | 'projects'
@@ -76,18 +85,7 @@ export const BRAND_ASSET_CATEGORIES = [
   'Other',
 ] as const;
 
-export const BRAND_BUSINESS_CATEGORIES = [
-  'Restaurant / Food & Hospitality',
-  'Fashion / Apparel',
-  'Beauty / Skincare',
-  'Real Estate & Architecture',
-  'Retail / E-Commerce',
-  'Corporate / Professional Services',
-  'Technology / SaaS',
-  'Media & Entertainment',
-  'Health & Wellness',
-  'Other',
-] as const;
+export const BRAND_BUSINESS_CATEGORIES = BRAND_INDUSTRY_VERTICALS;
 
 export interface ClientNavItem {
   id: ClientTab;
@@ -275,6 +273,13 @@ export function resolveClientExperience(
     group: 'Workspace',
     items: [
       { id: 'overview', title: 'Overview', description: 'Workspace summary, active work, and quick actions.' },
+      {
+        id: 'concierge',
+        title: 'AI Creative Concierge',
+        description: isArtist
+          ? 'Intelligent release planner, Creative Hub recommendations, and AI-assisted production briefs.'
+          : 'Intelligent brand creative strategist, Creative Hub recommendations, and AI-assisted production briefs.',
+      },
       {
         id: 'creative-hub',
         title: isArtist ? 'Artist Creative Hub' : 'Brand Creative Hub',
@@ -484,10 +489,17 @@ export function formatDynamicRequestBrief(params: {
   packagingSpec?: string;
   linkedProductTitle?: string;
   linkedReleaseTitle?: string;
+  specializationContext?: string;
+  industryBriefAnswers?: Array<{ label: string; value: string }>;
 }): string {
+  const answerLines = (params.industryBriefAnswers || [])
+    .filter(item => item.value && item.value.trim().length > 0)
+    .map(item => `- ${item.label}: ${item.value.trim()}`);
+
   const lines = [
     `Workspace: ${params.workspaceName}`,
     `Workspace type: ${params.workspaceType}`,
+    params.specializationContext?.trim() ? `Specialization context: ${params.specializationContext.trim()}` : '',
     `Requested service: ${params.category}`,
     params.linkedProductTitle ? `Referenced Creative Hub product: ${params.linkedProductTitle}` : '',
     params.linkedReleaseTitle ? `Linked release: ${params.linkedReleaseTitle}` : '',
@@ -499,6 +511,7 @@ export function formatDynamicRequestBrief(params: {
       ? `Requested deliverables:\n- ${params.requiredDeliverables.join('\n- ')}`
       : '',
     params.packagingSpec?.trim() ? `Packaging / file formats: ${params.packagingSpec.trim()}` : '',
+    answerLines.length > 0 ? `\nIndustry & specialization intake:\n${answerLines.join('\n')}` : '',
     '',
     params.description.trim(),
     params.requirements?.trim() ? `\nSpecifications & requirements:\n${params.requirements.trim()}` : '',
@@ -861,3 +874,260 @@ export function buildUnifiedWorkspaceActivity(params: {
     .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''))
     .slice(0, params.limit ?? 16);
 }
+
+export interface ProductCatalogFilterOptions {
+  products: CreativeProduct[];
+  isArtist: boolean;
+  familyFilter?: string;
+  categoryFilter?: string;
+  industryFilter?: string;
+  brandIndustryHint?: string;
+  artistGenreFilter?: string;
+  artistRoleFilter?: string;
+  platformFilter?: string;
+  artistGenreHint?: string;
+  artistRoleHint?: string;
+  secondarySpecializations?: string[];
+  workspacePlatforms?: string[];
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedProductResult {
+  items: CreativeProduct[];
+  recommendedForIndustry: CreativeProduct[];
+  recommendedForSpecialization: CreativeProduct[];
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+  hasMore: boolean;
+}
+
+export function scoreProductForIndustry(product: CreativeProduct, industryHint?: string): number {
+  const hint = (industryHint || '').trim();
+  if (!hint) return 0;
+  return scoreProductForWorkspaceProfile({
+    product,
+    isArtist: false,
+    primarySpecialization: hint,
+  });
+}
+
+export function filterAndPaginateProducts(options: ProductCatalogFilterOptions): PaginatedProductResult {
+  const {
+    products,
+    isArtist,
+    familyFilter = 'All',
+    categoryFilter = 'All',
+    industryFilter = 'All',
+    brandIndustryHint = '',
+    artistGenreFilter = 'All',
+    artistRoleFilter = 'All',
+    platformFilter = 'All',
+    artistGenreHint = '',
+    artistRoleHint = '',
+    secondarySpecializations = [],
+    workspacePlatforms = [],
+    searchQuery = '',
+    page = 1,
+    pageSize = 12,
+  } = options;
+
+  const q = searchQuery.trim().toLowerCase();
+
+  const filtered = products.filter(p => {
+    if (familyFilter && familyFilter !== 'All' && (p.productFamily || '') !== familyFilter) {
+      return false;
+    }
+    if (categoryFilter && categoryFilter !== 'All' && p.category !== categoryFilter) {
+      return false;
+    }
+    if (!isArtist && industryFilter && industryFilter !== 'All') {
+      const normalizedTarget = normalizeBrandIndustryVertical(industryFilter).toLowerCase();
+      const targetLower = industryFilter.toLowerCase();
+      const explicitTags = [p.industryTag || '', ...(p.industryTags || [])]
+        .map(v => v.trim().toLowerCase())
+        .filter(Boolean);
+      const exactMatch =
+        explicitTags.some(t => t === targetLower || t === normalizedTarget || t.includes(targetLower)) ||
+        scoreProductForIndustry(p, industryFilter) >= 6;
+      if (!exactMatch) {
+        return false;
+      }
+    }
+    if (isArtist && artistGenreFilter && artistGenreFilter !== 'All') {
+      const genreLower = artistGenreFilter.toLowerCase();
+      const pGenres = (p.artistGenres || []).map(g => g.toLowerCase());
+      const score = scoreProductForWorkspaceProfile({
+        product: p,
+        isArtist: true,
+        primarySpecialization: artistGenreFilter,
+      });
+      if (!pGenres.some(g => g === genreLower || g.includes(genreLower)) && score < 6) {
+        return false;
+      }
+    }
+    if (isArtist && artistRoleFilter && artistRoleFilter !== 'All') {
+      const roleLower = artistRoleFilter.toLowerCase();
+      const pRoles = (p.artistRoles || []).map(r => r.toLowerCase());
+      const hay = `${p.title} ${p.summary} ${p.subcategory || ''}`.toLowerCase();
+      if (!pRoles.some(r => r === roleLower || r.includes(roleLower)) && !hay.includes(roleLower.split(' ')[0])) {
+        return false;
+      }
+    }
+    if (platformFilter && platformFilter !== 'All') {
+      const platLower = platformFilter.toLowerCase();
+      const pPlatforms = (p.platforms || []).map(pl => pl.toLowerCase());
+      const hay = `${p.title} ${p.summary} ${p.subcategory || ''} ${(p.dimensionSpecs || []).map(d => d.platform).join(' ')}`.toLowerCase();
+      if (!pPlatforms.some(pl => pl.includes(platLower) || platLower.includes(pl)) && !hay.includes(platLower)) {
+        return false;
+      }
+    }
+    if (q) {
+      const hay = `${p.title} ${p.summary} ${p.category} ${p.subcategory} ${p.industryTag || ''} ${(p.industryTags || []).join(' ')} ${(p.artistGenres || []).join(' ')} ${(p.artistRoles || []).join(' ')} ${(p.platforms || []).join(' ')} ${(p.deliverablesSummary || []).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const primaryHint = isArtist ? artistGenreHint : brandIndustryHint;
+  const roleHints = isArtist && artistRoleHint ? [artistRoleHint] : [];
+  const hasWorkspaceSpecialization = Boolean(primaryHint || secondarySpecializations.length > 0 || roleHints.length > 0);
+
+  const scoreProduct = (product: CreativeProduct) =>
+    scoreProductForWorkspaceProfile({
+      product,
+      isArtist,
+      primarySpecialization: primaryHint,
+      secondarySpecializations,
+      roles: roleHints,
+      platforms: workspacePlatforms,
+    });
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (hasWorkspaceSpecialization) {
+      const sa = scoreProduct(a);
+      const sb = scoreProduct(b);
+      if (sa !== sb) return sb - sa;
+    }
+    if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+    return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+  });
+
+  const recommendedForSpecialization = hasWorkspaceSpecialization
+    ? sorted.filter(p => scoreProduct(p) >= 6).slice(0, 4)
+    : [];
+
+  const safePageSize = Math.max(1, pageSize);
+  const totalItems = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const currentPage = Math.min(Math.max(1, page), totalPages);
+  const items = sorted.slice(0, currentPage * safePageSize);
+
+  return {
+    items,
+    recommendedForIndustry: recommendedForSpecialization,
+    recommendedForSpecialization,
+    totalItems,
+    totalPages,
+    currentPage,
+    hasMore: items.length < totalItems,
+  };
+}
+
+export function buildPackCustomizationPrefill(params: {
+  product: Pick<
+    CreativeProduct,
+    'id' | 'title' | 'category' | 'subcategory' | 'linkedServiceCategory' | 'supportedFormats' | 'deliverablesSummary' | 'packItems' | 'requestIntakeHint'
+  >;
+  workspaceName: string;
+  selectedItemTitles?: string[];
+  preferredPalette?: string;
+  intendedUse?: string;
+}): ProductionRequestPrefill {
+  const { product, workspaceName, selectedItemTitles = [], preferredPalette, intendedUse } = params;
+  const itemLines =
+    selectedItemTitles.length > 0
+      ? selectedItemTitles
+      : (product.packItems || []).map(i => `${i.title} (${i.format} · ${i.dimensions})`);
+  const resolvedList = itemLines.length > 0 ? itemLines : product.deliverablesSummary;
+
+  return {
+    title: `${workspaceName} — Pack Request: ${product.title}`.slice(0, 160),
+    category: product.linkedServiceCategory || 'Other Creative Work',
+    description: [
+      `Requesting curated production & customization of "${product.title}" (${product.category}${product.subcategory ? ` / ${product.subcategory}` : ''}) for ${workspaceName}.`,
+      preferredPalette ? `Preferred visual palette: ${preferredPalette}.` : '',
+      product.requestIntakeHint ? `Brief checklist: ${product.requestIntakeHint}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+      .slice(0, 2000),
+    requirements: [
+      resolvedList.length > 0 ? `Pack designs requested:\n- ${resolvedList.slice(0, 8).join('\n- ')}` : '',
+      product.supportedFormats.length > 0 ? `Output formats: ${product.supportedFormats.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+      .slice(0, 1000),
+    intendedUse: intendedUse || `${product.category} campaign rollout`,
+    targetPlatforms: [],
+    requiredDeliverables: resolvedList.slice(0, 6),
+    packagingSpec: product.supportedFormats.join(', '),
+    linkedProductId: product.id,
+    linkedProductTitle: product.title,
+  };
+}
+
+export function buildDocumentRequestPrefill(params: {
+  suite: {
+    id: string;
+    docType: string;
+    audience: 'Artist' | 'Brand';
+    category: string;
+    title: string;
+    pageCountLabel: string;
+    formats: string[];
+    includedSections: string[];
+    serviceCategory: string;
+    linkedProductId?: string;
+  };
+  workspaceName: string;
+  answers: Record<string, string>;
+  linkedRelease?: { id: string; title: string } | null;
+  brandTokensSummary?: string;
+}): ProductionRequestPrefill {
+  const { suite, workspaceName, answers, linkedRelease, brandTokensSummary } = params;
+  const answerLines = Object.entries(answers)
+    .filter(([, val]) => val && val.trim().length > 0)
+    .map(([key, val]) => `${key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase())}: ${val.trim()}`);
+
+  return {
+    title: `${workspaceName} — Document: ${suite.title}`.slice(0, 160),
+    category: suite.serviceCategory || 'Other Creative Work',
+    description: [
+      `Curated ${suite.audience} Document Request: "${suite.title}" (${suite.pageCountLabel}).`,
+      linkedRelease ? `Linked Release: ${linkedRelease.title}` : '',
+      answerLines.length > 0 ? `Submitted Brief Details:\n${answerLines.join('\n')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+      .slice(0, 2000),
+    requirements: [
+      `Included document sections:\n- ${suite.includedSections.join('\n- ')}`,
+      brandTokensSummary ? `Workspace styling context:\n${brandTokensSummary}` : '',
+      `Delivery formats: ${suite.formats.join(', ')}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+      .slice(0, 1000),
+    intendedUse: `${suite.category} — ${suite.title}`,
+    targetPlatforms: suite.formats,
+    requiredDeliverables: [`Admin-Typeset & Approved ${suite.title} (${suite.formats.join(' / ')})`],
+    packagingSpec: suite.formats.join(', '),
+    ...(suite.linkedProductId ? { linkedProductId: suite.linkedProductId, linkedProductTitle: suite.title } : {}),
+    ...(linkedRelease ? { linkedReleaseId: linkedRelease.id, linkedReleaseTitle: linkedRelease.title } : {}),
+  };
+}
+

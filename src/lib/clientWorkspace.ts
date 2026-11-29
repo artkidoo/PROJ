@@ -4,7 +4,19 @@ import { db } from './firebase';
 import { normalizeAccountType, type CanonicalWorkspaceType } from './accountNormalization';
 import { resolveClientProjectWorkspaceId } from './workspaceResolution';
 
+import {
+  normalizeArtistGenre,
+  normalizeBrandIndustryVertical,
+} from './industryTaxonomy';
+
 export { resolveClientProjectWorkspaceId };
+
+export interface InitialWorkspaceSpecialization {
+  primaryGenre?: string;
+  primaryRole?: string;
+  industryVertical?: string;
+  businessType?: string;
+}
 
 /** Error thrown when a legacy account has more than one owned workspace and must be reviewed by an administrator. */
 export class MultipleLegacyWorkspacesError extends Error {
@@ -31,10 +43,22 @@ export function createClientWorkspaceData(
   uid: string,
   profile: ClientProfile,
   workspaceId: string,
+  initialSpecialization?: InitialWorkspaceSpecialization,
 ): Workspace {
   const type = workspaceTypeForAccount(profile.accountType);
   const accentColor = type === 'Artist' ? '#D97706' : '#2563EB';
   const now = new Date().toISOString();
+
+  const rawGenre = (initialSpecialization?.primaryGenre || '').trim();
+  const normalizedGenre = rawGenre ? normalizeArtistGenre(rawGenre) : '';
+  const finalGenre = rawGenre && normalizedGenre === 'Other' ? rawGenre : normalizedGenre;
+  const primaryRole = (initialSpecialization?.primaryRole || '').trim();
+
+  const rawIndustry = (initialSpecialization?.industryVertical || '').trim();
+  const normalizedIndustry = rawIndustry ? normalizeBrandIndustryVertical(rawIndustry) : '';
+  const finalIndustry = rawIndustry && normalizedIndustry === 'Other' ? rawIndustry : normalizedIndustry;
+  const businessType = (initialSpecialization?.businessType || '').trim();
+
   return {
     id: workspaceId,
     name: profile.organizationName,
@@ -54,7 +78,8 @@ export function createClientWorkspaceData(
     ...(type === 'Artist' ? {
       artistProfile: {
         biography: '',
-        genre: '',
+        genre: finalGenre,
+        ...(primaryRole ? { primaryRole, creativeRoles: [primaryRole] } : {}),
         profileImageUrl: profile.photoURL || '',
         instagram: '',
         spotify: '',
@@ -65,7 +90,9 @@ export function createClientWorkspaceData(
     } : {
       brandProfile: {
         description: '',
-        industry: '',
+        industry: finalIndustry,
+        ...(finalIndustry ? { businessCategory: finalIndustry } : {}),
+        ...(businessType ? { businessType } : {}),
         website: '',
         logoUrl: profile.photoURL || '',
         brandVoice: '',
@@ -80,7 +107,10 @@ export function createClientWorkspaceData(
   };
 }
 
-export async function ensureClientWorkspace(uid: string): Promise<Workspace> {
+export async function ensureClientWorkspace(
+  uid: string,
+  initialSpecialization?: InitialWorkspaceSpecialization,
+): Promise<Workspace> {
   const profileRef = doc(db, 'clientProfiles', uid);
   const profileSnapshot = await getDoc(profileRef);
 
@@ -170,8 +200,7 @@ export async function ensureClientWorkspace(uid: string): Promise<Workspace> {
 
     // 5. No usable workspace found. Create a primary workspace and persist its ID
     //    to the profile atomically inside the same transaction.
-    const type = workspaceTypeForAccount(profileInTx.accountType);
-    const workspace = createClientWorkspaceData(uid, profileInTx, deterministicId);
+    const workspace = createClientWorkspaceData(uid, profileInTx, deterministicId, initialSpecialization);
     transaction.set(doc(db, 'workspaces', deterministicId), workspace);
     transaction.update(profileRef, {
       workspaceId: deterministicId,

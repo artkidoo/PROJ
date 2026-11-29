@@ -1,4 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { getBlob, ref } from 'firebase/storage';
+import { storage } from '../../lib/firebase';
 import {
   Activity,
   ArrowRight,
@@ -44,9 +46,14 @@ import {
 } from '../../lib/clientOS';
 import { getProductDownloadStatusSummary, resolveClientAudienceBucket } from '../../lib/creativeProductAccess';
 import { deriveClientInvoiceStatus, formatMoney } from '../../lib/financeDocuments';
-import { isSubscriptionStatusEntitled } from '../../lib/subscriptions';
-import { loadStudioProductions } from '../../lib/creativeStudioEngine';
-import type { CreativeStarterParams } from '../../types/creativeProduction';
+import {
+  computeCreativeDepartmentUsageSummary,
+  isSubscriptionStatusEntitled,
+} from '../../lib/subscriptions';
+import {
+  getWorkspaceSpecializationSummary,
+  scoreProductForWorkspaceProfile,
+} from '../../lib/industryTaxonomy';
 import type { StudioAsset, StudioContentItem, StudioDocument, StudioRelease } from './ClientStudio';
 
 export interface WorkspaceHomeProps {
@@ -72,7 +79,6 @@ export interface WorkspaceHomeProps {
   onSelectTab: (tab: ClientTab) => void;
   onOpenRequestModal: (prefill?: Partial<ProductionRequestPrefill>) => void;
   onSelectProject?: (project: ClientProject) => void;
-  onOpenInStudio?: (starter: CreativeStarterParams) => void;
 }
 
 export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
@@ -98,13 +104,8 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
   onSelectTab,
   onOpenRequestModal,
   onSelectProject,
-  onOpenInStudio,
 }) => {
   const isArtist = experience.isArtist;
-  const recentStudioDrafts = useMemo(
-    () => loadStudioProductions(workspace.id).slice(0, 3),
-    [workspace.id],
-  );
   const clientBucket = useMemo(
     () => resolveClientAudienceBucket(clientProfile?.accountType, workspace.type),
     [clientProfile?.accountType, workspace.type],
@@ -185,17 +186,79 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
     [contentItems],
   );
 
-  const coverBannerUrl = isArtist
-    ? workspace.artistProfile?.coverImageUrl
-    : workspace.brandProfile?.coverImageUrl;
+  const [resolvedCoverUrl, setResolvedCoverUrl] = useState('');
+
+  useEffect(() => {
+    const storedCoverPath = isArtist
+      ? workspace.artistProfile?.coverImagePath
+      : workspace.brandProfile?.coverImagePath;
+    const externalCoverUrl = isArtist
+      ? workspace.artistProfile?.coverImageUrl
+      : workspace.brandProfile?.coverImageUrl;
+
+    let active = true;
+    let objectUrl = '';
+
+    if (!storedCoverPath) {
+      setResolvedCoverUrl(externalCoverUrl || '');
+      return () => {
+        active = false;
+      };
+    }
+
+    void getBlob(ref(storage, storedCoverPath))
+      .then(blob => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setResolvedCoverUrl(objectUrl);
+      })
+      .catch(() => {
+        if (active) setResolvedCoverUrl(externalCoverUrl || '');
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [
+    isArtist,
+    workspace.artistProfile?.coverImagePath,
+    workspace.artistProfile?.coverImageUrl,
+    workspace.brandProfile?.coverImagePath,
+    workspace.brandProfile?.coverImageUrl,
+  ]);
+
+  const coverBannerUrl =
+    resolvedCoverUrl ||
+    (isArtist ? workspace.artistProfile?.coverImageUrl : workspace.brandProfile?.coverImageUrl);
 
   const brandTokens = workspace.brand;
+  const deptUsage = useMemo(
+    () => computeCreativeDepartmentUsageSummary(null, workspace),
+    [workspace],
+  );
+  const specialization = useMemo(
+    () => getWorkspaceSpecializationSummary({ isArtist, workspace }),
+    [isArtist, workspace],
+  );
+
   const recentHistoryIds = useMemo(() => new Set(resourceHistory.map(h => h.productId)), [resourceHistory]);
   const highlightedResources = useMemo(() => {
+    const scoreOf = (p: CreativeProduct) =>
+      scoreProductForWorkspaceProfile({
+        product: p,
+        isArtist,
+        primarySpecialization: specialization.primaryLabel,
+        secondarySpecializations: specialization.secondaryLabels,
+        roles: specialization.roleOrTypeLabel ? [specialization.roleOrTypeLabel] : [],
+        platforms: specialization.platforms,
+      });
     const used = recommendedProducts.filter(p => recentHistoryIds.has(p.id));
-    const others = recommendedProducts.filter(p => !recentHistoryIds.has(p.id));
+    const others = [...recommendedProducts.filter(p => !recentHistoryIds.has(p.id))].sort(
+      (a, b) => scoreOf(b) - scoreOf(a),
+    );
     return [...used, ...others].slice(0, 4);
-  }, [recommendedProducts, recentHistoryIds]);
+  }, [recommendedProducts, recentHistoryIds, isArtist, specialization]);
 
   return (
     <div className="space-y-6">
@@ -220,6 +283,21 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
               Welcome back, {accountName}.
             </h2>
             <p className="text-sm text-neutral-400 max-w-2xl">{experience.osSubtitle}</p>
+            <p className="text-xs font-mono text-neutral-400">
+              <span>{specialization.primaryLabel}</span>
+              {specialization.roleOrTypeLabel && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span>{specialization.roleOrTypeLabel}</span>
+                </>
+              )}
+              {specialization.secondaryLabels.length > 0 && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span>{specialization.secondaryLabels.slice(0, 2).join(', ')}</span>
+                </>
+              )}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
@@ -236,7 +314,15 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
               className="inline-flex items-center gap-1.5 rounded border border-[#2C2C2C] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0"
             >
               <Wand2 size={13} className="text-[#FF1E1E]" />
-              <span>Open {isArtist ? 'Artist Studio' : 'Brand Studio'}</span>
+              <span>Managed Studio Desk</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab('concierge')}
+              className="inline-flex items-center gap-1.5 rounded border border-[#FF1E1E]/60 bg-[#1B0B0B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#FF1E1E] whitespace-nowrap shrink-0"
+            >
+              <Sparkles size={13} className="text-[#FF1E1E]" />
+              <span>AI Creative Concierge</span>
             </button>
             <button
               type="button"
@@ -245,6 +331,50 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
             >
               <Package size={13} />
               <span>Creative Hub</span>
+            </button>
+          </div>
+        </div>
+        <div className="border-t border-[#1A1A1A] bg-[#101010] px-5 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums text-[11px] text-neutral-300">
+            <span className="text-[#FF1E1E] uppercase font-semibold">
+              {isArtist ? 'Artist Creative Dept' : 'Brand Creative Dept'} ·{' '}
+              {workspace.activeSubscriptionStatus || 'Standard Quote'}
+            </span>
+            <span>
+              Requests:{' '}
+              <strong className="text-white">
+                {deptUsage.isUnlimitedRequests
+                  ? 'Unlimited'
+                  : `${(deptUsage.requestsRemaining ?? 0) + deptUsage.extraRequestsRemaining} left`}
+              </strong>
+            </span>
+            <span>
+              Credits:{' '}
+              <strong className="text-white">
+                {deptUsage.isUnlimitedCredits
+                  ? 'Unlimited'
+                  : `${(deptUsage.creditsRemaining ?? 0) + deptUsage.extraCreditsRemaining} left`}
+              </strong>
+            </span>
+            {deptUsage.extraRequestsRemaining > 0 && (
+              <span className="text-emerald-400">+{deptUsage.extraRequestsRemaining} extra paid req</span>
+            )}
+            <span className="text-neutral-400">{deptUsage.requestPriority} queue</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-[11px]">
+            <button
+              type="button"
+              onClick={() => onSelectTab('content')}
+              className="text-neutral-300 hover:text-white underline-offset-2 hover:underline"
+            >
+              Monthly Creative Plan
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab('billing')}
+              className="text-[#FF1E1E] hover:text-white font-medium"
+            >
+              Manage Membership
             </button>
           </div>
         </div>
@@ -542,9 +672,11 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
                     {brandTokens?.typography?.bodyFont || 'Plus Jakarta Sans'}
                   </p>
                   <p className="text-xs text-neutral-400 truncate">
-                    {workspace.brandProfile?.businessCategory ||
-                      workspace.brandProfile?.industry ||
-                      'Add business category in Brand Identity'}
+                    {specialization.primaryLabel}
+                    {specialization.roleOrTypeLabel ? ` · ${specialization.roleOrTypeLabel}` : ''}
+                    {specialization.secondaryLabels.length > 0
+                      ? ` · ${specialization.secondaryLabels.slice(0, 2).join(', ')}`
+                      : ''}
                   </p>
                 </div>
               </div>
@@ -716,7 +848,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
               >
                 <span className="flex items-center gap-2">
                   <Wand2 size={13} className="text-amber-400" />
-                  {isArtist ? 'Artist Studio & Templates' : 'Brand Studio & Collateral'}
+                  Studio Production Desk ({activeProjects.length} active)
                 </span>
                 <ArrowRight size={13} />
               </button>
@@ -727,7 +859,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
               >
                 <span className="flex items-center gap-2">
                   <FileText size={13} className="text-blue-400" />
-                  {isArtist ? 'EPK, Split Sheets & Docs' : 'Business Cards, IDs & Docs'} ({documents.length})
+                  Curated Documents &amp; Vault ({documents.length})
                 </span>
                 <ArrowRight size={13} />
               </button>
@@ -769,59 +901,51 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
             </div>
           </section>
 
-          {/* Recent Creative Studio Productions */}
+          {/* Managed Studio Production Desk */}
           <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Wand2 size={14} className="text-[#FF1E1E]" />
-                <span>Recent Studio Productions</span>
+                <span>Studio Production Desk</span>
               </h3>
               <button
                 type="button"
                 onClick={() => onSelectTab('studio')}
                 className="text-xs text-red-300 hover:text-white"
               >
-                Open Studio
+                Open Desk
               </button>
             </div>
-            {recentStudioDrafts.length === 0 ? (
+            {activeProjects.length === 0 ? (
               <div className="space-y-2.5">
                 <p className="text-xs text-neutral-500">
-                  Create release covers, Spotify Canvas cards, product ads, and campaign graphics directly inside {isArtist ? 'Artist Studio' : 'Brand Studio'}.
+                  Browse curated visual packs, commission bespoke creative production, and review Admin-approved deliverables inside your Managed Studio Desk.
                 </p>
                 <button
                   type="button"
-                  onClick={() =>
-                    onOpenInStudio
-                      ? onOpenInStudio({
-                          source: 'profile',
-                          toolId: isArtist ? 'release-artwork-studio' : 'product-ad-designer',
-                          title: `${workspace.name} — Flagship Creative`,
-                        })
-                      : onSelectTab('studio')
-                  }
+                  onClick={() => onOpenRequestModal()}
                   className="w-full inline-flex items-center justify-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
                 >
                   <Wand2 size={12} className="text-[#FF1E1E]" />
-                  <span>Start Studio Production</span>
+                  <span>Request Custom Production</span>
                 </button>
               </div>
             ) : (
               <div className="space-y-2">
-                {recentStudioDrafts.map(prod => (
+                {activeProjects.slice(0, 3).map(proj => (
                   <button
-                    key={prod.id}
+                    key={proj.id}
                     type="button"
-                    onClick={() => onSelectTab('studio')}
+                    onClick={() => (onSelectProject ? onSelectProject(proj) : onSelectTab('studio'))}
                     className="w-full text-left flex items-center justify-between gap-2 rounded border border-[#1E1E1E] bg-[#111] px-3 py-2 text-xs hover:border-[#FF1E1E]"
                   >
                     <div className="min-w-0">
-                      <p className="font-medium text-white truncate">{prod.title}</p>
+                      <p className="font-medium text-white truncate">{proj.title}</p>
                       <p className="text-[10px] font-mono text-neutral-500 truncate">
-                        {prod.status} · {prod.dimensions.aspectRatio}
+                        {proj.stage || proj.status} · {proj.category}
                       </p>
                     </div>
-                    <span className="text-[11px] text-[#FF1E1E] shrink-0">Resume</span>
+                    <span className="text-[11px] text-[#FF1E1E] shrink-0">Track</span>
                   </button>
                 ))}
               </div>

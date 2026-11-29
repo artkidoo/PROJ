@@ -67,7 +67,9 @@ export type PlatformSettingsTab =
   | 'security-access'
   | 'audit-history'
   | 'platform-settings'
-  | 'website-cms';
+  | 'concierge'
+  | 'website-cms'
+  | 'launch-validation';
 
 export interface AdminHQSectionConfig {
   id: AdminHQSection;
@@ -166,14 +168,16 @@ export const ADMIN_HQ_SECTIONS: readonly AdminHQSectionConfig[] = [
     label: 'Platform Settings',
     shortLabel: 'Settings',
     subtitle:
-      'Administrator role governance, security & access controls, immutable audit history, and platform operational configuration.',
+      'Administrator role governance, security & access controls, immutable audit history, website CMS, and launch validation & beta controls.',
     defaultSubTab: 'administrators',
     subTabs: [
       'administrators',
       'security-access',
       'audit-history',
       'platform-settings',
+      'concierge',
       'website-cms',
+      'launch-validation',
     ] satisfies PlatformSettingsTab[],
   },
 ] as const;
@@ -201,6 +205,8 @@ const LEGACY_SECTION_ALIASES: Record<string, ParsedAdminHQRoute> = {
   'security-access': { section: 'platform-settings', subTab: 'security-access' },
   'audit-history': { section: 'platform-settings', subTab: 'audit-history' },
   'platform-settings-general': { section: 'platform-settings', subTab: 'platform-settings' },
+  concierge: { section: 'platform-settings', subTab: 'concierge' },
+  'ai-concierge': { section: 'platform-settings', subTab: 'concierge' },
   'website-cms': { section: 'platform-settings', subTab: 'website-cms' },
   journal: { section: 'platform-settings', subTab: 'website-cms' },
   cms: { section: 'platform-settings', subTab: 'website-cms' },

@@ -90,6 +90,9 @@ export interface ClientProject {
   }[];
   allowPublicShowcase?: boolean;
   department?: 'Artist' | 'Brand';
+  subscriptionId?: string;
+  billingSource?: 'subscription_allowance' | 'paid_addon' | 'standard_quote';
+  creditsCharged?: number;
 }
 
 export interface ProductionTask {
@@ -294,6 +297,15 @@ export interface WorkspaceBrand {
 export interface ArtistWorkspaceProfile {
   biography: string;
   genre: string;
+  secondaryGenres?: string[];
+  primaryRole?: string;
+  creativeRoles?: string[];
+  careerStage?: string;
+  preferredReleaseFormats?: string[];
+  targetPlatforms?: string[];
+  creativeGoals?: string[];
+  ministryAffiliation?: string;
+  worshipStyle?: string;
   profileImageUrl: string;
   profileImagePath?: string;
   coverImageUrl?: string;
@@ -313,6 +325,13 @@ export interface BrandWorkspaceProfile {
   description: string;
   industry: string;
   businessCategory?: string;
+  secondaryIndustries?: string[];
+  businessType?: string;
+  businessStage?: string;
+  targetAudience?: string;
+  primaryPlatforms?: string[];
+  creativeGoals?: string[];
+  organizationTagline?: string;
   website: string;
   contactEmail?: string;
   contactPhone?: string;
@@ -361,6 +380,15 @@ export interface Workspace {
   subscriptionEntitledCategories?: string[];
   subscriptionEntitledProductIds?: string[];
   purchasedProductIds?: string[];
+  subscriptionRequestAllowance?: number;
+  subscriptionRequestsUsed?: number;
+  subscriptionCreditsTotal?: number;
+  subscriptionCreditsUsed?: number;
+  subscriptionRequestPriority?: 'Standard' | 'Priority' | 'VIP Express';
+  subscriptionTurnaroundGuidance?: string;
+  subscriptionRevisionPolicy?: string;
+  extraProductionRequestsRemaining?: number;
+  extraProductionCreditsRemaining?: number;
   createdAt: string;
   updatedAt?: string;
 }
@@ -421,14 +449,72 @@ export interface CreativeProject {
  * KEEDOHUB â€” Phase 3 Private Production Center Types
  */
 export type ProductionStage = 
+  | 'Submitted'
+  | 'Brief clarification required'
+  | 'Awaiting approval'
+  | 'Approved for production'
+  | 'Queued'
+  | 'Assigned'
+  | 'In production'
+  | 'Internal review'
+  | 'Client review'
+  | 'Revision requested'
+  | 'Revision in production'
+  | 'Approved'
+  | 'Ready for delivery'
+  | 'Delivered'
+  | 'Completed'
+  | 'Cancelled'
   | 'New Request'
   | 'Brief Approved'
-  | 'In Production'
   | 'Internal QA'
-  | 'Client Review'
   | 'Revision Required'
-  | 'Ready for Delivery'
-  | 'Delivered';
+  | 'In Production'
+  | 'Client Review'
+  | 'Ready for Delivery';
+
+export type ProductionSpecialty =
+  | 'Graphic Design'
+  | 'Brand Identity'
+  | 'Motion Design'
+  | 'Video Editing'
+  | 'Music Artwork'
+  | 'Marketing Creative'
+  | 'Documents'
+  | 'Packaging'
+  | 'Creative Direction';
+
+export interface ProductionCapacitySettings {
+  maxActiveRequests: number;
+  requestsAcceptedPerPeriod: number;
+  priorityCapacityLimit: number;
+  departmentCapacityLimits: Record<string, number>;
+  defaultTurnaroundDays: number;
+  allowOverrideWithoutApproval: boolean;
+  updatedAt: string;
+}
+
+export interface ProductionQCChecklist {
+  id: string;
+  projectId: string;
+  deliverableId?: string;
+  briefCompliance: boolean;
+  spellingVerified: boolean;
+  customerIdentityVerified: boolean;
+  brandColorsVerified: boolean;
+  logoUsageVerified: boolean;
+  dimensionsVerified: boolean;
+  fileFormatVerified: boolean;
+  visualQualityVerified: boolean;
+  completenessVerified: boolean;
+  specificationsVerified: boolean;
+  reviewerUid: string;
+  reviewerName: string;
+  reviewedAt: string;
+  passed: boolean;
+  rejectionReason?: string;
+  internalNotes?: string;
+}
 
 export type ProductionPriority = 'Low' | 'Medium' | 'Normal' | 'High' | 'Urgent';
 
@@ -1039,5 +1125,25 @@ export interface BrandGuidelinesData {
   incorrectUsageRules: string[];
 }
 
+export interface IndustryVerticalOverride {
+  id: string;
+  label: string;
+  department: 'Artist' | 'Brand';
+  enabled: boolean;
+  recommendedProductIds?: string[];
+  conciergeGuidance?: string;
+  featuredNote?: string;
+}
+
+export interface IndustryTaxonomyConfig {
+  customArtistGenres: string[];
+  customArtistRoles: string[];
+  customBrandVerticals: string[];
+  verticalOverrides: Record<string, IndustryVerticalOverride>;
+  updatedAt?: string;
+  updatedByUid?: string;
+}
+
 export * from './creativeProduction';
 export * from './cms';
+export * from './concierge';

@@ -8,8 +8,19 @@ import {
   validateAndComputeProposalPayload,
   validateClientProposalResponse,
 } from './financeValidation';
-import { ENTITLED_SUBSCRIPTION_STATUSES, SubscriptionStatus } from './subscriptionEngine';
+import {
+  ENTITLED_SUBSCRIPTION_STATUSES,
+  evaluateCreativeDownloadQuota,
+  evaluateProductionRequestQuota,
+  SubscriptionStatus,
+} from './subscriptionEngine';
 import { createSubscriptionFunctions } from './subscriptionFunctions';
+import {
+  createConciergeFunctions,
+  ProductionRequestExecutionInput,
+  ProductionRequestExecutionResult,
+} from './conciergeFunctions';
+import { createScaleProductionFunctions } from './scaleProductionFunctions';
 
 const DATABASE_ID = 'ai-studio-lyricalentbrandl-85ee0d5d-6fc2-41f3-a410-3e059e509c38';
 
@@ -1018,6 +1029,160 @@ export const adminUpdatePlatformSettings = functions.https.onCall(async (data, c
   return { success: true, message: 'Platform settings updated successfully.', updatedAt: now };
 });
 
+async function executeProductionRequestTransaction(
+  input: ProductionRequestExecutionInput,
+): Promise<ProductionRequestExecutionResult> {
+  const {
+    uid,
+    actorName,
+    workspaceId,
+    title,
+    description,
+    category,
+    dueDate,
+    priority: requestedPriority,
+    deliverableCount,
+    attachments: requestAttachments,
+    sourceConciergeThreadId,
+  } = input;
+
+  const wsRef = db.collection('workspaces').doc(workspaceId);
+  const [wsSnap, membershipSnap] = await Promise.all([
+    wsRef.get(),
+    wsRef.collection('memberships').doc(uid).get(),
+  ]);
+  const isOwner = wsSnap.exists && wsSnap.get('ownerId') === uid;
+  const isActiveMember = membershipSnap.exists && membershipSnap.get('status') === 'Active';
+  if (
+    !wsSnap.exists ||
+    (!isOwner && !isActiveMember) ||
+    !['Active', 'Onboarding'].includes(wsSnap.get('status') || 'Active')
+  ) {
+    throw new functions.https.HttpsError('permission-denied', 'This workspace is not available to your account.');
+  }
+
+  let candidateSubId = String(wsSnap.get('activeSubscriptionId') || '').trim();
+  if (!candidateSubId) {
+    const subsFallbackSnap = await db
+      .collection('subscriptions')
+      .where('workspaceId', '==', workspaceId)
+      .limit(5)
+      .get();
+    const sortedFallback = subsFallbackSnap.docs
+      .map(d => d.data() as Record<string, unknown>)
+      .sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+    if (sortedFallback[0]?.id) {
+      candidateSubId = String(sortedFallback[0].id);
+    }
+  }
+
+  const now = new Date().toISOString();
+  const projectRef = db.collection('clientProjects').doc();
+  const workspaceOwnerUid = String(wsSnap.get('ownerId') || uid);
+
+  const quotaDecision = await db.runTransaction(async transaction => {
+    const freshWsSnap = await transaction.get(wsRef);
+    const freshWsData = freshWsSnap.data() || {};
+    const subRef = candidateSubId ? db.collection('subscriptions').doc(candidateSubId) : null;
+    const subSnap = subRef ? await transaction.get(subRef) : null;
+    const subData = subSnap && subSnap.exists ? (subSnap.data() as Record<string, unknown>) : null;
+
+    const decision = evaluateProductionRequestQuota({
+      workspace: freshWsData,
+      subscription: subData,
+      category,
+      deliverableCount,
+      requestedPriority,
+      nowIso: now,
+    });
+
+    if (!decision.allowed) {
+      throw new functions.https.HttpsError(
+        decision.errorCode || 'resource-exhausted',
+        decision.reason || 'Your Creative Department request allowance is exhausted.',
+      );
+    }
+
+    if (decision.billingSource === 'subscription_allowance' && subRef && subData) {
+      transaction.update(subRef, {
+        requestsUsedThisPeriod: decision.nextSubscriptionRequestsUsed,
+        creditsUsedThisPeriod: decision.nextSubscriptionCreditsUsed,
+        updatedAt: now,
+      });
+      transaction.update(wsRef, {
+        subscriptionRequestsUsed: decision.nextSubscriptionRequestsUsed,
+        subscriptionCreditsUsed: decision.nextSubscriptionCreditsUsed,
+        updatedAt: now,
+      });
+    } else if (decision.billingSource === 'paid_addon') {
+      transaction.update(wsRef, {
+        extraProductionRequestsRemaining: decision.nextExtraRequestsRemaining ?? 0,
+        extraProductionCreditsRemaining: decision.nextExtraCreditsRemaining ?? 0,
+        updatedAt: now,
+      });
+    }
+
+    transaction.create(projectRef, {
+      id: projectRef.id,
+      clientUid: workspaceOwnerUid,
+      workspaceId,
+      title,
+      description,
+      category,
+      status: 'Pending',
+      stage: 'New Request',
+      priority: decision.effectivePriority,
+      progress: 0,
+      startDate: now.slice(0, 10),
+      expectedDeliveryDate: dueDate,
+      requestStatus: 'Pending',
+      requestAttachments,
+      ...(requestAttachments.length > 0
+        ? { requestAttachmentsOwnerUid: uid, requestAttachmentsWorkspaceId: workspaceId }
+        : {}),
+      requestHistory: [{
+        authorUid: uid,
+        authorName: actorName || 'Client',
+        authorRole: 'Client',
+        message: description,
+        createdAt: now,
+      }],
+      billingSource: decision.billingSource,
+      creditsCharged: decision.creditsCharged,
+      ...(decision.subscriptionId ? { subscriptionId: decision.subscriptionId } : {}),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const sourceTag = sourceConciergeThreadId ? ' via AI Creative Concierge' : '';
+    const activityRef = projectRef.collection('activity').doc();
+    transaction.create(activityRef, {
+      projectId: projectRef.id,
+      actorUid: uid,
+      actorName: actorName || 'Client',
+      action: 'Production request submitted',
+      details:
+        decision.billingSource === 'subscription_allowance'
+          ? `Brief submitted${sourceTag} under Creative Department membership (${decision.creditsCharged} credits allocated).`
+          : decision.billingSource === 'paid_addon'
+            ? `Brief submitted${sourceTag} using 1 Additional Paid Production Request (${decision.creditsCharged} credits).`
+            : `Your request${sourceTag} was sent to the production team.`,
+      clientVisible: true,
+      createdAt: now,
+    });
+
+    return decision;
+  });
+
+  return {
+    success: true,
+    projectId: projectRef.id,
+    billingSource: quotaDecision.billingSource,
+    creditsCharged: quotaDecision.creditsCharged,
+    priority: quotaDecision.effectivePriority,
+  };
+}
+
 export const submitProductionRequest = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'Sign in before submitting a production request.');
@@ -1062,52 +1227,25 @@ export const submitProductionRequest = functions.https.onCall(async (data, conte
   if (requestAttachments.reduce((total: number, item: { fileSize: number }) => total + item.fileSize, 0) > 100 * 1024 * 1024) {
     throw new functions.https.HttpsError('invalid-argument', 'Request attachments cannot exceed 100 MB combined.');
   }
-  const now = new Date().toISOString();
-  const projectRef = db.collection('clientProjects').doc();
+  const category = requireText(data?.category, 'Project category', 80);
+  const requestedPriority = typeof data?.priority === 'string' ? data.priority : 'Normal';
+  const deliverableCountRaw = Number(data?.deliverableCount ?? 1);
+  const deliverableCount = Number.isFinite(deliverableCountRaw)
+    ? Math.max(1, Math.min(10, Math.floor(deliverableCountRaw)))
+    : 1;
 
-  const batch = db.batch();
-  batch.create(projectRef, {
-    id: projectRef.id,
-    clientUid: uid,
+  return executeProductionRequestTransaction({
+    uid,
+    actorName: context.auth?.token.name || 'Client',
     workspaceId,
     title,
     description,
-    category: requireText(data?.category, 'Project category', 80),
-    status: 'Pending',
-    stage: 'New Request',
-    priority: ['Low', 'Normal', 'High', 'Urgent'].includes(data?.priority) ? data.priority : 'Normal',
-    progress: 0,
-    startDate: now.slice(0, 10),
-    expectedDeliveryDate: dueDate,
-    requestStatus: 'Pending',
-    requestAttachments,
-    ...(requestAttachments.length > 0
-      ? { requestAttachmentsOwnerUid: uid, requestAttachmentsWorkspaceId: workspaceId }
-      : {}),
-    requestHistory: [{
-      authorUid: uid,
-      authorName: context.auth.token.name || 'Client',
-      authorRole: 'Client',
-      message: description,
-      createdAt: now,
-    }],
-    createdAt: now,
-    updatedAt: now,
+    category,
+    dueDate,
+    priority: requestedPriority,
+    deliverableCount,
+    attachments: requestAttachments,
   });
-
-  const activityRef = projectRef.collection('activity').doc();
-  batch.create(activityRef, {
-    projectId: projectRef.id,
-    actorUid: uid,
-    actorName: context.auth.token.name || 'Client',
-    action: 'Production request submitted',
-    details: 'Your request was sent to the production team.',
-    clientVisible: true,
-    createdAt: now,
-  });
-  await batch.commit();
-
-  return { success: true, projectId: projectRef.id };
 });
 
 export const reviewProductionRequest = functions.https.onCall(async (data, context) => {
@@ -2148,8 +2286,8 @@ export const verifyCreativeResourceAccess = functions.https.onCall(async (data, 
     isPackageEligible = includedPkgIds.some((pid: unknown) => typeof pid === 'string' && mergedPkgIds.has(pid));
   }
 
-  const allowed = isFree || isAssigned || isPurchased || isSubscriptionEligible || isPackageEligible;
-  if (!allowed) {
+  const allowedBySource = isFree || isAssigned || isPurchased || isSubscriptionEligible || isPackageEligible;
+  if (!allowedBySource) {
     return {
       allowed: false,
       reason: productData.accessType === 'RequestRequired'
@@ -2157,6 +2295,29 @@ export const verifyCreativeResourceAccess = functions.https.onCall(async (data, 
         : 'Requires an active membership, linked studio package, direct purchase, or workspace assignment.',
       authorizedFiles: [],
     };
+  }
+
+  const activeSubId = String(workspaceSnap.get('activeSubscriptionId') || '').trim();
+  if (isSubscriptionEligible && !isFree && !isAssigned && !isPurchased && !isPackageEligible && activeSubId) {
+    const subSnap = await db.collection('subscriptions').doc(activeSubId).get();
+    if (subSnap.exists) {
+      const dlQuota = evaluateCreativeDownloadQuota({
+        isFree,
+        isAssigned,
+        isPurchased,
+        isPackageEligible,
+        isSubscriptionEligible,
+        downloadsUsedThisPeriod: Number(subSnap.get('downloadsUsedThisPeriod') || 0),
+        downloadLimitPerPeriod: Number(subSnap.get('downloadLimitPerPeriod') ?? -1),
+      });
+      if (!dlQuota.allowed) {
+        return {
+          allowed: false,
+          reason: dlQuota.reason || 'Membership download limit reached for this billing period.',
+          authorizedFiles: [],
+        };
+      }
+    }
   }
 
   const files = Array.isArray(productData.files)
@@ -2316,8 +2477,31 @@ export const recordCreativeResourceEvent = functions.https.onCall(async (data, c
 
   if (productId) {
     const summaryRef = db.collection('resourceAnalyticsSummaries').doc(productId);
+    const activeSubId = String(workspaceSnap.get('activeSubscriptionId') || '').trim();
+    const prodDataObj = prodSnap?.data() || {};
+    const isFree = prodDataObj.accessType === 'Free' || prodDataObj.unlockedByDefault === true;
+    const assignedIds = Array.isArray(prodDataObj.assignedWorkspaceIds) ? prodDataObj.assignedWorkspaceIds : [];
+    const isAssigned = assignedIds.includes(workspaceId);
+    const purchasedIds = Array.isArray(workspaceSnap.get('purchasedProductIds'))
+      ? (workspaceSnap.get('purchasedProductIds') as unknown[])
+      : [];
+    const isPurchased = purchasedIds.includes(productId);
+    const includedPkgs = Array.isArray(prodDataObj.includedPackageIds) ? prodDataObj.includedPackageIds : [];
+    const wsActivePkgs = Array.isArray(workspaceSnap.get('activePackageIds'))
+      ? (workspaceSnap.get('activePackageIds') as unknown[])
+      : [];
+    const isPackageMatch =
+      prodDataObj.accessType === 'IncludedInPackage' &&
+      includedPkgs.some((p: unknown) => typeof p === 'string' && wsActivePkgs.includes(p));
+
     await db.runTransaction(async transaction => {
       const summarySnap = await transaction.get(summaryRef);
+      const subRef =
+        action === 'download_success' && activeSubId && !isFree && !isAssigned && !isPurchased && !isPackageMatch
+          ? db.collection('subscriptions').doc(activeSubId)
+          : null;
+      const subSnap = subRef ? await transaction.get(subRef) : null;
+
       const existingData = summarySnap.exists ? (summarySnap.data() || {}) : {};
       const summaryPatch: Record<string, unknown> = {
         productId,
@@ -2341,6 +2525,13 @@ export const recordCreativeResourceEvent = functions.https.onCall(async (data, c
 
       transaction.create(eventRef, eventPayload);
       transaction.set(summaryRef, summaryPatch, { merge: true });
+
+      if (subRef && subSnap && subSnap.exists) {
+        transaction.update(subRef, {
+          downloadsUsedThisPeriod: admin.firestore.FieldValue.increment(1),
+          updatedAt: nowIso,
+        });
+      }
     });
   } else {
     await eventRef.create(eventPayload);
@@ -2376,6 +2567,44 @@ export const adminProcessRefund = subscriptionFns.adminProcessRefund;
 export const paystackWebhook = subscriptionFns.paystackWebhook;
 export const flutterwaveWebhook = subscriptionFns.flutterwaveWebhook;
 export const processSubscriptionLifecycles = subscriptionFns.processSubscriptionLifecycles;
+
+// ============================================================================
+// AI-POWERED CREATIVE CONCIERGE CLOUD FUNCTIONS
+// ============================================================================
+
+const conciergeFns = createConciergeFunctions({
+  db,
+  assertActiveAdmin,
+  isSuspendedProfileStatus,
+  requireText,
+  requireSafeDocId,
+  optionalDate,
+  executeProductionRequest: executeProductionRequestTransaction,
+});
+
+export const getConciergeConfigAndThreads = conciergeFns.getConciergeConfigAndThreads;
+export const runCreativeConcierge = conciergeFns.runCreativeConcierge;
+export const updateConciergeThreadArtifacts = conciergeFns.updateConciergeThreadArtifacts;
+export const submitConciergeBriefToProduction = conciergeFns.submitConciergeBriefToProduction;
+export const adminUpdateConciergeSettings = conciergeFns.adminUpdateConciergeSettings;
+export const adminGetConciergeTelemetry = conciergeFns.adminGetConciergeTelemetry;
+
+const scaleProductionFns = createScaleProductionFunctions({
+  db,
+  assertActiveAdmin,
+  isSuspendedProfileStatus,
+  requireText,
+  requireSafeDocId,
+  notifyUser,
+  notifyAdmins,
+});
+
+export const adminUpdateProjectWorkflowStage = scaleProductionFns.adminUpdateProjectWorkflowStage;
+export const adminUpdateProjectAssignment = scaleProductionFns.adminUpdateProjectAssignment;
+export const adminRecordProjectQC = scaleProductionFns.adminRecordProjectQC;
+export const clientSubmitProjectRevision = scaleProductionFns.clientSubmitProjectRevision;
+export const adminUpdateCapacitySettings = scaleProductionFns.adminUpdateCapacitySettings;
+
 
 
 

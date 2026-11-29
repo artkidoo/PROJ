@@ -23,9 +23,11 @@ export type RenewalBehavior = 'Auto-Renew' | 'Manual Renewal';
 
 export type CheckoutIntentType =
   | 'subscription'
+  | 'subscription_renewal'
   | 'plan_change'
   | 'one_time_product'
   | 'one_time_package'
+  | 'extra_production_request'
   | 'invoice';
 
 export type PaymentTransactionStatus =
@@ -52,6 +54,13 @@ export interface SubscriptionPlan {
   includedCategories: string[];
   includedPackageIds: string[];
   downloadLimitPerPeriod: number; // -1 for unlimited
+  requestAllowancePerPeriod: number; // e.g. 5 creative requests per period
+  productionCreditsPerPeriod: number; // e.g. 100 production credits
+  requestPriority: 'Standard' | 'Priority' | 'VIP Express';
+  revisionPolicy: string;
+  turnaroundGuidance: string;
+  extraRequestPrice?: number; // Optional override fee per additional paid production request in plan currency
+  extraRequestCredits?: number; // Credits granted when purchasing an additional paid production request
   usageLimitsSummary?: string;
   accessRestrictionsSummary?: string;
   serviceBenefits: string[];
@@ -137,6 +146,13 @@ export interface SubscriptionRecord {
   lastInvoiceId?: string;
   downloadsUsedThisPeriod: number;
   downloadLimitPerPeriod: number;
+  requestsUsedThisPeriod: number;
+  requestAllowancePerPeriod: number;
+  creditsUsedThisPeriod: number;
+  productionCreditsPerPeriod: number;
+  requestPriority: 'Standard' | 'Priority' | 'VIP Express';
+  revisionPolicy?: string;
+  turnaroundGuidance?: string;
   includedProductIds: string[];
   includedCategories: string[];
   includedPackageIds: string[];
@@ -173,12 +189,14 @@ export interface OneTimePurchaseRecord {
   id: string;
   workspaceId: string;
   clientUid: string;
-  itemType: 'creative_product' | 'resource_bundle' | 'service_package';
+  itemType: 'creative_product' | 'resource_bundle' | 'service_package' | 'extra_production_request';
   itemId: string;
   itemTitle: string;
   productAudience?: CreativeProductAudience;
   grantedProductIds: string[];
   grantedPackageIds: string[];
+  extraRequestsGranted?: number;
+  extraCreditsGranted?: number;
   entitlementType: 'permanent' | 'term';
   expiresAt?: string;
   status: 'Active' | 'Refunded' | 'Revoked';
@@ -208,6 +226,7 @@ export interface PaymentTransactionRecord {
   packageId?: string;
   invoiceId?: string;
   purchaseId?: string;
+  quantity?: number;
   description: string;
   currency: CommercialCurrency;
   expectedAmount: number;
@@ -239,6 +258,8 @@ export interface PaymentProviderSettings {
   refundWindowDays: number;
   autoGenerateInvoices: boolean;
   autoGenerateReceipts: boolean;
+  extraProductionRequestPriceByCurrency?: Partial<Record<CommercialCurrency, number>>;
+  extraProductionRequestCredits?: number;
   updatedAt?: string;
   updatedByUid?: string;
 }

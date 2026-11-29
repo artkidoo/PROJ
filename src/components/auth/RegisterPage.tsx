@@ -4,6 +4,12 @@ import { useApp } from '../../context/AppContext';
 import { validateEmailInput, validatePasswordInput } from '../../lib/firebaseAuth';
 import { PublicFooter } from '../public/PublicFooter';
 import { PublicHeader, PublicRoute } from '../public/PublicHeader';
+import {
+  ARTIST_CREATIVE_ROLES,
+  ARTIST_GENRES,
+  BRAND_BUSINESS_TYPES,
+  BRAND_INDUSTRY_VERTICALS,
+} from '../../lib/industryTaxonomy';
 
 interface RegisterPageProps {
   navigate: (route: PublicRoute, param?: string) => void;
@@ -25,6 +31,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
   const [email, setEmail] = useState('');
   const [accountType, setAccountType] = useState<'Artist' | 'Brand'>('Artist');
   const [organizationName, setOrganizationName] = useState('');
+  const [primaryGenre, setPrimaryGenre] = useState<string>('Afrobeats');
+  const [primaryRole, setPrimaryRole] = useState<string>('Recording Artist');
+  const [industryVertical, setIndustryVertical] = useState<string>('Corporate & Professional Services');
+  const [businessType, setBusinessType] = useState<string>('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
@@ -68,6 +78,9 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
         password,
         accountType,
         organizationName: organizationName.trim() || undefined,
+        ...(accountType === 'Artist'
+          ? { primaryGenre, primaryRole }
+          : { industryVertical, businessType: businessType || undefined }),
       });
     } catch (error) {
       setLocalError(error instanceof Error ? error.message : 'Account registration failed.');
@@ -94,6 +107,9 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
         accountType,
         organizationName: organizationName.trim() || undefined,
         fullName: fullName.trim() || undefined,
+        ...(accountType === 'Artist'
+          ? { primaryGenre, primaryRole }
+          : { industryVertical, businessType: businessType || undefined }),
       });
     } finally {
       setGoogleSubmitting(false);
@@ -245,10 +261,91 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                     maxLength={100}
                     value={organizationName}
                     onChange={(e) => setOrganizationName(e.target.value)}
-                    placeholder="Defaults to your full name if left blank"
+                    placeholder={
+                      accountType === 'Artist'
+                        ? 'Stage name, minister name, choir, or project (defaults to full name)'
+                        : 'Company, church, ministry, studio, or brand name'
+                    }
                     className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
+
+                {accountType === 'Artist' ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="register-artist-genre" className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                        Primary Genre *
+                      </label>
+                      <select
+                        id="register-artist-genre"
+                        value={primaryGenre}
+                        onChange={(e) => setPrimaryGenre(e.target.value)}
+                        className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                      >
+                        {ARTIST_GENRES.map(genre => (
+                          <option key={genre} value={genre}>
+                            {genre}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="register-artist-role" className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                        Creative Role
+                      </label>
+                      <select
+                        id="register-artist-role"
+                        value={primaryRole}
+                        onChange={(e) => setPrimaryRole(e.target.value)}
+                        className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                      >
+                        {ARTIST_CREATIVE_ROLES.map(role => (
+                          <option key={role} value={role}>
+                            {role}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="register-brand-industry" className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                        Industry / Organization Vertical *
+                      </label>
+                      <select
+                        id="register-brand-industry"
+                        value={industryVertical}
+                        onChange={(e) => setIndustryVertical(e.target.value)}
+                        className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                      >
+                        {BRAND_INDUSTRY_VERTICALS.map(vertical => (
+                          <option key={vertical} value={vertical}>
+                            {vertical}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="register-brand-type" className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                        Organization Type (Optional)
+                      </label>
+                      <select
+                        id="register-brand-type"
+                        value={businessType}
+                        onChange={(e) => setBusinessType(e.target.value)}
+                        className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                      >
+                        <option value="">Select organization type…</option>
+                        {BRAND_BUSINESS_TYPES.map(bType => (
+                          <option key={bType} value={bType}>
+                            {bType}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>

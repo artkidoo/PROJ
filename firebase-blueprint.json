@@ -250,7 +250,7 @@
     },
     "StudioProduction": {
       "title": "Workspace Studio Production",
-      "description": "Client OS Creative Production Studio draft, design state, format variations, and export metadata",
+      "description": "Admin-managed Creative Studio production state, staged layouts, format variations, and approved export metadata (clients read-only)",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -297,10 +297,21 @@
         "productFamily": { "type": "string" },
         "category": { "type": "string" },
         "subcategory": { "type": "string" },
+        "industryTag": { "type": "string" },
+        "industryTags": { "type": "array" },
+        "artistGenres": { "type": "array" },
+        "artistRoles": { "type": "array" },
+        "specializations": { "type": "array" },
+        "platforms": { "type": "array" },
+        "collectionTags": { "type": "array" },
         "status": { "type": "string" },
         "accessType": { "type": "string" },
         "assignedWorkspaceIds": { "type": "array" },
         "linkedServiceCategory": { "type": "string" },
+        "packItems": { "type": "array" },
+        "licensingNotes": { "type": "string" },
+        "requestIntakeHint": { "type": "string" },
+        "documentSuiteKey": { "type": "string" },
         "version": { "type": "string" },
         "files": { "type": "array" },
         "updatedAt": { "type": "string" }
@@ -453,7 +464,7 @@
     },
     "SubscriptionPlan": {
       "title": "Subscription Plan",
-      "description": "Server-governed subscription membership plan with NGN/multi-currency pricing and resource entitlements",
+      "description": "Server-governed subscription membership plan with NGN/multi-currency pricing, Creative Department request/credit allowances, and resource entitlements",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -463,6 +474,14 @@
         "currency": { "type": "string" },
         "monthlyPrice": { "type": "number" },
         "annualPrice": { "type": "number" },
+        "downloadLimitPerPeriod": { "type": "number" },
+        "requestAllowancePerPeriod": { "type": "number" },
+        "productionCreditsPerPeriod": { "type": "number" },
+        "requestPriority": { "type": "string" },
+        "revisionPolicy": { "type": "string" },
+        "turnaroundGuidance": { "type": "string" },
+        "extraRequestPrice": { "type": "number" },
+        "extraRequestCredits": { "type": "number" },
         "status": { "type": "string" },
         "visibility": { "type": "string" },
         "updatedAt": { "type": "string" }
@@ -471,7 +490,7 @@
     },
     "Subscription": {
       "title": "Workspace Subscription",
-      "description": "Server-governed recurring membership subscription linked to a client workspace",
+      "description": "Server-governed recurring Creative Department membership subscription linked to a client workspace",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -484,6 +503,15 @@
         "currency": { "type": "string" },
         "recurringAmount": { "type": "number" },
         "currentPeriodEnd": { "type": "string" },
+        "downloadsUsedThisPeriod": { "type": "number" },
+        "downloadLimitPerPeriod": { "type": "number" },
+        "requestsUsedThisPeriod": { "type": "number" },
+        "requestAllowancePerPeriod": { "type": "number" },
+        "creditsUsedThisPeriod": { "type": "number" },
+        "productionCreditsPerPeriod": { "type": "number" },
+        "requestPriority": { "type": "string" },
+        "revisionPolicy": { "type": "string" },
+        "turnaroundGuidance": { "type": "string" },
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "workspaceId", "clientUid", "planId", "status", "currency"]
@@ -515,6 +543,7 @@
         "clientUid": { "type": "string" },
         "currency": { "type": "string" },
         "amount": { "type": "number" },
+        "quantity": { "type": "number" },
         "status": { "type": "string" },
         "receiptNumber": { "type": "string" },
         "updatedAt": { "type": "string" }
@@ -523,7 +552,7 @@
     },
     "OneTimePurchase": {
       "title": "One-Time Purchase",
-      "description": "Verified non-recurring purchase entitlement for a creative resource or service package",
+      "description": "Verified non-recurring purchase entitlement for a creative resource, service package, or extra production request",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -532,6 +561,8 @@
         "itemType": { "type": "string" },
         "itemId": { "type": "string" },
         "itemTitle": { "type": "string" },
+        "extraRequestsGranted": { "type": "number" },
+        "extraCreditsGranted": { "type": "number" },
         "status": { "type": "string" },
         "currency": { "type": "string" },
         "amount": { "type": "number" },
@@ -618,6 +649,105 @@
         "createdAt": { "type": "string" }
       },
       "required": ["id", "title", "folder", "url", "storagePath"]
+    },
+    "CustomerFeedback": {
+      "title": "Customer Feedback Submission",
+      "description": "Beta validation and product feedback submitted by active workspace clients",
+      "type": "object",
+      "properties": {
+        "clientUid": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "workspaceName": { "type": "string" },
+        "accountType": { "type": "string" },
+        "category": { "type": "string" },
+        "rating": { "type": "number" },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "relatedProductId": { "type": "string" },
+        "relatedProductTitle": { "type": "string" },
+        "status": { "type": "string" },
+        "internalNotes": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["clientUid", "workspaceId", "category", "title", "description", "status", "createdAt", "updatedAt"]
+    },
+    "ConciergeSettings": {
+      "title": "AI Creative Concierge Governance Settings",
+      "description": "Server-governed feature flags, rate limits, daily workspace caps, and capability switches",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "requireEntitledMembership": { "type": "boolean" },
+        "rateLimitPerMinute": { "type": "number" },
+        "dailyRequestCapPerWorkspace": { "type": "number" },
+        "maxMessagesPerThread": { "type": "number" },
+        "capabilities": { "type": "object" },
+        "allowedAudiences": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["enabled", "rateLimitPerMinute", "dailyRequestCapPerWorkspace"]
+    },
+    "ConciergeThread": {
+      "title": "AI Creative Concierge Thread",
+      "description": "Workspace-scoped AI Creative Concierge conversation thread with editable Creative Plan and Brief draft",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "department": { "type": "string" },
+        "title": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "status": { "type": "string" },
+        "messages": { "type": "array" },
+        "activePlan": { "type": "object" },
+        "activeBrief": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "workspaceId", "department", "title", "status"]
+    },
+    "ConciergeUsageLog": {
+      "title": "AI Creative Concierge Usage Log",
+      "description": "Privacy-safe token, latency, conversion, and error telemetry for Admin HQ monitoring (no private chat transcripts)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "department": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "threadId": { "type": "string" },
+        "action": { "type": "string" },
+        "status": { "type": "string" },
+        "totalTokens": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "workspaceId", "action", "status", "createdAt"]
+    },
+    "ConciergeRateLimit": {
+      "title": "AI Creative Concierge Workspace Rate Limit",
+      "description": "Server-only transactional minute and daily quota counter per workspace",
+      "type": "object",
+      "properties": {
+        "dayKey": { "type": "string" },
+        "dayCount": { "type": "number" },
+        "minuteWindowStartMs": { "type": "number" },
+        "minuteCount": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["dayKey", "dayCount"]
+    },
+    "IndustryTaxonomyConfig": {
+      "title": "Industry & Specialization Taxonomy Configuration",
+      "description": "Platform-governed industry verticals, artist genres, roles, and vertical overrides for Industry Expansion",
+      "type": "object",
+      "properties": {
+        "customArtistGenres": { "type": "array" },
+        "customArtistRoles": { "type": "array" },
+        "customBrandVerticals": { "type": "array" },
+        "verticalOverrides": { "type": "object" },
+        "updatedAt": { "type": "string" },
+        "updatedByUid": { "type": "string" }
+      }
     }
   },
   "firestore": {
@@ -723,7 +853,7 @@
     },
     "/workspaces/{workspaceId}/studioProductions/{productionId}": {
       "schema": { "$ref": "#/entities/StudioProduction" },
-      "description": "Client workspace Creative Production Studio drafts and versioned outputs"
+      "description": "Admin-authored Studio production records and approved stage tracking (read-only to workspace clients)"
     },
     "/invoices/{invoiceId}": {
       "schema": { "$ref": "#/entities/Invoice" },
@@ -772,6 +902,30 @@
     "/cmsMedia/{assetId}": {
       "schema": { "$ref": "#/entities/CmsMediaAsset" },
       "description": "Admin-only Website CMS Media Library catalog entries linked to Firebase Storage website-media assets"
+    },
+    "/customerFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/CustomerFeedback" },
+      "description": "Client-submitted beta feedback and Admin HQ launch triage records"
+    },
+    "/settings/concierge": {
+      "schema": { "$ref": "#/entities/ConciergeSettings" },
+      "description": "Server-governed AI Creative Concierge configuration and capability flags"
+    },
+    "/settings/industryTaxonomy": {
+      "schema": { "$ref": "#/entities/IndustryTaxonomyConfig" },
+      "description": "Admin-managed industry taxonomy extensions and per-vertical Concierge/pack overrides"
+    },
+    "/workspaces/{workspaceId}/conciergeThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ConciergeThread" },
+      "description": "Workspace-private AI Creative Concierge threads, plans, and editable briefs written exclusively via Cloud Functions"
+    },
+    "/conciergeUsageLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ConciergeUsageLog" },
+      "description": "Privacy-safe AI Concierge token and error telemetry readable by Admin HQ only"
+    },
+    "/conciergeRateLimits/{workspaceId}": {
+      "schema": { "$ref": "#/entities/ConciergeRateLimit" },
+      "description": "Server-only transactional minute/day AI Concierge quota counters"
     }
   }
 }

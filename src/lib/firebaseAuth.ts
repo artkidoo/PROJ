@@ -72,7 +72,7 @@ export function friendlyFirebaseAuthError(error: unknown, fallback = 'Authentica
     case 'auth/too-many-requests':
       return 'Too many authentication attempts. Wait a few minutes and try again.';
     case 'auth/network-request-failed':
-      return 'Network error while reaching authentication services. Check your connection and try again.';
+      return 'Authentication network request failed. Check your connection, browser popup/privacy settings, or use Email & Password sign-in if third-party popups are restricted.';
     case 'auth/operation-not-allowed':
       return 'Email/password sign-in is not enabled on this authentication project.';
     case 'auth/popup-blocked':

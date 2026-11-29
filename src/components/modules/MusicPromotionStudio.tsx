@@ -56,6 +56,7 @@ export const MusicPromotionStudio: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState<CampaignCategory | 'All'>('All');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [pendingDeleteProjectId, setPendingDeleteProjectId] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -88,12 +89,11 @@ export const MusicPromotionStudio: React.FC = () => {
   };
 
   const handleDeleteProject = (id: string) => {
-    if (window.confirm('Are you sure? This will delete the project and all 22 generated designs.')) {
-      deleteReleaseProject(id);
-      if (selectedProjectId === id) setSelectedProjectId(null);
-      setViewMode('list');
-      showToast('Project deleted');
-    }
+    deleteReleaseProject(id);
+    if (selectedProjectId === id) setSelectedProjectId(null);
+    setPendingDeleteProjectId(null);
+    setViewMode('list');
+    showToast('Project deleted');
   };
 
   const handleOpenDesign = (designId: string) => {
@@ -263,12 +263,30 @@ Contains 22 coordinated promotional assets.
                     <div className="p-2.5 bg-black rounded-lg border border-neutral-800">
                       <Disc3 className="text-white" size={24} />
                     </div>
-                    <button 
-                      onClick={() => handleDeleteProject(project.id)}
-                      className="text-neutral-600 hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    {pendingDeleteProjectId === project.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleDeleteProject(project.id)}
+                          className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold hover:bg-red-700 transition-colors"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          onClick={() => setPendingDeleteProjectId(null)}
+                          className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-400 text-[10px] hover:text-white transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button 
+                        onClick={() => setPendingDeleteProjectId(project.id)}
+                        className="text-neutral-600 hover:text-red-500 transition-colors"
+                        title="Delete campaign"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
                   </div>
                   
                   <div>

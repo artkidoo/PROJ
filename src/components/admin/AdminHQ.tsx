@@ -9,6 +9,7 @@ import {
   Menu,
   Music,
   Receipt,
+  Rocket,
   Settings,
   ShieldAlert,
   Sparkles,
@@ -43,6 +44,7 @@ import { AdminSharedOperations } from './AdminSharedOperations';
 import { AdminCreativeProducts } from './AdminCreativeProducts';
 import { AdminFinanceConsole } from './AdminFinanceConsole';
 import { AdminPlatformSettingsConsole } from './AdminPlatformSettingsConsole';
+import { AdminLaunchConsole } from './AdminLaunchConsole';
 import { BrandRoom } from './brand-room/BrandRoom';
 import type { CanvasDesign } from '../../types/designStudio';
 import keedohubMarkTransparent from '../../assets/images/keedohub_mark_transparent.png';

@@ -15,7 +15,8 @@ import {
   query,
   updateDoc,
 } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { db, logFirestoreError, OperationType } from '../../lib/firebase';
+import { useApp } from '../../context/AppContext';
 import {
   ARTIST_DOCUMENT_TYPE_OPTIONS,
   BRAND_DOCUMENT_TYPE_OPTIONS,
@@ -55,6 +56,7 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
   lockedDepartment,
   defaultSection = 'documents',
 }) => {
+  const { firebaseUser, canAccessAdminCenter } = useApp();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [workspaceDocuments, setWorkspaceDocuments] = useState<CorporateDocument[]>([]);
@@ -82,16 +84,27 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
   const [statusError, setStatusError] = useState('');
 
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'workspaces'), snapshot => {
-      const list = snapshot.docs.map(d => ({ ...(d.data() as Workspace), id: d.id }));
-      setWorkspaces(list);
-      setSelectedWorkspaceId(prev => prev || list[0]?.id || '');
-    });
+    if (!firebaseUser || !canAccessAdminCenter) {
+      setWorkspaces([]);
+      return;
+    }
+    const unsub = onSnapshot(
+      collection(db, 'workspaces'),
+      snapshot => {
+        const list = snapshot.docs.map(d => ({ ...(d.data() as Workspace), id: d.id }));
+        setWorkspaces(list);
+        setSelectedWorkspaceId(prev => prev || list[0]?.id || '');
+      },
+      err => {
+        logFirestoreError(err, OperationType.LIST, 'workspaces');
+        setStatusError(err?.message || 'Unable to load workspaces.');
+      },
+    );
     return () => unsub();
-  }, []);
+  }, [firebaseUser, canAccessAdminCenter]);
 
   useEffect(() => {
-    if (!selectedWorkspaceId) {
+    if (!firebaseUser || !canAccessAdminCenter || !selectedWorkspaceId) {
       setWorkspaceDocuments([]);
       return;
     }
@@ -99,12 +112,19 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
       collection(db, 'workspaces', selectedWorkspaceId, 'documents'),
       orderBy('updatedAt', 'desc'),
     );
-    const unsub = onSnapshot(q, snapshot => {
-      const list = snapshot.docs.map(d => ({ ...(d.data() as CorporateDocument), id: d.id }));
-      setWorkspaceDocuments(list);
-    });
+    const unsub = onSnapshot(
+      q,
+      snapshot => {
+        const list = snapshot.docs.map(d => ({ ...(d.data() as CorporateDocument), id: d.id }));
+        setWorkspaceDocuments(list);
+      },
+      err => {
+        logFirestoreError(err, OperationType.LIST, `workspaces/${selectedWorkspaceId}/documents`);
+        setStatusError(err?.message || 'Unable to load workspace documents.');
+      },
+    );
     return () => unsub();
-  }, [selectedWorkspaceId]);
+  }, [firebaseUser, canAccessAdminCenter, selectedWorkspaceId]);
 
   const visibleWorkspaces = useMemo(() => {
     if (!lockedDepartment) return workspaces;

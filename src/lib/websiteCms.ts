@@ -520,15 +520,33 @@ export function calculateReadingTimeMinutes(text: string): number {
 export function sanitizeCmsUrl(url: string | undefined): string {
   if (!url) return '';
   const trimmed = url.trim();
-  const lower = trimmed.toLowerCase();
+  const lower = trimmed.toLowerCase().replace(/[\x00-\x1f\x7f\s]+/g, '');
   if (
     lower.startsWith('javascript:') ||
     lower.startsWith('vbscript:') ||
-    lower.startsWith('data:text/html')
+    lower.startsWith('data:text/html') ||
+    lower.startsWith('data:image/svg+xml') ||
+    lower.startsWith('data:application/')
   ) {
     return '#';
   }
   return trimmed;
+}
+
+export function safeExternalUrl(url: string | undefined, fallback: string = '#'): string {
+  if (!url) return fallback;
+  const trimmed = url.trim();
+  const lower = trimmed.toLowerCase().replace(/[\x00-\x1f\x7f\s]+/g, '');
+  if (
+    lower.startsWith('https://') ||
+    lower.startsWith('http://') ||
+    lower.startsWith('mailto:') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('#')
+  ) {
+    return trimmed;
+  }
+  return fallback;
 }
 
 export function isArticlePubliclyVisible(article: JournalArticle, nowIso?: string): boolean {

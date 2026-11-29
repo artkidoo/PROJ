@@ -7,6 +7,8 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   CreditCard,
   Download,
@@ -18,18 +20,19 @@ import {
   Image as ImageIcon,
   Layers,
   Lock,
+  Maximize2,
   Package,
   Plus,
   Ruler,
   Search,
   Send,
+  ShieldCheck,
   Sparkles,
   Trash2,
-  Wand2,
+  X,
 } from 'lucide-react';
 import { auth, db, storage } from '../../lib/firebase';
 import type { ClientProfile, Workspace } from '../../types';
-import type { CreativeStarterParams } from '../../types/creativeProduction';
 import type {
   CreativeProduct,
   CreativeProductAudience,
@@ -45,11 +48,21 @@ import type { CanvasDesign } from '../../types/designStudio';
 import {
   ARTIST_CREATIVE_SERVICES,
   BRAND_BUSINESS_CREATIVE_SERVICES,
+  buildPackCustomizationPrefill,
   buildProductRequestPrefill,
   type ClientExperienceConfig,
   type ClientTab,
   type ProductionRequestPrefill,
 } from '../../lib/clientOS';
+import {
+  ARTIST_CREATIVE_ROLES,
+  ARTIST_GENRES,
+  ARTIST_PLATFORMS,
+  BRAND_INDUSTRY_VERTICALS,
+  BRAND_PLATFORMS,
+  getWorkspaceSpecializationSummary,
+  scoreProductForWorkspaceProfile,
+} from '../../lib/industryTaxonomy';
 import {
   ARTIST_PRODUCT_FAMILIES,
   BRAND_BUSINESS_PRODUCT_FAMILIES,
@@ -74,7 +87,10 @@ import {
 } from '../../lib/subscriptions';
 import {
   DEFAULT_VARIATION_OPTIONS,
+  resolveCanvasDesignByTemplateId,
+  resolvePackDesignsForProduct,
   resolveProductPreviewGallery,
+  type ResolvedPackDesignSlide,
 } from '../../lib/creativeResourcePreviews';
 import {
   addProductToCollection,
@@ -93,32 +109,32 @@ import {
   verifyResourceDownloadAccess,
 } from '../../lib/creativeEcosystem';
 import {
-  generateEditableProductSvgBlob,
   generateStructuredDocumentPdfBlob,
   packageMultipleProductsZip,
   packageProductDeliverablesZip,
   renderCanvasDesignToRasterBlob,
 } from '../../lib/productPackager';
-import { MASTER_CREATIVE_TEMPLATES } from '../../data/creativeTemplatesData';
-import { TEMPLATE_FAMILIES } from '../../data/templateFamiliesData';
-import { buildHonestDesignForTemplate } from '../../utils/templateDesignBuilder';
 import { CheckoutModal, type CheckoutTarget } from '../billing/CheckoutModal';
 import { Modal } from '../common/Modal';
+import { CreativeArtboardPreview } from '../creative/CreativeArtboardPreview';
 
 export interface ClientCreativeHubProps {
   workspace: Workspace;
   clientProfile: ClientProfile | null;
   experience: ClientExperienceConfig;
+  initialSelectedProductId?: string;
+  onConsumeInitialProductId?: () => void;
   onRequestProduction: (prefill?: Partial<ProductionRequestPrefill>) => void;
   onNavigateSection: (tab: ClientTab) => void;
-  onOpenInStudio?: (starter: CreativeStarterParams) => void;
 }
 
 type HubSectionTab = 'explore' | 'drops' | 'saved' | 'history';
 type AccessFilterMode = 'all' | 'downloadable' | 'package' | 'assigned' | 'request-only';
 type AudienceScopeMode = 'all' | 'core' | 'shared';
 type SortMode = 'featured' | 'title' | 'newest';
-type StudioExportFormat = 'ZIP' | 'PDF' | 'SVG' | 'PNG';
+type ApprovedExportFormat = 'ZIP' | 'PDF' | 'PNG';
+
+const HUB_PAGE_SIZE = 12;
 
 const RESOURCE_TYPE_OPTIONS: CreativeResourceType[] = [
   'Template',
@@ -143,65 +159,18 @@ function triggerLocalBlobDownload(blob: Blob, fileName: string) {
 }
 
 function resolveTemplateDesignForProduct(product: CreativeProduct): CanvasDesign | undefined {
-  if (product.linkedTemplateId) {
-    const master = MASTER_CREATIVE_TEMPLATES.find(t => t.id === product.linkedTemplateId);
-    if (master) return buildHonestDesignForTemplate(master);
-    const fam = TEMPLATE_FAMILIES.find(f => f.id === product.linkedTemplateId);
-    if (fam) return fam.design;
-  }
-  return undefined;
-}
-
-async function svgBlobToPngBlob(svgBlob: Blob, width = 1200, height = 1200): Promise<Blob> {
-  const svgText = await svgBlob.text();
-  const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
-  return await new Promise<Blob>((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        reject(new Error('Canvas context unavailable for PNG export.'));
-        return;
-      }
-      ctx.drawImage(img, 0, 0, width, height);
-      canvas.toBlob(
-        blob => (blob ? resolve(blob) : reject(new Error('PNG conversion returned empty blob.'))),
-        'image/png',
-      );
-    };
-    img.onerror = () => reject(new Error('Unable to rasterize SVG artwork into PNG.'));
-    img.src = dataUrl;
-  });
+  return resolveCanvasDesignByTemplateId(product.linkedTemplateId)?.design;
 }
 
 export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
   workspace,
   clientProfile,
   experience,
+  initialSelectedProductId,
+  onConsumeInitialProductId,
   onRequestProduction,
   onNavigateSection,
-  onOpenInStudio,
 }) => {
-  const launchProductInStudio = (product: CreativeProduct) => {
-    if (!onOpenInStudio) return;
-    onOpenInStudio({
-      source: 'resource',
-      toolId: 'pack-template-customizer',
-      title: `${product.title} (Studio Custom)`,
-      linkedProductId: product.id,
-      linkedProductTitle: product.title,
-      prefillDesign: {
-        headline: product.title.toUpperCase(),
-        subtitle: product.summary || product.description,
-        tagline: `${product.category} · ${product.resourceType || 'CREATIVE PACK'}`.toUpperCase(),
-        genreOrCategory: product.category,
-        imageUrl: product.previewImageUrl || '',
-      },
-    });
-  };
   const activeUid = clientProfile?.uid || auth.currentUser?.uid || '';
 
   const clientBucket = useMemo(
@@ -244,10 +213,16 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
   const [audienceScope, setAudienceScope] = useState<AudienceScopeMode>('all');
   const [activeFamily, setActiveFamily] = useState<string>('All');
   const [activeSubcategory, setActiveSubcategory] = useState<string>('All');
+  const [industryFilter, setIndustryFilter] = useState<string>('All');
+  const [genreFilter, setGenreFilter] = useState<string>('All');
+  const [roleFilter, setRoleFilter] = useState<string>('All');
+  const [platformFilter, setPlatformFilter] = useState<string>('All');
+  const [exploreAllMode, setExploreAllMode] = useState<boolean>(false);
   const [resourceTypeFilter, setResourceTypeFilter] = useState<'All' | CreativeResourceType>('All');
   const [accessFilter, setAccessFilter] = useState<AccessFilterMode>('all');
   const [sortMode, setSortMode] = useState<SortMode>('featured');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleLimit, setVisibleLimit] = useState<number>(HUB_PAGE_SIZE);
   const [showStreamingMatrix, setShowStreamingMatrix] = useState(false);
 
   // Batch multi-select ZIP export
@@ -257,7 +232,8 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
   // Modal & detail controls
   const [selectedProduct, setSelectedProduct] = useState<CreativeProduct | null>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [selectedExportFormat, setSelectedExportFormat] = useState<StudioExportFormat>('ZIP');
+  const [lightboxDesignIndex, setLightboxDesignIndex] = useState<number | null>(null);
+  const [selectedExportFormat, setSelectedExportFormat] = useState<ApprovedExportFormat>('ZIP');
   const [selectedVariationId, setSelectedVariationId] = useState<string>(DEFAULT_VARIATION_OPTIONS[0].id);
   const [quickCollectionId, setQuickCollectionId] = useState<string>('');
   const [quickNewCollectionName, setQuickNewCollectionName] = useState('');
@@ -270,16 +246,48 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
   const [collectionZipBusyId, setCollectionZipBusyId] = useState<string | null>(null);
   const [checkoutTarget, setCheckoutTarget] = useState<CheckoutTarget | null>(null);
 
+  const specializationSummary = useMemo(
+    () =>
+      getWorkspaceSpecializationSummary({
+        isArtist: experience.isArtist,
+        workspace,
+      }),
+    [experience.isArtist, workspace],
+  );
+
   useEffect(() => {
     setActiveFamily('All');
     setActiveSubcategory('All');
+    setIndustryFilter('All');
+    setGenreFilter('All');
+    setRoleFilter('All');
+    setPlatformFilter('All');
+    setExploreAllMode(false);
     setResourceTypeFilter('All');
     setAudienceScope('all');
+    setVisibleLimit(HUB_PAGE_SIZE);
   }, [experience.isArtist]);
 
   useEffect(() => {
     setActiveSubcategory('All');
+    setVisibleLimit(HUB_PAGE_SIZE);
   }, [activeFamily]);
+
+  useEffect(() => {
+    setVisibleLimit(HUB_PAGE_SIZE);
+  }, [
+    activeSubcategory,
+    industryFilter,
+    genreFilter,
+    roleFilter,
+    platformFilter,
+    exploreAllMode,
+    resourceTypeFilter,
+    accessFilter,
+    sortMode,
+    searchQuery,
+    audienceScope,
+  ]);
 
   // Subscribe to active service packages so deactivated or unknown packages never unlock products
   useEffect(() => {
@@ -710,6 +718,48 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
         return false;
       }
 
+      if (industryFilter !== 'All') {
+        const indTarget = industryFilter.toLowerCase();
+        const productTags = [
+          product.industryTag || '',
+          ...(product.industryTags || []),
+          ...(product.specializations || []),
+        ].map(t => t.trim().toLowerCase());
+        const matchesIndustry =
+          productTags.some(t => t === indTarget || t.includes(indTarget)) ||
+          product.title.toLowerCase().includes(indTarget) ||
+          product.summary.toLowerCase().includes(indTarget);
+        if (!matchesIndustry) return false;
+      }
+
+      if (genreFilter !== 'All') {
+        const gTarget = genreFilter.toLowerCase();
+        const pGenres = (product.artistGenres || []).map(g => g.trim().toLowerCase());
+        const matchesGenre =
+          pGenres.some(g => g === gTarget || g.includes(gTarget)) ||
+          product.title.toLowerCase().includes(gTarget) ||
+          product.summary.toLowerCase().includes(gTarget);
+        if (!matchesGenre) return false;
+      }
+
+      if (roleFilter !== 'All') {
+        const rTarget = roleFilter.toLowerCase();
+        const pRoles = (product.artistRoles || []).map(r => r.trim().toLowerCase());
+        const matchesRole =
+          pRoles.some(r => r === rTarget || r.includes(rTarget)) ||
+          product.summary.toLowerCase().includes(rTarget);
+        if (!matchesRole) return false;
+      }
+
+      if (platformFilter !== 'All') {
+        const platTarget = platformFilter.toLowerCase();
+        const pPlats = (product.platforms || []).map(p => p.trim().toLowerCase());
+        const matchesPlat =
+          pPlats.some(p => p.includes(platTarget) || platTarget.includes(p)) ||
+          product.dimensionSpecs.some(d => d.platform.toLowerCase().includes(platTarget));
+        if (!matchesPlat) return false;
+      }
+
       if (resourceTypeFilter !== 'All' && (product.resourceType || '') !== resourceTypeFilter) {
         return false;
       }
@@ -731,6 +781,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
         family.toLowerCase().includes(q) ||
         (product.resourceType || '').toLowerCase().includes(q) ||
         (product.industryTag || '').toLowerCase().includes(q) ||
+        (product.industryTags || []).some(t => t.toLowerCase().includes(q)) ||
+        (product.artistGenres || []).some(g => g.toLowerCase().includes(q)) ||
+        (product.artistRoles || []).some(r => r.toLowerCase().includes(q)) ||
+        (product.platforms || []).some(p => p.toLowerCase().includes(q)) ||
         product.summary.toLowerCase().includes(q) ||
         product.description.toLowerCase().includes(q) ||
         product.category.toLowerCase().includes(q) ||
@@ -745,22 +799,77 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     if (sortMode === 'newest') {
       return [...list].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     }
+    if (!exploreAllMode && specializationSummary.primaryLabel) {
+      return [...list].sort((a, b) => {
+        const sa = scoreProductForWorkspaceProfile({
+          product: a,
+          isArtist: experience.isArtist,
+          primarySpecialization: specializationSummary.primaryLabel,
+          secondarySpecializations: specializationSummary.secondaryLabels,
+          roles: specializationSummary.roleOrTypeLabel ? [specializationSummary.roleOrTypeLabel] : [],
+          platforms: specializationSummary.platforms,
+        });
+        const sb = scoreProductForWorkspaceProfile({
+          product: b,
+          isArtist: experience.isArtist,
+          primarySpecialization: specializationSummary.primaryLabel,
+          secondarySpecializations: specializationSummary.secondaryLabels,
+          roles: specializationSummary.roleOrTypeLabel ? [specializationSummary.roleOrTypeLabel] : [],
+          platforms: specializationSummary.platforms,
+        });
+        if (sa !== sb) return sb - sa;
+        return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+      });
+    }
     return list;
   }, [
     eligibleProducts,
     audienceScope,
     activeFamily,
     activeSubcategory,
+    industryFilter,
+    genreFilter,
+    roleFilter,
+    platformFilter,
+    exploreAllMode,
     resourceTypeFilter,
     accessFilter,
     sortMode,
     searchQuery,
     eligibilityBase,
+    experience.isArtist,
+    specializationSummary,
   ]);
+
+  const paginatedProducts = useMemo(
+    () => filteredProducts.slice(0, visibleLimit),
+    [filteredProducts, visibleLimit],
+  );
+
+  const recommendedSpecializationProducts = useMemo(() => {
+    if (!specializationSummary.primaryLabel) return [];
+    return eligibleProducts
+      .map(p => ({
+        product: p,
+        score: scoreProductForWorkspaceProfile({
+          product: p,
+          isArtist: experience.isArtist,
+          primarySpecialization: specializationSummary.primaryLabel,
+          secondarySpecializations: specializationSummary.secondaryLabels,
+          roles: specializationSummary.roleOrTypeLabel ? [specializationSummary.roleOrTypeLabel] : [],
+          platforms: specializationSummary.platforms,
+        }),
+      }))
+      .filter(entry => entry.score >= 7)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(entry => entry.product);
+  }, [experience.isArtist, specializationSummary, eligibleProducts]);
 
   const openProductDetail = (product: CreativeProduct) => {
     setSelectedProduct(product);
     setActiveSlideIndex(0);
+    setLightboxDesignIndex(null);
     const variations =
       product.variationOptions && product.variationOptions.length > 0
         ? product.variationOptions
@@ -787,6 +896,18 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
       });
     }
   };
+
+  useEffect(() => {
+    if (!initialSelectedProductId) return;
+    const matched = eligibleProductsMap.get(initialSelectedProductId);
+    if (matched) {
+      setHubTab('explore');
+      openProductDetail(matched);
+      onConsumeInitialProductId?.();
+    } else if (!loading) {
+      onConsumeInitialProductId?.();
+    }
+  }, [initialSelectedProductId, eligibleProductsMap, loading]);
 
   const handleToggleFavourite = async (product: CreativeProduct, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -879,7 +1000,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
 
   const handleStudioPackDownload = async (
     product: CreativeProduct,
-    format: StudioExportFormat,
+    format: ApprovedExportFormat,
     variation?: ProductVariationOption,
   ) => {
     const canDownload = isClientEligibleForProductDownload({
@@ -923,19 +1044,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
 
       if (format === 'PDF') {
         const pdfBlob = generateStructuredDocumentPdfBlob(product, workspace.name);
-        triggerLocalBlobDownload(pdfBlob, `${slug}${varSuffix}-studio-guide.pdf`);
-      } else if (format === 'SVG') {
-        const svgBlob = generateEditableProductSvgBlob(product, variation);
-        triggerLocalBlobDownload(svgBlob, `${slug}${varSuffix}-editable-master.svg`);
-      } else if (format === 'PNG') {
-        if (linkedDesign) {
-          const pngBlob = await renderCanvasDesignToRasterBlob(linkedDesign, 'png');
-          triggerLocalBlobDownload(pngBlob, `${slug}${varSuffix}-master.png`);
-        } else {
-          const svgBlob = generateEditableProductSvgBlob(product, variation);
-          const pngBlob = await svgBlobToPngBlob(svgBlob, 1200, 1200);
-          triggerLocalBlobDownload(pngBlob, `${slug}${varSuffix}-master.png`);
-        }
+        triggerLocalBlobDownload(pdfBlob, `${slug}${varSuffix}-approved-spec-guide.pdf`);
+      } else if (format === 'PNG' && linkedDesign) {
+        const pngBlob = await renderCanvasDesignToRasterBlob(linkedDesign, 'png');
+        triggerLocalBlobDownload(pngBlob, `${slug}${varSuffix}-approved-master.png`);
       } else {
         const zipBlob = await packageProductDeliverablesZip({
           product,
@@ -944,7 +1056,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           workspaceLabel: workspace.name,
           variation,
         });
-        triggerLocalBlobDownload(zipBlob, `${slug}${varSuffix}-studio-pack.zip`);
+        triggerLocalBlobDownload(zipBlob, `${slug}${varSuffix}-approved-pack.zip`);
       }
 
       if (activeUid) {
@@ -969,10 +1081,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
       });
 
       setDownloadNotice(
-        `Exported "${product.title}" (${format}${variation ? ` · ${variation.label}` : ''}).`,
+        `Downloaded Admin-approved "${product.title}" (${format}${variation ? ` · ${variation.label}` : ''}).`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to package resource export.');
+      setError(err instanceof Error ? err.message : 'Unable to download approved deliverables.');
     } finally {
       setStudioExportBusy(false);
     }
@@ -1287,42 +1399,99 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {productFamilies.map((family, idx) => {
-                const count = eligibleProducts.filter(p => resolveProductFamily(p) === family.label).length;
-                const readyInFamily = eligibleProducts.filter(
-                  p => resolveProductFamily(p) === family.label && canProductExportNow(p),
-                ).length;
-                const active = activeFamily === family.label;
-                return (
-                  <button
-                    key={family.id}
-                    type="button"
-                    onClick={() => setActiveFamily(active ? 'All' : family.label)}
-                    className={`text-left border p-4 transition-colors flex flex-col justify-between gap-2 ${
-                      active
-                        ? 'border-[#FF1E1E] bg-[#FF1E1E]/10'
-                        : 'border-[#202020] bg-[#0C0C0C] hover:border-[#3A3A3A]'
-                    }`}
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase">
-                        <span className="text-[#FF1E1E]">0{idx + 1}</span>
-                        <span className="text-neutral-400 tabular-nums">{count} packs</span>
+              {productFamilies
+                .map((family, idx) => ({
+                  family,
+                  idx,
+                  count: eligibleProducts.filter(p => resolveProductFamily(p) === family.label).length,
+                  readyInFamily: eligibleProducts.filter(
+                    p => resolveProductFamily(p) === family.label && canProductExportNow(p),
+                  ).length,
+                }))
+                .filter(entry => entry.count > 0)
+                .map(({ family, idx, count, readyInFamily }) => {
+                  const active = activeFamily === family.label;
+                  return (
+                    <button
+                      key={family.id}
+                      type="button"
+                      onClick={() => setActiveFamily(active ? 'All' : family.label)}
+                      className={`text-left border p-4 transition-colors flex flex-col justify-between gap-2 ${
+                        active
+                          ? 'border-[#FF1E1E] bg-[#FF1E1E]/10'
+                          : 'border-[#202020] bg-[#0C0C0C] hover:border-[#3A3A3A]'
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase">
+                          <span className="text-[#FF1E1E]">0{idx + 1}</span>
+                          <span className="text-neutral-400 tabular-nums">{count} packs</span>
+                        </div>
+                        <h4 className="text-sm font-bold text-white leading-snug">{family.label}</h4>
+                        <p className="text-[11px] text-neutral-400 line-clamp-2">{family.description}</p>
                       </div>
-                      <h4 className="text-sm font-bold text-white leading-snug">{family.label}</h4>
-                      <p className="text-[11px] text-neutral-400 line-clamp-2">{family.description}</p>
-                    </div>
-                    <div className="pt-2 border-t border-[#1A1A1A] flex items-center justify-between text-[10px] font-mono">
-                      <span className={readyInFamily > 0 ? 'text-emerald-400' : 'text-neutral-500'}>
-                        {readyInFamily > 0 ? `${readyInFamily} ready now` : 'Specs & studio'}
-                      </span>
-                      <span className="text-neutral-400">{active ? 'Active' : 'Filter'}</span>
-                    </div>
-                  </button>
-                );
-              })}
+                      <div className="pt-2 border-t border-[#1A1A1A] flex items-center justify-between text-[10px] font-mono">
+                        <span className={readyInFamily > 0 ? 'text-emerald-400' : 'text-neutral-500'}>
+                          {readyInFamily > 0 ? `${readyInFamily} ready now` : 'Curated pack & brief'}
+                        </span>
+                        <span className="text-neutral-400">{active ? 'Active' : 'Filter'}</span>
+                      </div>
+                    </button>
+                  );
+                })}
             </div>
           </section>
+
+          {recommendedSpecializationProducts.length > 0 && activeFamily === 'All' && !searchQuery.trim() && (
+            <section className="border border-[#FF1E1E]/35 bg-[#100909] p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
+                    Prioritized For {specializationSummary.primaryLabel}
+                    {specializationSummary.roleOrTypeLabel ? ` · ${specializationSummary.roleOrTypeLabel}` : ''}
+                  </p>
+                  <h3 className="text-sm font-bold text-white">
+                    {experience.isArtist
+                      ? 'Artist-Tailored Packs Ready to Inspect & Request'
+                      : 'Industry-Tailored Packs Ready to Inspect & Request'}
+                  </h3>
+                </div>
+                <span className="text-[11px] font-mono text-neutral-400">
+                  {experience.isArtist
+                    ? 'Matched to your Artist genre, role & platforms'
+                    : 'Matched to your Brand industry vertical'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {recommendedSpecializationProducts.map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openProductDetail(item)}
+                    className="border border-[#2A1D1D] bg-[#0B0B0B] hover:border-[#FF1E1E] p-3 text-left flex items-center gap-3 transition-colors"
+                  >
+                    <img
+                      src={item.previewImageUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-14 w-14 object-cover border border-[#222] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-mono uppercase text-[#FF1E1E] truncate">
+                        {item.industryTag ||
+                          (item.artistGenres && item.artistGenres[0]) ||
+                          item.subcategory}
+                      </p>
+                      <p className="text-xs font-bold text-white truncate">{item.title}</p>
+                      <p className="text-[11px] font-mono text-neutral-500 mt-0.5 tabular-nums">
+                        {resolvePackDesignsForProduct(item).length} visual layouts included
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Artist Streaming Platform Dimension Guide */}
           {experience.isArtist &&
@@ -1565,10 +1734,75 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                 onChange={event => setSortMode(event.target.value as SortMode)}
                 className="border border-[#262626] bg-[#111111] px-3 py-2 text-xs text-white"
               >
-                <option value="featured">Sort: Featured &amp; Drops</option>
+                <option value="featured">Sort: Featured &amp; Specialization</option>
                 <option value="newest">Sort: Recently Updated</option>
                 <option value="title">Sort: Title (A–Z)</option>
               </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {experience.isArtist ? (
+                <>
+                  <select
+                    aria-label="Filter by Artist Genre"
+                    value={genreFilter}
+                    onChange={event => setGenreFilter(event.target.value)}
+                    className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+                  >
+                    <option value="All">All Genres</option>
+                    {ARTIST_GENRES.map(g => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Filter by Artist Creative Role"
+                    value={roleFilter}
+                    onChange={event => setRoleFilter(event.target.value)}
+                    className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+                  >
+                    <option value="All">All Creative Roles</option>
+                    {ARTIST_CREATIVE_ROLES.map(r => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </>
+              ) : (
+                <select
+                  aria-label="Filter by Brand Industry Vertical"
+                  value={industryFilter}
+                  onChange={event => setIndustryFilter(event.target.value)}
+                  className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+                >
+                  <option value="All">All 14 Industry Verticals</option>
+                  {BRAND_INDUSTRY_VERTICALS.map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              )}
+
+              <select
+                aria-label="Filter by Target Platform"
+                value={platformFilter}
+                onChange={event => setPlatformFilter(event.target.value)}
+                className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+              >
+                <option value="All">All Platforms</option>
+                {(experience.isArtist ? ARTIST_PLATFORMS : BRAND_PLATFORMS).map(p => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setExploreAllMode(prev => !prev)}
+                className={`border px-3 py-1.5 text-[11px] font-mono whitespace-nowrap transition-colors ${
+                  exploreAllMode
+                    ? 'border-white bg-white text-black font-semibold'
+                    : 'border-[#262626] bg-[#111111] text-neutral-300 hover:text-white'
+                }`}
+              >
+                {exploreAllMode ? 'Exploring All Catalog Order' : `Prioritizing ${specializationSummary.primaryLabel}`}
+              </button>
             </div>
           </section>
 
@@ -1592,6 +1826,11 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                   setAudienceScope('all');
                   setActiveFamily('All');
                   setActiveSubcategory('All');
+                  setIndustryFilter('All');
+                  setGenreFilter('All');
+                  setRoleFilter('All');
+                  setPlatformFilter('All');
+                  setExploreAllMode(false);
                   setResourceTypeFilter('All');
                   setAccessFilter('all');
                   setSearchQuery('');
@@ -1602,239 +1841,257 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredProducts.map(product => {
-                const family = resolveProductFamily(product);
-                const accessSummary = getProductDownloadStatusSummary({
-                  product,
-                  ...eligibilityBase,
-                });
-                const approvedFiles = accessSummary.canDownload
-                  ? getApprovedDownloadableFiles(product.files)
-                  : [];
-                const exportReady = canProductExportNow(product);
-                const isFaved = favouriteIds.has(product.id);
-                const isBatchChecked = selectedBatchIds.includes(product.id);
-                const isNewDrop = newDropProductIds.has(product.id);
-                const purchaseTerms = resolveProductPurchaseTerms(product);
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {paginatedProducts.map(product => {
+                  const family = resolveProductFamily(product);
+                  const accessSummary = getProductDownloadStatusSummary({
+                    product,
+                    ...eligibilityBase,
+                  });
+                  const approvedFiles = accessSummary.canDownload
+                    ? getApprovedDownloadableFiles(product.files)
+                    : [];
+                  const exportReady = canProductExportNow(product);
+                  const packDesigns = resolvePackDesignsForProduct(product);
+                  const isFaved = favouriteIds.has(product.id);
+                  const isBatchChecked = selectedBatchIds.includes(product.id);
+                  const isNewDrop = newDropProductIds.has(product.id);
+                  const purchaseTerms = resolveProductPurchaseTerms(product);
 
-                return (
-                  <article
-                    key={product.id}
-                    className={`border bg-[#0C0C0C] flex flex-col hover:bg-[#141414] transition-colors overflow-hidden ${
-                      isBatchChecked ? 'border-[#FF1E1E]' : 'border-[#1E1E1E]'
-                    }`}
-                  >
-                    <div>
-                      <div className="relative h-48 bg-[#121212] border-b border-[#1A1A1A] overflow-hidden">
-                        {product.previewImageUrl ? (
-                          <img
-                            src={product.previewImageUrl}
-                            alt={product.previewAlt || product.title}
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center text-neutral-600">
-                            <ImageIcon size={28} />
-                          </div>
-                        )}
+                  return (
+                    <article
+                      key={product.id}
+                      className={`border bg-[#0C0C0C] flex flex-col hover:bg-[#141414] transition-colors overflow-hidden ${
+                        isBatchChecked ? 'border-[#FF1E1E]' : 'border-[#1E1E1E]'
+                      }`}
+                    >
+                      <div>
+                        <div className="relative h-56 bg-[#121212] border-b border-[#1A1A1A] overflow-hidden">
+                          {packDesigns[0]?.artworkId ? (
+                            <CreativeArtboardPreview
+                              artworkId={packDesigns[0].artworkId}
+                              mode="card"
+                              className="h-full w-full"
+                            />
+                          ) : product.previewImageUrl ? (
+                            <img
+                              src={product.previewImageUrl}
+                              alt={product.previewAlt || product.title}
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="h-full w-full flex items-center justify-center text-neutral-600">
+                              <ImageIcon size={28} />
+                            </div>
+                          )}
 
-                        {/* Top Overlays: Batch Checkbox, Drop Tag & Favourite Toggle */}
-                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
-                            {exportReady && (
-                              <button
-                                type="button"
-                                aria-label={`Select ${product.title} for batch ZIP`}
-                                onClick={() =>
-                                  setSelectedBatchIds(prev =>
+                          {/* Top Overlays: Batch Checkbox, Drop Tag & Favourite Toggle */}
+                          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              {exportReady && (
+                                <button
+                                  type="button"
+                                  aria-label={`Select ${product.title} for batch ZIP`}
+                                  onClick={() =>
+                                    setSelectedBatchIds(prev =>
+                                      isBatchChecked
+                                        ? prev.filter(id => id !== product.id)
+                                        : [...prev, product.id],
+                                    )
+                                  }
+                                  className={`h-6 w-6 border flex items-center justify-center transition-colors ${
                                     isBatchChecked
-                                      ? prev.filter(id => id !== product.id)
-                                      : [...prev, product.id],
-                                  )
-                                }
-                                className={`h-6 w-6 border flex items-center justify-center transition-colors ${
-                                  isBatchChecked
-                                    ? 'border-[#FF1E1E] bg-[#FF1E1E] text-white'
-                                    : 'border-white/25 bg-black/75 text-neutral-300 hover:border-white'
-                                }`}
-                                title="Select for batch ZIP download"
-                              >
-                                {isBatchChecked && <Check size={12} />}
-                              </button>
-                            )}
-                            {isNewDrop && (
-                              <span className="bg-[#FF1E1E] px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
-                                New Drop
-                              </span>
-                            )}
-                            {product.audience === 'Shared' && (
-                              <span className="bg-black/80 border border-white/20 px-2 py-0.5 text-[10px] font-mono uppercase text-neutral-200">
-                                Shared
-                              </span>
-                            )}
+                                      ? 'border-[#FF1E1E] bg-[#FF1E1E] text-white'
+                                      : 'border-white/25 bg-black/75 text-neutral-300 hover:border-white'
+                                  }`}
+                                  title="Select for batch ZIP download"
+                                >
+                                  {isBatchChecked && <Check size={12} />}
+                                </button>
+                              )}
+                              {isNewDrop && (
+                                <span className="bg-[#FF1E1E] px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
+                                  New Drop
+                                </span>
+                              )}
+                              {product.audience === 'Shared' && (
+                                <span className="bg-black/80 border border-white/20 px-2 py-0.5 text-[10px] font-mono uppercase text-neutral-200">
+                                  Shared
+                                </span>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              aria-label={isFaved ? `Remove ${product.title} from favourites` : `Save ${product.title} to favourites`}
+                              onClick={e => void handleToggleFavourite(product, e)}
+                              className={`h-7 w-7 border flex items-center justify-center transition-colors ${
+                                isFaved
+                                  ? 'border-[#FF1E1E] bg-[#FF1E1E] text-white'
+                                  : 'border-white/25 bg-black/75 text-neutral-300 hover:border-[#FF1E1E] hover:text-white'
+                              }`}
+                            >
+                              <Heart size={13} className={isFaved ? 'fill-current' : ''} />
+                            </button>
                           </div>
 
-                          <button
-                            type="button"
-                            aria-label={isFaved ? `Remove ${product.title} from favourites` : `Save ${product.title} to favourites`}
-                            onClick={e => void handleToggleFavourite(product, e)}
-                            className={`h-7 w-7 border flex items-center justify-center transition-colors ${
-                              isFaved
-                                ? 'border-[#FF1E1E] bg-[#FF1E1E] text-white'
-                                : 'border-white/25 bg-black/75 text-neutral-300 hover:border-[#FF1E1E] hover:text-white'
-                            }`}
-                          >
-                            <Heart size={13} className={isFaved ? 'fill-current' : ''} />
-                          </button>
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent px-4 py-2.5 flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider">
+                            <span className="text-neutral-200 truncate">{family}</span>
+                            <span
+                              className={`shrink-0 ${
+                                exportReady || accessSummary.state === 'purchased' || accessSummary.state === 'membership-unlocked'
+                                  ? 'text-emerald-400'
+                                  : accessSummary.state === 'workspace-assigned'
+                                    ? 'text-white'
+                                    : accessSummary.state === 'included-in-package' || accessSummary.state === 'purchasable'
+                                      ? 'text-amber-300'
+                                      : 'text-neutral-300'
+                              }`}
+                            >
+                              {approvedFiles.length > 0
+                                ? accessSummary.badgeLabel
+                                : exportReady
+                                  ? accessSummary.isPurchased
+                                    ? 'Purchased · Ready'
+                                    : accessSummary.isMembershipUnlocked
+                                      ? 'Membership · Ready'
+                                      : 'Approved Spec Ready'
+                                  : purchaseTerms.purchasable
+                                    ? formatSubscriptionMoney(purchaseTerms.amount, purchaseTerms.currency)
+                                    : accessSummary.badgeLabel}
+                            </span>
+                          </div>
                         </div>
 
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent px-4 py-2.5 flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider">
-                          <span className="text-neutral-200 truncate">{family}</span>
-                          <span
-                            className={`shrink-0 ${
-                              exportReady || accessSummary.state === 'purchased' || accessSummary.state === 'membership-unlocked'
-                                ? 'text-emerald-400'
-                                : accessSummary.state === 'workspace-assigned'
-                                  ? 'text-white'
-                                  : accessSummary.state === 'included-in-package' || accessSummary.state === 'purchasable'
-                                    ? 'text-amber-300'
-                                    : 'text-neutral-300'
-                            }`}
-                          >
-                            {approvedFiles.length > 0
-                              ? accessSummary.badgeLabel
-                              : exportReady
-                                ? accessSummary.isPurchased
-                                  ? 'Purchased · Ready'
-                                  : accessSummary.isMembershipUnlocked
-                                    ? 'Membership · Ready'
-                                    : 'Instant Studio Pack'
-                                : purchaseTerms.purchasable
-                                  ? formatSubscriptionMoney(purchaseTerms.amount, purchaseTerms.currency)
-                                  : accessSummary.badgeLabel}
-                          </span>
+                        <div className="p-4 space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-mono uppercase tracking-wider text-[#FF1E1E] truncate">
+                                {product.resourceType || product.category}
+                                {product.industryTag ? ` · ${product.industryTag}` : ''}
+                                {product.subcategory ? ` · ${product.subcategory}` : ''}
+                              </p>
+                              <h3 className="text-base font-bold text-white leading-snug">{product.title}</h3>
+                            </div>
+                            <span className="text-[10px] font-mono text-neutral-500 shrink-0 tabular-nums">{product.version}</span>
+                          </div>
+                          <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
+                            {product.summary || product.description}
+                          </p>
+                          <p className="text-[11px] font-mono text-neutral-500 tabular-nums">
+                            {packDesigns.length} curated designs · {product.supportedFormats.join(' · ') || 'Custom'}
+                          </p>
+                          {product.deliverablesSummary.length > 0 && (
+                            <ul className="pt-1 space-y-1 text-xs text-neutral-300">
+                              {product.deliverablesSummary.slice(0, 3).map(item => (
+                                <li key={item} className="truncate">
+                                  · {item}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
                       </div>
 
-                      <div className="p-4 space-y-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-mono uppercase tracking-wider text-[#FF1E1E] truncate">
-                              {product.resourceType || product.category}
-                              {product.industryTag ? ` · ${product.industryTag}` : ''}
-                              {product.subcategory ? ` · ${product.subcategory}` : ''}
-                            </p>
-                            <h3 className="text-base font-bold text-white leading-snug">{product.title}</h3>
-                          </div>
-                          <span className="text-[10px] font-mono text-neutral-500 shrink-0 tabular-nums">{product.version}</span>
-                        </div>
-                        <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
-                          {product.summary || product.description}
-                        </p>
-                        <p className="text-[11px] font-mono text-neutral-500">
-                          Formats: {product.supportedFormats.join(' · ') || 'Custom'}
-                        </p>
-                        {product.deliverablesSummary.length > 0 && (
-                          <ul className="pt-1 space-y-1 text-xs text-neutral-300">
-                            {product.deliverablesSummary.slice(0, 3).map(item => (
-                              <li key={item} className="truncate">
-                                · {item}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-auto border-t border-[#181818] bg-[#090909] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openProductDetail(product)}
-                        className="border border-[#2E2E2E] bg-[#141414] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-white hover:text-white"
-                      >
-                        Preview &amp; Specs
-                      </button>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {exportReady && onOpenInStudio && (
-                          <button
-                            type="button"
-                            onClick={() => launchProductInStudio(product)}
-                            className="inline-flex items-center gap-1 border border-[#FF1E1E]/60 bg-[#1B0C0C] hover:bg-[#FF1E1E] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors"
-                          >
-                            <Wand2 size={12} />
-                            <span>Customize in Studio</span>
-                          </button>
-                        )}
-                        {approvedFiles.length === 1 && (
-                          <button
-                            type="button"
-                            disabled={downloadingFileId === approvedFiles[0].id}
-                            onClick={() => void handleDownloadFile(product, approvedFiles[0])}
-                            className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
-                          >
-                            <Download size={12} />
-                            <span>{downloadingFileId === approvedFiles[0].id ? 'Downloading…' : 'Download'}</span>
-                          </button>
-                        )}
-                        {approvedFiles.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => openProductDetail(product)}
-                            className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
-                          >
-                            <Download size={12} />
-                            <span>Files ({approvedFiles.length})</span>
-                          </button>
-                        )}
-                        {approvedFiles.length === 0 && exportReady && (
-                          <button
-                            type="button"
-                            onClick={() => openProductDetail(product)}
-                            className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
-                          >
-                            <Download size={12} />
-                            <span>Export Pack</span>
-                          </button>
-                        )}
-                        {!exportReady && purchaseTerms.purchasable && (
-                          <button
-                            type="button"
-                            onClick={() => setCheckoutTarget({ mode: 'one_time_product', product })}
-                            className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white font-mono tabular-nums whitespace-nowrap"
-                          >
-                            <CreditCard size={12} />
-                            <span>Buy {formatSubscriptionMoney(purchaseTerms.amount, purchaseTerms.currency)}</span>
-                          </button>
-                        )}
-                        {!exportReady && product.accessType === 'IncludedInPackage' && (
-                          <button
-                            type="button"
-                            onClick={() => onNavigateSection('billing')}
-                            className="inline-flex items-center gap-1 border border-[#2E2E2E] bg-[#141414] hover:border-white px-2.5 py-1.5 text-xs font-semibold text-neutral-200 whitespace-nowrap"
-                          >
-                            <Sparkles size={12} className="text-amber-300" />
-                            <span>Membership</span>
-                          </button>
-                        )}
-                        {!exportReady && (
+                      <div className="mt-auto border-t border-[#181818] bg-[#090909] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openProductDetail(product)}
+                          className="border border-[#2E2E2E] bg-[#141414] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-white hover:text-white"
+                        >
+                          Inspect Designs ({packDesigns.length})
+                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {approvedFiles.length === 1 && (
+                            <button
+                              type="button"
+                              disabled={downloadingFileId === approvedFiles[0].id}
+                              onClick={() => void handleDownloadFile(product, approvedFiles[0])}
+                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                            >
+                              <Download size={12} />
+                              <span>{downloadingFileId === approvedFiles[0].id ? 'Downloading…' : 'Download'}</span>
+                            </button>
+                          )}
+                          {approvedFiles.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => openProductDetail(product)}
+                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
+                            >
+                              <Download size={12} />
+                              <span>Files ({approvedFiles.length})</span>
+                            </button>
+                          )}
+                          {approvedFiles.length === 0 && exportReady && (
+                            <button
+                              type="button"
+                              onClick={() => openProductDetail(product)}
+                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
+                            >
+                              <Download size={12} />
+                              <span>Download Pack</span>
+                            </button>
+                          )}
+                          {!exportReady && purchaseTerms.purchasable && (
+                            <button
+                              type="button"
+                              onClick={() => setCheckoutTarget({ mode: 'one_time_product', product })}
+                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white font-mono tabular-nums whitespace-nowrap"
+                            >
+                              <CreditCard size={12} />
+                              <span>Buy {formatSubscriptionMoney(purchaseTerms.amount, purchaseTerms.currency)}</span>
+                            </button>
+                          )}
+                          {!exportReady && product.accessType === 'IncludedInPackage' && (
+                            <button
+                              type="button"
+                              onClick={() => onNavigateSection('billing')}
+                              className="inline-flex items-center gap-1 border border-[#2E2E2E] bg-[#141414] hover:border-white px-2.5 py-1.5 text-xs font-semibold text-neutral-200 whitespace-nowrap"
+                            >
+                              <Sparkles size={12} className="text-amber-300" />
+                              <span>Membership</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() =>
-                              onRequestProduction(buildProductRequestPrefill({ product, workspaceName: workspace.name }))
+                              onRequestProduction(
+                                buildPackCustomizationPrefill({
+                                  product,
+                                  workspaceName: workspace.name,
+                                }),
+                              )
                             }
                             className="inline-flex items-center gap-1 bg-[#FF1E1E] hover:bg-red-600 px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap"
                           >
                             <Send size={12} />
-                            <span>Request Custom</span>
+                            <span>Request Pack</span>
                           </button>
-                        )}
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                );
-              })}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {filteredProducts.length > paginatedProducts.length && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border border-[#1E1E1E] bg-[#0B0B0B] px-4 py-3 text-xs">
+                  <span className="font-mono text-neutral-400 tabular-nums">
+                    Showing {paginatedProducts.length} of {filteredProducts.length} curated packs
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit(prev => prev + HUB_PAGE_SIZE)}
+                    className="border border-[#FF1E1E] bg-[#1A0808] hover:bg-[#FF1E1E] px-4 py-1.5 font-mono font-semibold text-white transition-colors"
+                  >
+                    Load More ({filteredProducts.length - paginatedProducts.length} remaining)
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -2399,7 +2656,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
          ==================================================================== */}
       <Modal
         isOpen={Boolean(selectedProduct)}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => {
+          setLightboxDesignIndex(null);
+          setSelectedProduct(null);
+        }}
         maxWidth="xl"
         title={selectedProduct?.title || 'Creative Product Details'}
         subtitle={
@@ -2417,8 +2677,12 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             ? getApprovedDownloadableFiles(selectedProduct.files)
             : [];
           const exportReady = canProductExportNow(selectedProduct);
+          const packSlides = resolvePackDesignsForProduct(selectedProduct);
           const gallery = resolveProductPreviewGallery(selectedProduct);
           const activeSlide = gallery[activeSlideIndex] || gallery[0];
+          const activePackDesign: ResolvedPackDesignSlide | undefined =
+            packSlides.find(s => s.previewUrl === activeSlide?.url) ||
+            (activeSlideIndex === 0 && packSlides[0]?.artworkId ? packSlides[0] : undefined);
           const variations =
             selectedProduct.variationOptions && selectedProduct.variationOptions.length > 0
               ? selectedProduct.variationOptions
@@ -2429,61 +2693,58 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
 
           return (
             <div className="space-y-5 text-xs">
-              {/* Interactive Multi-Slide Preview Gallery */}
-              {gallery.length > 0 && activeSlide && (
+              {/* Primary Artwork Showcase Stage */}
+              {(activePackDesign?.artworkId || (gallery.length > 0 && activeSlide)) && (
                 <div className="space-y-2.5">
-                  <div className="relative border border-[#222222] bg-[#101010] overflow-hidden">
-                    <img
-                      src={activeSlide.url}
-                      alt={activeSlide.alt || selectedProduct.title}
-                      referrerPolicy="no-referrer"
-                      className="w-full max-h-80 object-contain bg-[#09090B]"
-                    />
-                    {activeSlide.caption && (
-                      <div className="border-t border-[#1E1E1E] bg-[#0B0B0B] px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono text-neutral-400">
-                        <span>{activeSlide.caption}</span>
+                  <div className="relative border border-[#222222] bg-[#09090B] overflow-hidden">
+                    {activePackDesign?.artworkId ? (
+                      <div className="p-3 sm:p-5 flex items-center justify-center bg-[#08080A]">
+                        <div className="w-full max-w-md shadow-2xl border border-[#25252B]">
+                          <CreativeArtboardPreview
+                            artworkId={activePackDesign.artworkId}
+                            mode="lightbox"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      activeSlide && (
+                        <img
+                          src={activeSlide.url}
+                          alt={activeSlide.alt || selectedProduct.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full max-h-96 object-contain bg-[#09090B]"
+                        />
+                      )
+                    )}
+
+                    <div className="border-t border-[#1E1E1E] bg-[#0B0B0B] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-400">
+                      <span className="text-neutral-200 truncate">
+                        {activePackDesign
+                          ? `${activePackDesign.title} (${activePackDesign.format} · ${activePackDesign.dimensions} · ${activePackDesign.aspectRatio})`
+                          : activeSlide?.caption || selectedProduct.title}
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {packSlides.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const targetIdx = activePackDesign
+                                ? packSlides.findIndex(s => s.id === activePackDesign.id)
+                                : 0;
+                              setLightboxDesignIndex(targetIdx >= 0 ? targetIdx : 0);
+                            }}
+                            className="inline-flex items-center gap-1 border border-[#2E2E2E] bg-[#141414] px-2.5 py-1 text-[10px] font-mono text-white hover:border-[#FF1E1E]"
+                          >
+                            <Maximize2 size={11} />
+                            <span>Inspect Fullscreen</span>
+                          </button>
+                        )}
                         <span className="tabular-nums">
                           {activeSlideIndex + 1} / {gallery.length}
                         </span>
                       </div>
-                    )}
-                  </div>
-
-                  {gallery.length > 1 && (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                      {gallery.map((slide, idx) => (
-                        <button
-                          key={`${slide.url.slice(0, 36)}-${idx}`}
-                          type="button"
-                          onClick={() => {
-                            setActiveSlideIndex(idx);
-                            if (activeUid && workspace.id) {
-                              void trackResourceEvent({
-                                productId: selectedProduct.id,
-                                action: 'preview',
-                                workspaceId: workspace.id,
-                                audience: selectedProduct.audience,
-                                category: selectedProduct.category,
-                                accessType: selectedProduct.accessType,
-                                title: selectedProduct.title,
-                              });
-                            }
-                          }}
-                          className={`border text-left overflow-hidden transition-colors ${
-                            idx === activeSlideIndex
-                              ? 'border-[#FF1E1E] bg-[#1A0808]'
-                              : 'border-[#242424] bg-[#111] hover:border-white'
-                          }`}
-                        >
-                          <img
-                            src={slide.url}
-                            alt={slide.alt}
-                            className="h-14 w-full object-cover"
-                          />
-                        </button>
-                      ))}
                     </div>
-                  )}
+                  </div>
                 </div>
               )}
 
@@ -2559,6 +2820,115 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                 </p>
               </div>
 
+              {packSlides.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                        Complete Pack Visual Gallery ({packSlides.length} Individual Designs)
+                      </h4>
+                      <p className="text-[11px] text-neutral-400">
+                        Click any design to preview above or open the full-resolution lightbox inspector
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {packSlides.map((slide, pIdx) => {
+                      const slideIdx = gallery.findIndex(g => g.url === slide.previewUrl);
+                      const isSelectedSlide = slideIdx >= 0 && slideIdx === activeSlideIndex;
+                      return (
+                        <div
+                          key={slide.id}
+                          className={`border transition-colors flex flex-col justify-between overflow-hidden ${
+                            isSelectedSlide
+                              ? 'border-[#FF1E1E] bg-[#160B0B]'
+                              : 'border-[#222226] bg-[#0D0D10] hover:border-neutral-500'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (slideIdx >= 0) setActiveSlideIndex(slideIdx);
+                              if (activeUid && workspace.id) {
+                                void trackResourceEvent({
+                                  productId: selectedProduct.id,
+                                  action: 'preview',
+                                  workspaceId: workspace.id,
+                                  audience: selectedProduct.audience,
+                                  category: selectedProduct.category,
+                                  accessType: selectedProduct.accessType,
+                                  title: selectedProduct.title,
+                                });
+                              }
+                            }}
+                            className="text-left p-2.5 space-y-2.5 w-full"
+                          >
+                            <div className="w-full min-h-[160px] bg-[#070709] border border-[#1E1E24] p-2 flex items-center justify-center overflow-hidden">
+                              {slide.artworkId ? (
+                                <div className="w-full max-w-[200px] shadow-lg">
+                                  <CreativeArtboardPreview
+                                    artworkId={slide.artworkId}
+                                    mode="tile"
+                                  />
+                                </div>
+                              ) : (
+                                <img
+                                  src={slide.previewUrl}
+                                  alt={slide.title}
+                                  loading="lazy"
+                                  className="h-40 w-full object-contain"
+                                />
+                              )}
+                            </div>
+                            <div className="space-y-0.5">
+                              <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#FF1E1E]">
+                                <span>DESIGN {String(pIdx + 1).padStart(2, '0')}</span>
+                                <span className="text-neutral-500">{slide.aspectRatio}</span>
+                              </div>
+                              <p className="font-bold text-white text-xs leading-snug">{slide.title}</p>
+                              <p className="text-[10px] font-mono text-neutral-400 tabular-nums">
+                                {slide.format} · {slide.dimensions}
+                              </p>
+                              {slide.artDirectionNote && (
+                                <p className="text-[11px] text-neutral-400 line-clamp-2 pt-0.5 leading-snug">
+                                  {slide.artDirectionNote}
+                                </p>
+                              )}
+                            </div>
+                          </button>
+                          <div className="border-t border-[#1C1C20] bg-[#09090B] px-2.5 py-1.5 flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => setLightboxDesignIndex(pIdx)}
+                              className="inline-flex items-center gap-1 text-[10px] font-mono text-neutral-300 hover:text-white"
+                            >
+                              <Maximize2 size={10} />
+                              <span>Full View</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const prefill = buildPackCustomizationPrefill({
+                                  product: selectedProduct,
+                                  workspaceName: workspace.name,
+                                  selectedItemTitles: [slide.title],
+                                  preferredPalette: activeVariation?.label,
+                                });
+                                setSelectedProduct(null);
+                                onRequestProduction(prefill);
+                              }}
+                              className="text-[10px] font-mono text-[#FF1E1E] hover:underline"
+                            >
+                              Customize
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {selectedProduct.deliverablesSummary.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-300">Included Deliverables</h4>
@@ -2598,10 +2968,24 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                 </div>
               )}
 
+              {/* Licensing & Admin Production Governance */}
+              <div className="border border-[#1E1E1E] bg-[#0D0D10] px-3.5 py-3 flex items-start gap-2.5 text-neutral-300">
+                <ShieldCheck size={15} className="text-[#FF1E1E] shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                    Licensing &amp; Production Governance
+                  </p>
+                  <p className="text-xs leading-relaxed">
+                    {selectedProduct.licensingNotes ||
+                      'Cleared for official usage by entitled client workspaces. All master designs, typography, and quality approvals are managed by KeedoHub Studio.'}
+                  </p>
+                </div>
+              </div>
+
               {/* Export & Deliverable Controls */}
               <div className="space-y-4 border-t border-[#1E1E1E] pt-4">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-                  Client Export &amp; Approved Deliverables
+                  Admin-Approved Deliverables &amp; Downloads
                 </h4>
 
                 {!exportReady ? (
@@ -2610,10 +2994,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                       <Lock size={14} className="text-[#FF1E1E] shrink-0 mt-0.5" />
                       <p>
                         {resolveProductPurchaseTerms(selectedProduct).purchasable
-                          ? `Unlock lifetime download & Studio customization rights for this resource via one-time purchase (${formatSubscriptionMoney(resolveProductPurchaseTerms(selectedProduct).amount, resolveProductPurchaseTerms(selectedProduct).currency)}) or an eligible Studio Membership.`
+                          ? `Unlock lifetime download access & curated delivery for this pack via one-time purchase (${formatSubscriptionMoney(resolveProductPurchaseTerms(selectedProduct).amount, resolveProductPurchaseTerms(selectedProduct).currency)}) or an eligible Studio Membership.`
                           : selectedProduct.accessType === 'IncludedInPackage'
                             ? 'This Creative Product unlocks automatically with an active Creative Resource Membership or contracted Studio Package, or can be commissioned custom below.'
-                            : 'This Creative Product is prepared custom for your workspace via production request. Use the button below to commission your customized version.'}
+                            : 'This Creative Product is prepared and customized for your workspace by KeedoHub Studio. Submit your brief below to initiate Admin-crafted production.'}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -2653,16 +3037,16 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {/* Instant Studio Pack Format & Variation Selector */}
+                    {/* Approved Reference / Spec Bundle Download */}
                     {selectedProduct.instantStudioPackEligible && (
                       <div className="border border-emerald-900/50 bg-[#0B120E] p-4 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-400">
-                              Instant Studio Export Ready
+                              Approved Reference &amp; Deliverable Bundle Ready
                             </p>
                             <p className="text-xs text-neutral-300">
-                              Select variation palette &amp; export format (bundled PDF guides, editable SVG vectors, PNG artwork, or complete ZIP).
+                              Select approved palette style &amp; download verified reference PDF, rendered PNG artboard, or full ZIP specification archive. Need custom copy or photos placed? Use Request Pack Customization below.
                             </p>
                           </div>
                         </div>
@@ -2689,7 +3073,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
 
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                           <div className="flex flex-wrap gap-1.5">
-                            {(['ZIP', 'PDF', 'SVG', 'PNG'] as const).map(fmt => (
+                            {(['ZIP', 'PDF', 'PNG'] as const).map(fmt => (
                               <button
                                 key={fmt}
                                 type="button"
@@ -2720,8 +3104,8 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                             <Download size={13} />
                             <span>
                               {studioExportBusy
-                                ? 'Generating Export…'
-                                : `Download ${selectedExportFormat} Pack`}
+                                ? 'Preparing Approved Download…'
+                                : `Download Approved ${selectedExportFormat}`}
                             </span>
                           </button>
                         </div>
@@ -2732,7 +3116,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                     {approvedFiles.length > 0 && (
                       <div className="space-y-2">
                         <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">
-                          Studio Storage Deliverables ({approvedFiles.length})
+                          Admin-Approved Deliverable Files ({approvedFiles.length})
                         </p>
                         {approvedFiles.map(file => (
                           <div
@@ -2773,26 +3157,13 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                   Close
                 </button>
                 <div className="flex flex-wrap items-center gap-2">
-                  {exportReady && onOpenInStudio && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const target = selectedProduct;
-                        setSelectedProduct(null);
-                        launchProductInStudio(target);
-                      }}
-                      className="inline-flex items-center gap-1.5 border border-[#FF1E1E]/60 bg-[#1B0C0C] hover:bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white transition-colors"
-                    >
-                      <Wand2 size={13} />
-                      <span>Customize in Studio</span>
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => {
-                      const prefill = buildProductRequestPrefill({
+                      const prefill = buildPackCustomizationPrefill({
                         product: selectedProduct,
                         workspaceName: workspace.name,
+                        preferredPalette: activeVariation?.label,
                       });
                       setSelectedProduct(null);
                       onRequestProduction(prefill);
@@ -2800,7 +3171,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                     className="inline-flex items-center gap-1.5 bg-[#FF1E1E] hover:bg-red-600 px-4 py-2 text-xs font-semibold text-white"
                   >
                     <Send size={13} />
-                    <span>Request Custom Version for {workspace.name}</span>
+                    <span>Request Pack / Custom Adaptation for {workspace.name}</span>
                   </button>
                 </div>
               </div>
@@ -2808,6 +3179,103 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           );
         })()}
       </Modal>
+
+      {/* Fullscreen Individual Artwork Lightbox Inspector */}
+      {selectedProduct && lightboxDesignIndex !== null && (() => {
+        const slides = resolvePackDesignsForProduct(selectedProduct);
+        const current = slides[lightboxDesignIndex] || slides[0];
+        if (!current) return null;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${current.title} — Artwork Inspector`}
+            className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6"
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-[#222228] pb-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
+                  {selectedProduct.title} · Design {String(lightboxDesignIndex + 1).padStart(2, '0')} of{' '}
+                  {String(slides.length).padStart(2, '0')}
+                </p>
+                <h3 className="text-base sm:text-lg font-bold text-white truncate">{current.title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxDesignIndex(null)}
+                className="border border-[#333] bg-[#141414] p-2 text-neutral-300 hover:text-white hover:border-white"
+                aria-label="Close artwork lightbox"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 min-h-0 flex items-center justify-center gap-3 sm:gap-6 py-4 overflow-y-auto">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxDesignIndex((lightboxDesignIndex - 1 + slides.length) % slides.length)
+                }
+                className="border border-[#2E2E2E] bg-[#121215] p-2.5 text-white hover:border-[#FF1E1E] shrink-0"
+                aria-label="Previous design"
+              >
+                <ChevronLeft size={18} />
+              </button>
+
+              <div className="w-full max-w-xl max-h-full flex items-center justify-center">
+                {current.artworkId ? (
+                  <div className="w-full max-w-md shadow-2xl border border-[#2C2C34]">
+                    <CreativeArtboardPreview artworkId={current.artworkId} mode="lightbox" />
+                  </div>
+                ) : (
+                  <img
+                    src={current.previewUrl}
+                    alt={current.title}
+                    className="max-h-[68vh] w-auto object-contain border border-[#2C2C34]"
+                  />
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLightboxDesignIndex((lightboxDesignIndex + 1) % slides.length)}
+                className="border border-[#2E2E2E] bg-[#121215] p-2.5 text-white hover:border-[#FF1E1E] shrink-0"
+                aria-label="Next design"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+
+            <div className="border-t border-[#222228] pt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-mono text-[11px] text-neutral-300">
+                  {current.format} · {current.dimensions} · {current.aspectRatio}
+                </p>
+                {current.artDirectionNote && (
+                  <p className="text-neutral-400 max-w-2xl">{current.artDirectionNote}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const prefill = buildPackCustomizationPrefill({
+                    product: selectedProduct,
+                    workspaceName: workspace.name,
+                    selectedItemTitles: [current.title],
+                  });
+                  setLightboxDesignIndex(null);
+                  setSelectedProduct(null);
+                  onRequestProduction(prefill);
+                }}
+                className="inline-flex items-center gap-1.5 bg-[#FF1E1E] hover:bg-red-600 px-4 py-2 text-xs font-semibold text-white"
+              >
+                <Send size={13} />
+                <span>Request Customization of This Design</span>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       <CheckoutModal
         isOpen={Boolean(checkoutTarget)}

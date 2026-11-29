@@ -1,5 +1,5 @@
 import * as functions from 'firebase-functions';
-import type * as admin from 'firebase-admin';
+import * as admin from 'firebase-admin';
 import {
   AllowedCurrency,
   FinanceValidationError,
@@ -23,6 +23,7 @@ import {
   evaluateSubscriptionLifecycle,
   PaymentProviderId,
   PaymentSettingsData,
+  resolveExtraProductionRequestPrice,
   resolvePlanBillingTerms,
   resolveProductOneTimePrice,
   resolveServicePackageOneTimePrice,
@@ -166,6 +167,13 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
             includedPackageIds: Array.isArray(activeSubDoc.includedPackageIds)
               ? (activeSubDoc.includedPackageIds as string[])
               : [],
+            requestAllowancePerPeriod: Number(activeSubDoc.requestAllowancePerPeriod ?? 0),
+            requestsUsedThisPeriod: Number(activeSubDoc.requestsUsedThisPeriod ?? 0),
+            productionCreditsPerPeriod: Number(activeSubDoc.productionCreditsPerPeriod ?? 0),
+            creditsUsedThisPeriod: Number(activeSubDoc.creditsUsedThisPeriod ?? 0),
+            requestPriority: String(activeSubDoc.requestPriority || 'Standard'),
+            turnaroundGuidance: String(activeSubDoc.turnaroundGuidance || ''),
+            revisionPolicy: String(activeSubDoc.revisionPolicy || ''),
           }
         : null,
       activePurchasedProductIds,
@@ -341,34 +349,52 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         }
       }
 
-      // 2. Apply Subscription Activation / Plan Change OR One-Time Purchase Entitlement
-      if (intentType === 'subscription' || intentType === 'plan_change') {
-        const planId = String(txData.planId || '');
+      // 2. Apply Subscription Activation / Renewal / Plan Change OR One-Time Purchase Entitlement
+      if (intentType === 'subscription' || intentType === 'subscription_renewal' || intentType === 'plan_change') {
+        let planId = String(txData.planId || '');
+        if (!subscriptionId) {
+          subscriptionId = `sub_${workspaceId}_${planId}_${Date.now()}`;
+        }
+        const subRef = db.collection('subscriptions').doc(subscriptionId);
+        const subSnap = await transaction.get(subRef);
+
+        let billingFrequency = (String(txData.billingFrequency || 'Monthly') === 'Annual' ? 'Annual' : 'Monthly') as BillingFrequency;
+        if (intentType === 'subscription_renewal' && subSnap.exists && subSnap.get('pendingPlanId')) {
+          planId = String(subSnap.get('pendingPlanId') || planId);
+          billingFrequency = (String(subSnap.get('pendingPlanFrequency') || billingFrequency) === 'Annual'
+            ? 'Annual'
+            : 'Monthly') as BillingFrequency;
+        }
+
         const planRef = db.collection('subscriptionPlans').doc(planId);
         const planSnap = await transaction.get(planRef);
         if (!planSnap.exists) {
           throw new functions.https.HttpsError('not-found', 'Subscription plan no longer exists.');
         }
         const planData = planSnap.data() || {};
-        const billingFrequency = (String(txData.billingFrequency || 'Monthly') === 'Annual' ? 'Annual' : 'Monthly') as BillingFrequency;
         const periodDays = billingFrequency === 'Annual' ? 365 : Number(planData.durationDays || 30);
         const periodEnd = addDaysIso(nowIso, periodDays);
 
-        if (!subscriptionId) {
-          subscriptionId = `sub_${workspaceId}_${planId}_${Date.now()}`;
-        }
-        const subRef = db.collection('subscriptions').doc(subscriptionId);
-        const subSnap = await transaction.get(subRef);
         const existingHistory = subSnap.exists && Array.isArray(subSnap.get('history')) ? (subSnap.get('history') as unknown[]) : [];
         const previousStatus = subSnap.exists ? (String(subSnap.get('status') || 'Pending') as SubscriptionStatus) : 'Pending';
         const previousPlanId = subSnap.exists ? String(subSnap.get('planId') || '') : '';
 
+        const isRenewalCycle =
+          intentType === 'subscription_renewal' ||
+          previousStatus === 'Active' ||
+          previousStatus === 'Grace Period' ||
+          previousStatus === 'Past Due' ||
+          previousStatus === 'Suspended' ||
+          previousStatus === 'Expired';
+
         const actionType =
           intentType === 'plan_change'
             ? 'plan_changed'
-            : previousStatus === 'Active' || previousStatus === 'Grace Period' || previousStatus === 'Past Due'
+            : isRenewalCycle
               ? 'renewed'
               : 'activated';
+
+        const resetPeriodCounters = actionType === 'renewed' || actionType === 'activated';
 
         const subPayload = {
           id: subscriptionId,
@@ -398,8 +424,15 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
           lastPaymentError: '',
           lastTransactionId: params.txRef.id,
           lastInvoiceId: invoiceId,
-          downloadsUsedThisPeriod: subSnap.exists && actionType !== 'renewed' ? Number(subSnap.get('downloadsUsedThisPeriod') || 0) : 0,
+          downloadsUsedThisPeriod: resetPeriodCounters ? 0 : Number(subSnap.exists ? subSnap.get('downloadsUsedThisPeriod') || 0 : 0),
           downloadLimitPerPeriod: Number(planData.downloadLimitPerPeriod ?? -1),
+          requestsUsedThisPeriod: resetPeriodCounters ? 0 : Number(subSnap.exists ? subSnap.get('requestsUsedThisPeriod') || 0 : 0),
+          requestAllowancePerPeriod: Number(planData.requestAllowancePerPeriod ?? 3),
+          creditsUsedThisPeriod: resetPeriodCounters ? 0 : Number(subSnap.exists ? subSnap.get('creditsUsedThisPeriod') || 0 : 0),
+          productionCreditsPerPeriod: Number(planData.productionCreditsPerPeriod ?? 60),
+          requestPriority: String(planData.requestPriority || 'Standard'),
+          revisionPolicy: String(planData.revisionPolicy || '2–3 structured Admin QA revision rounds per deliverable'),
+          turnaroundGuidance: String(planData.turnaroundGuidance || '3–5 business days per deliverable'),
           includedProductIds: Array.isArray(planData.includedProductIds) ? planData.includedProductIds : [],
           includedCategories: Array.isArray(planData.includedCategories) ? planData.includedCategories : [],
           includedPackageIds: Array.isArray(planData.includedPackageIds) ? planData.includedPackageIds : [],
@@ -493,6 +526,37 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
           invoiceId,
           receiptNumber,
           purchasedAt: nowIso,
+          updatedAt: nowIso,
+        });
+      } else if (intentType === 'extra_production_request') {
+        const qty = Math.max(1, Math.min(10, Math.floor(Number(txData.quantity || 1))));
+        const creditsGranted = Math.max(1, Math.floor(Number(txData.extraCreditsGranted || qty * 25)));
+        if (!purchaseId) purchaseId = `pur_${params.txRef.id}`;
+        const purRef = db.collection('oneTimePurchases').doc(purchaseId);
+        transaction.set(purRef, {
+          id: purchaseId,
+          workspaceId,
+          clientUid,
+          itemType: 'extra_production_request',
+          itemId: `extra_request_${qty}`,
+          itemTitle: qty > 1 ? `${qty} Additional Creative Production Requests` : '1 Additional Creative Production Request',
+          grantedProductIds: [],
+          grantedPackageIds: [],
+          extraRequestsGranted: qty,
+          extraCreditsGranted: creditsGranted,
+          entitlementType: 'permanent',
+          status: 'Active',
+          currency: expectedCurrency,
+          amount: expectedAmount,
+          transactionId: params.txRef.id,
+          invoiceId,
+          receiptNumber,
+          purchasedAt: nowIso,
+          updatedAt: nowIso,
+        });
+        transaction.update(db.collection('workspaces').doc(workspaceId), {
+          extraProductionRequestsRemaining: admin.firestore.FieldValue.increment(qty),
+          extraProductionCreditsRemaining: admin.firestore.FieldValue.increment(creditsGranted),
           updatedAt: nowIso,
         });
       }
@@ -691,7 +755,17 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
       const payload = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
       const workspaceId = requireSafeDocId(payload.workspaceId, 'Workspace ID');
       const intentType = String(payload.intentType || '').trim();
-      if (!['subscription', 'plan_change', 'one_time_product', 'one_time_package', 'invoice'].includes(intentType)) {
+      if (
+        ![
+          'subscription',
+          'subscription_renewal',
+          'plan_change',
+          'one_time_product',
+          'one_time_package',
+          'extra_production_request',
+          'invoice',
+        ].includes(intentType)
+      ) {
         throw new functions.https.HttpsError('invalid-argument', 'Invalid checkout intent type.');
       }
 
@@ -723,13 +797,32 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
       let packageId = '';
       let invoiceId = '';
       let subscriptionId = '';
+      let quantity = 1;
+      let extraCreditsGranted = 0;
 
-      if (intentType === 'subscription' || intentType === 'plan_change') {
+      if (intentType === 'subscription' || intentType === 'plan_change' || intentType === 'subscription_renewal') {
         if (!settings.enableSubscriptions) {
           throw new functions.https.HttpsError('failed-precondition', 'Subscriptions are currently paused.');
         }
-        planId = requireSafeDocId(payload.planId, 'Plan ID');
-        billingFrequency = String(payload.billingFrequency || 'Monthly') === 'Annual' ? 'Annual' : 'Monthly';
+
+        if (intentType === 'subscription_renewal') {
+          subscriptionId = requireSafeDocId(payload.subscriptionId || wsSnap.get('activeSubscriptionId'), 'Subscription ID');
+          const subSnap = await db.collection('subscriptions').doc(subscriptionId).get();
+          if (!subSnap.exists || subSnap.get('workspaceId') !== workspaceId) {
+            throw new functions.https.HttpsError('not-found', 'Subscription not found for renewal checkout.');
+          }
+          planId = String(subSnap.get('pendingPlanId') || subSnap.get('planId') || payload.planId || '');
+          billingFrequency = (String(subSnap.get('pendingPlanFrequency') || subSnap.get('billingFrequency') || 'Monthly') === 'Annual'
+            ? 'Annual'
+            : 'Monthly') as BillingFrequency;
+        } else {
+          planId = requireSafeDocId(payload.planId, 'Plan ID');
+          billingFrequency = String(payload.billingFrequency || 'Monthly') === 'Annual' ? 'Annual' : 'Monthly';
+          if (intentType === 'plan_change' && typeof payload.subscriptionId === 'string' && payload.subscriptionId.trim()) {
+            subscriptionId = requireSafeDocId(payload.subscriptionId, 'Subscription ID');
+          }
+        }
+
         const planSnap = await db.collection('subscriptionPlans').doc(planId).get();
         if (!planSnap.exists) {
           throw new functions.https.HttpsError('not-found', 'Selected subscription plan not found.');
@@ -751,10 +844,33 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         });
         amountMajor = terms.amount;
         currency = terms.currency;
-        description = `${String(planData.name || 'Membership')} (${billingFrequency} Subscription)`;
-        if (intentType === 'plan_change' && typeof payload.subscriptionId === 'string' && payload.subscriptionId.trim()) {
-          subscriptionId = requireSafeDocId(payload.subscriptionId, 'Subscription ID');
-        }
+        description =
+          intentType === 'subscription_renewal'
+            ? `${String(planData.name || 'Membership')} (${billingFrequency} Renewal Recovery)`
+            : `${String(planData.name || 'Membership')} (${billingFrequency} Subscription)`;
+      } else if (intentType === 'extra_production_request') {
+        const activePlanId = String(wsSnap.get('activeSubscriptionPlanId') || '');
+        const planSnap = activePlanId ? await db.collection('subscriptionPlans').doc(activePlanId).get() : null;
+        const planData = planSnap?.exists ? (planSnap.data() as Record<string, unknown>) : null;
+        const pricing = resolveExtraProductionRequestPrice({
+          planData,
+          paymentSettings: settings,
+          preferredCurrency:
+            typeof payload.currency === 'string' && payload.currency.trim()
+              ? payload.currency.trim()
+              : typeof planData?.currency === 'string'
+                ? String(planData.currency)
+                : settings.defaultCurrency,
+          quantity: payload.quantity,
+        });
+        amountMajor = pricing.totalAmount;
+        currency = pricing.currency;
+        quantity = pricing.quantity;
+        extraCreditsGranted = pricing.totalCredits;
+        description =
+          quantity > 1
+            ? `${quantity} Additional Creative Production Requests (+${extraCreditsGranted} credits)`
+            : `1 Additional Creative Production Request (+${extraCreditsGranted} credits)`;
       } else if (intentType === 'one_time_product') {
         if (!settings.enableOneTimePurchases) {
           throw new functions.https.HttpsError('failed-precondition', 'One-time purchases are currently disabled.');
@@ -892,10 +1008,13 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         department,
         ...(planId ? { planId } : {}),
         ...(subscriptionId ? { subscriptionId } : {}),
-        ...(intentType === 'subscription' || intentType === 'plan_change' ? { billingFrequency } : {}),
+        ...(intentType === 'subscription' || intentType === 'plan_change' || intentType === 'subscription_renewal'
+          ? { billingFrequency }
+          : {}),
         ...(productId ? { productId } : {}),
         ...(packageId ? { packageId } : {}),
         ...(invoiceId ? { invoiceId } : {}),
+        ...(intentType === 'extra_production_request' ? { quantity, extraCreditsGranted } : {}),
         description,
         currency,
         expectedAmount: amountMajor,
@@ -1292,6 +1411,13 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
           maxRetries: 3,
           downloadsUsedThisPeriod: 0,
           downloadLimitPerPeriod: Number(planData.downloadLimitPerPeriod ?? -1),
+          requestsUsedThisPeriod: 0,
+          requestAllowancePerPeriod: Number(planData.requestAllowancePerPeriod ?? 3),
+          creditsUsedThisPeriod: 0,
+          productionCreditsPerPeriod: Number(planData.productionCreditsPerPeriod ?? 60),
+          requestPriority: String(planData.requestPriority || 'Standard'),
+          revisionPolicy: String(planData.revisionPolicy || '2–3 structured Admin QA revision rounds per deliverable'),
+          turnaroundGuidance: String(planData.turnaroundGuidance || '3–5 business days per deliverable'),
           includedProductIds: Array.isArray(planData.includedProductIds) ? planData.includedProductIds : [],
           includedCategories: Array.isArray(planData.includedCategories) ? planData.includedCategories : [],
           includedPackageIds: Array.isArray(planData.includedPackageIds) ? planData.includedPackageIds : [],
@@ -1331,9 +1457,68 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         throw new functions.https.HttpsError('not-found', 'Subscription not found.');
       }
 
+      if (action === 'adjust_quotas') {
+        const subPatch: Record<string, unknown> = { updatedAt: nowIso };
+        if (payload.requestsUsedThisPeriod !== undefined) {
+          const val = Math.max(0, Math.floor(Number(payload.requestsUsedThisPeriod) || 0));
+          subPatch.requestsUsedThisPeriod = val;
+        }
+        if (payload.creditsUsedThisPeriod !== undefined) {
+          const val = Math.max(0, Math.floor(Number(payload.creditsUsedThisPeriod) || 0));
+          subPatch.creditsUsedThisPeriod = val;
+        }
+        if (payload.downloadsUsedThisPeriod !== undefined) {
+          const val = Math.max(0, Math.floor(Number(payload.downloadsUsedThisPeriod) || 0));
+          subPatch.downloadsUsedThisPeriod = val;
+        }
+        const existingHistory = Array.isArray(subSnap.get('history')) ? (subSnap.get('history') as unknown[]) : [];
+        subPatch.history = [
+          ...existingHistory.slice(-49),
+          {
+            id: `hist_${Date.now()}`,
+            action: 'admin_adjusted',
+            fromStatus: String(subSnap.get('status') || 'Active'),
+            toStatus: String(subSnap.get('status') || 'Active'),
+            note: note || 'Admin quota/credit adjustment',
+            actorUid: context.auth.uid,
+            actorRole: 'Admin',
+            timestamp: nowIso,
+          },
+        ];
+        await subRef.update(subPatch);
+
+        const extraReqDelta = Math.trunc(Number(payload.extraRequestsDelta || 0));
+        const extraCredDelta = Math.trunc(Number(payload.extraCreditsDelta || 0));
+        if (extraReqDelta !== 0 || extraCredDelta !== 0) {
+          const curExtraReqs = Math.max(0, Number(wsSnap.get('extraProductionRequestsRemaining') || 0));
+          const curExtraCreds = Math.max(0, Number(wsSnap.get('extraProductionCreditsRemaining') || 0));
+          await db.collection('workspaces').doc(workspaceId).update({
+            extraProductionRequestsRemaining: Math.max(0, curExtraReqs + extraReqDelta),
+            extraProductionCreditsRemaining: Math.max(0, curExtraCreds + extraCredDelta),
+            updatedAt: nowIso,
+          });
+        }
+        await syncWorkspaceEntitlementsFromDb(workspaceId);
+        await db.collection('adminAuditLogs').add({
+          actorUid: context.auth.uid,
+          actorName: context.auth.token.name || context.auth.uid,
+          action: 'admin_subscription_adjust_quotas',
+          target: `subscriptions/${subscriptionId}`,
+          details: JSON.stringify({ workspaceId, subPatch, extraReqDelta, extraCredDelta, note }),
+          createdAt: nowIso,
+        });
+        return {
+          success: true,
+          subscriptionId,
+          status: String(subSnap.get('status') || 'Active'),
+          message: 'Creative Department quotas updated and synchronized.',
+        };
+      }
+
       const currentStatus = String(subSnap.get('status') || '') as SubscriptionStatus;
       let nextStatus: SubscriptionStatus = currentStatus;
-      let histAction: 'suspended' | 'reactivated' | 'cancelled' | 'admin_adjusted' = 'admin_adjusted';
+      let histAction: 'suspended' | 'reactivated' | 'cancelled' | 'admin_adjusted' | 'grace_entered' = 'admin_adjusted';
+      let extraSubUpdates: Record<string, unknown> = {};
 
       if (action === 'suspend') {
         nextStatus = 'Suspended';
@@ -1341,6 +1526,27 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
       } else if (action === 'reactivate') {
         nextStatus = 'Active';
         histAction = 'reactivated';
+        extraSubUpdates = {
+          cancelAtPeriodEnd: false,
+          graceEndsAt: '',
+          retryCount: 0,
+          lastPaymentError: '',
+          currentPeriodEnd:
+            Date.parse(String(subSnap.get('currentPeriodEnd') || '')) > Date.now()
+              ? subSnap.get('currentPeriodEnd')
+              : addDaysIso(nowIso, String(subSnap.get('billingFrequency')) === 'Annual' ? 365 : 30),
+        };
+      } else if (action === 'retry_renewal') {
+        const settings = await loadPaymentSettings();
+        const graceDays = Math.max(1, Number(settings.defaultGracePeriodDays || 5));
+        const graceEndsAt = addDaysIso(nowIso, graceDays);
+        nextStatus = 'Grace Period';
+        histAction = 'grace_entered';
+        extraSubUpdates = {
+          graceEndsAt,
+          retryCount: Number(subSnap.get('retryCount') || 0) + 1,
+          lastPaymentError: '',
+        };
       } else if (action === 'cancel_immediate') {
         nextStatus = 'Cancelled';
         histAction = 'cancelled';
@@ -1351,18 +1557,7 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
       const existingHistory = Array.isArray(subSnap.get('history')) ? (subSnap.get('history') as unknown[]) : [];
       await subRef.update({
         status: nextStatus,
-        ...(action === 'reactivate'
-          ? {
-              cancelAtPeriodEnd: false,
-              graceEndsAt: '',
-              retryCount: 0,
-              lastPaymentError: '',
-              currentPeriodEnd:
-                Date.parse(String(subSnap.get('currentPeriodEnd') || '')) > Date.now()
-                  ? subSnap.get('currentPeriodEnd')
-                  : addDaysIso(nowIso, String(subSnap.get('billingFrequency')) === 'Annual' ? 365 : 30),
-            }
-          : {}),
+        ...extraSubUpdates,
         history: [
           ...existingHistory.slice(-49),
           {
@@ -1379,6 +1574,21 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         updatedAt: nowIso,
       });
 
+      if (action === 'retry_renewal') {
+        const clientUid = String(subSnap.get('clientUid') || '');
+        if (clientUid) {
+          await notifyUser(
+            clientUid,
+            `retry_renewal_${subscriptionId}_${Date.now()}`,
+            `Renewal Retry Open · ${String(subSnap.get('planName') || 'Membership')}`,
+            `An administrator reopened renewal grace access until ${String(extraSubUpdates.graceEndsAt || '').slice(0, 10)}. Complete payment in Membership & Billing to keep your Creative Department active.`,
+            'subscription',
+            undefined,
+            subscriptionId,
+          );
+        }
+      }
+
       await syncWorkspaceEntitlementsFromDb(workspaceId);
       await db.collection('adminAuditLogs').add({
         actorUid: context.auth.uid,
@@ -1389,7 +1599,15 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         createdAt: nowIso,
       });
 
-      return { success: true, subscriptionId, status: nextStatus, message: `Subscription updated to ${nextStatus}.` };
+      return {
+        success: true,
+        subscriptionId,
+        status: nextStatus,
+        message:
+          action === 'retry_renewal'
+            ? 'Grace window reopened and renewal retry prompt sent to client.'
+            : `Subscription updated to ${nextStatus}.`,
+      };
     } catch (err) {
       throw mapErrorToHttpsError(err);
     }
@@ -1470,11 +1688,31 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
 
       if (revokeEntitlement && isFullRefund) {
         if (txData.purchaseId) {
-          await db.collection('oneTimePurchases').doc(String(txData.purchaseId)).update({
+          const purRef = db.collection('oneTimePurchases').doc(String(txData.purchaseId));
+          const purSnap = await purRef.get();
+          await purRef.update({
             status: 'Refunded',
             refundedAt: nowIso,
             updatedAt: nowIso,
           });
+          if (txData.intentType === 'extra_production_request' && workspaceId && purSnap.exists) {
+            const wsDoc = await db.collection('workspaces').doc(workspaceId).get();
+            if (wsDoc.exists) {
+              const revReqs = Number(purSnap.get('extraRequestsGranted') || txData.quantity || 1);
+              const revCreds = Number(purSnap.get('extraCreditsGranted') || txData.extraCreditsGranted || 25);
+              await db.collection('workspaces').doc(workspaceId).update({
+                extraProductionRequestsRemaining: Math.max(
+                  0,
+                  Number(wsDoc.get('extraProductionRequestsRemaining') || 0) - revReqs,
+                ),
+                extraProductionCreditsRemaining: Math.max(
+                  0,
+                  Number(wsDoc.get('extraProductionCreditsRemaining') || 0) - revCreds,
+                ),
+                updatedAt: nowIso,
+              });
+            }
+          }
         }
         if (txData.subscriptionId) {
           const subRef = db.collection('subscriptions').doc(String(txData.subscriptionId));
@@ -1600,9 +1838,10 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
         const txQuery = await db.collection('paymentTransactions').where('reference', '==', reference).limit(1).get();
         if (!txQuery.empty) {
           const txDoc = txQuery.docs[0];
+          const failureMsg = String(dataObj.gateway_response || 'Recurring charge failed');
           await txDoc.ref.update({
             status: 'Failed',
-            failureReason: String(dataObj.gateway_response || 'Recurring charge failed'),
+            failureReason: failureMsg,
             updatedAt: nowIso,
           });
           const subId = String(txDoc.get('subscriptionId') || '');
@@ -1610,11 +1849,15 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
             const subRef = db.collection('subscriptions').doc(subId);
             const subSnap = await subRef.get();
             if (subSnap.exists) {
+              const wsId = String(subSnap.get('workspaceId') || '');
               await subRef.update({
                 status: 'Past Due',
-                lastPaymentError: String(dataObj.gateway_response || 'Payment failed'),
+                lastPaymentError: failureMsg,
                 updatedAt: nowIso,
               });
+              if (wsId) {
+                await syncWorkspaceEntitlementsFromDb(wsId);
+              }
             }
           }
         }
@@ -1675,15 +1918,38 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
             transactionId: flwTxId || undefined,
             txRef: txRefStr,
           });
-          await finalizeSettledTransaction({
-            txRef: txQuery.docs[0].ref,
-            providerStatus: verified.status,
-            paidAmountMajor: verified.amountMajor,
-            paidCurrency: verified.currency,
-            channel: verified.channel,
-            providerReference: verified.providerReference,
-            actorRole: 'Webhook',
-          });
+          try {
+            await finalizeSettledTransaction({
+              txRef: txQuery.docs[0].ref,
+              providerStatus: verified.status,
+              paidAmountMajor: verified.amountMajor,
+              paidCurrency: verified.currency,
+              channel: verified.channel,
+              providerReference: verified.providerReference,
+              actorRole: 'Webhook',
+            });
+          } catch (settlementErr) {
+            if (settlementErr instanceof functions.https.HttpsError && settlementErr.code === 'failed-precondition') {
+              const subId = String(txQuery.docs[0].get('subscriptionId') || '');
+              if (subId) {
+                const subRef = db.collection('subscriptions').doc(subId);
+                const subSnap = await subRef.get();
+                if (subSnap.exists && subSnap.get('status') === 'Active') {
+                  const wsId = String(subSnap.get('workspaceId') || '');
+                  await subRef.update({
+                    status: 'Past Due',
+                    lastPaymentError: settlementErr.message,
+                    updatedAt: new Date().toISOString(),
+                  });
+                  if (wsId) {
+                    await syncWorkspaceEntitlementsFromDb(wsId);
+                  }
+                }
+              }
+            } else {
+              throw settlementErr;
+            }
+          }
         }
       }
 

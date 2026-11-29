@@ -21,6 +21,11 @@ import { useApp } from '../../context/AppContext';
 import { db, functions } from '../../lib/firebase';
 import { ClientProfile, ClientProject, Workspace } from '../../types';
 import { normalizeAccountType } from '../../lib/accountNormalization';
+import {
+  ARTIST_GENRES,
+  BRAND_INDUSTRY_VERTICALS,
+  getWorkspaceSpecializationSummary,
+} from '../../lib/industryTaxonomy';
 import { Modal } from '../common/Modal';
 
 interface Props {
@@ -109,6 +114,7 @@ export const ClientsDirectory: React.FC<Props> = ({
   const [accountTypeFilter, setAccountTypeFilter] = useState<string>('All');
   const [accountStatusFilter, setAccountStatusFilter] = useState<string>('All');
   const [onboardingFilter, setOnboardingFilter] = useState<string>('All');
+  const [specializationFilter, setSpecializationFilter] = useState<string>('All');
 
   const [selectedUid, setSelectedUid] = useState<string | null>(initialSelectedUid || null);
 
@@ -345,15 +351,21 @@ export const ClientsDirectory: React.FC<Props> = ({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const specQ = specializationFilter.trim().toLowerCase();
     return departmentClients.filter(c => {
       const ws = resolveWorkspace(c);
+      const isArtistWs = normalizeAccountType(c.accountType || c.rawLegacyAccountType) === 'Artist';
+      const spec = getWorkspaceSpecializationSummary({ isArtist: isArtistWs, workspace: ws });
+      const specHay = `${spec.primaryLabel} ${spec.roleOrTypeLabel} ${spec.secondaryLabels.join(' ')} ${spec.stageLabel}`.toLowerCase();
+
       const matchesSearch =
         !q ||
         c.displayName.toLowerCase().includes(q) ||
         c.email.toLowerCase().includes(q) ||
         c.organizationName.toLowerCase().includes(q) ||
         c.uid.toLowerCase().includes(q) ||
-        (ws?.name || '').toLowerCase().includes(q);
+        (ws?.name || '').toLowerCase().includes(q) ||
+        specHay.includes(q);
 
       const matchesType =
         Boolean(lockedDepartment) ||
@@ -366,8 +378,12 @@ export const ClientsDirectory: React.FC<Props> = ({
         onboardingFilter === 'All' ||
         (onboardingFilter === 'Completed' && c.onboardingComplete) ||
         (onboardingFilter === 'Incomplete' && !c.onboardingComplete);
+      const matchesSpec =
+        specializationFilter === 'All' ||
+        spec.primaryLabel.toLowerCase() === specQ ||
+        spec.allTagsLower.some(tag => tag.includes(specQ));
 
-      return matchesSearch && matchesType && matchesAccountStatus && matchesOnboarding;
+      return matchesSearch && matchesType && matchesAccountStatus && matchesOnboarding && matchesSpec;
     });
   }, [
     departmentClients,
@@ -376,6 +392,7 @@ export const ClientsDirectory: React.FC<Props> = ({
     accountTypeFilter,
     accountStatusFilter,
     onboardingFilter,
+    specializationFilter,
     workspaceMapById,
     workspaceMapByOwner,
   ]);
@@ -384,13 +401,15 @@ export const ClientsDirectory: React.FC<Props> = ({
     Boolean(search.trim()) ||
     accountTypeFilter !== 'All' ||
     accountStatusFilter !== 'All' ||
-    onboardingFilter !== 'All';
+    onboardingFilter !== 'All' ||
+    specializationFilter !== 'All';
 
   const clearFilters = () => {
     setSearch('');
     setAccountTypeFilter('All');
     setAccountStatusFilter('All');
     setOnboardingFilter('All');
+    setSpecializationFilter('All');
   };
 
   const openEdit = (client: ClientProfile) => {
@@ -601,7 +620,7 @@ export const ClientsDirectory: React.FC<Props> = ({
       {/* Search & Multi-Facet Filter Bar */}
       <div className="border border-[#1A1A1A] bg-[#0C0C0C] p-3.5 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="relative md:col-span-5">
+          <div className="relative md:col-span-3">
             <Search
               size={14}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500"
@@ -610,7 +629,7 @@ export const ClientsDirectory: React.FC<Props> = ({
               type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search name, email, organization, or workspace…"
+              placeholder="Search name, email, genre, industry…"
               aria-label="Search clients"
               className="w-full bg-[#121212] border border-[#242424] text-white pl-9 pr-3 py-2 text-xs placeholder-neutral-500 focus:border-[#FF1E1E] focus:outline-none"
             />
@@ -633,6 +652,31 @@ export const ClientsDirectory: React.FC<Props> = ({
                 <option value="Brand">Brand</option>
               </select>
             )}
+          </div>
+
+          <div className="md:col-span-2">
+            <select
+              aria-label="Filter by specialization"
+              value={specializationFilter}
+              onChange={e => setSpecializationFilter(e.target.value)}
+              className="w-full bg-[#121212] border border-[#242424] text-white px-3 py-2 text-xs focus:border-[#FF1E1E] focus:outline-none"
+            >
+              <option value="All">All Specializations</option>
+              {lockedDepartment !== 'Brand' && (
+                <optgroup label="Artist Genres">
+                  {ARTIST_GENRES.map(g => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
+                </optgroup>
+              )}
+              {lockedDepartment !== 'Artist' && (
+                <optgroup label="Brand Verticals">
+                  {BRAND_INDUSTRY_VERTICALS.map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
           </div>
 
           <div className="md:col-span-2">
@@ -709,6 +753,10 @@ export const ClientsDirectory: React.FC<Props> = ({
                 {filtered.map(c => {
                   const status = normalizeStatus(c.status);
                   const ws = resolveWorkspace(c);
+                  const spec = getWorkspaceSpecializationSummary({
+                    isArtist: normalizeAccountType(c.accountType || c.rawLegacyAccountType) === 'Artist',
+                    workspace: ws,
+                  });
                   const isSelected = selectedUid === c.uid;
                   return (
                     <tr
@@ -727,9 +775,12 @@ export const ClientsDirectory: React.FC<Props> = ({
                         </div>
                       </td>
                       <td className="px-3 py-3 text-neutral-300 whitespace-nowrap">
-                        {c.accountType}
+                        <div>{c.accountType}</div>
+                        <div className="text-[10px] font-mono text-neutral-400 truncate max-w-[160px]">
+                          {spec.primaryLabel}
+                        </div>
                         {c.rawLegacyAccountType && (
-                          <span className="ml-1.5 text-[10px] font-mono text-neutral-500">
+                          <span className="block text-[10px] font-mono text-neutral-500">
                             (legacy: {c.rawLegacyAccountType})
                           </span>
                         )}
@@ -741,8 +792,8 @@ export const ClientsDirectory: React.FC<Props> = ({
                         {ws ? (
                           <div className="min-w-0">
                             <span className="block text-neutral-200 truncate">{ws.name}</span>
-                            <span className="block text-[10px] font-mono text-neutral-500">
-                              {ws.status || 'Active'}
+                            <span className="block text-[10px] font-mono text-neutral-500 truncate">
+                              {ws.status || 'Active'}{spec.roleOrTypeLabel ? ` · ${spec.roleOrTypeLabel}` : ''}
                             </span>
                           </div>
                         ) : (
@@ -1018,7 +1069,10 @@ export const ClientsDirectory: React.FC<Props> = ({
                       {selectedWorkspace.name}
                     </span>
                     <span className="font-mono text-[10px] text-neutral-400 shrink-0">
-                      {selectedWorkspace.type}
+                      {selectedWorkspace.type} · {getWorkspaceSpecializationSummary({
+                        isArtist: normalizeAccountType(selectedClient.accountType || selectedClient.rawLegacyAccountType) === 'Artist',
+                        workspace: selectedWorkspace,
+                      }).primaryLabel}
                     </span>
                   </div>
                   {(selectedWorkspace.brand?.tagline || selectedWorkspace.description) && (

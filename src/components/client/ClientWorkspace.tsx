@@ -15,6 +15,7 @@ import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage
 import {
   Activity,
   Archive,
+  Bot,
   Briefcase,
   CheckCircle2,
   CreditCard,
@@ -58,12 +59,15 @@ import {
   ServicePackage,
   Workspace,
 } from '../../types';
-import type { CreativeStarterParams } from '../../types/creativeProduction';
 import { useApp } from '../../context/AppContext';
 import { db, functions, storage } from '../../lib/firebase';
 import { deriveClientInvoiceStatus, formatMoney } from '../../lib/financeDocuments';
 import { ensureClientWorkspace, resolveClientProjectWorkspaceId } from '../../lib/clientWorkspace';
-import { isSubscriptionStatusEntitled } from '../../lib/subscriptions';
+import {
+  computeCreativeDepartmentUsageSummary,
+  estimateProductionRequestCreditCost,
+  isSubscriptionStatusEntitled,
+} from '../../lib/subscriptions';
 import { defaultCategoryForAudience } from '../../lib/productionCategories';
 import { isInternalStoragePath } from '../../lib/productionPromotion';
 import keedohubMarkTransparent from '../../assets/images/keedohub_mark_transparent.png';
@@ -85,6 +89,10 @@ import {
   resolveClientExperience,
   validatePersonalAccountUpdate,
 } from '../../lib/clientOS';
+import {
+  getDynamicBriefSchema,
+  getWorkspaceSpecializationSummary,
+} from '../../lib/industryTaxonomy';
 import { normalizeAccountType } from '../../lib/accountNormalization';
 import {
   splitCurrentAndArchivedDrops,
@@ -106,6 +114,7 @@ import { verifyCheckoutTransaction } from '../../lib/subscriptions';
 import { WorkspaceHome } from './WorkspaceHome';
 import { WorkspaceStudioHub } from './WorkspaceStudioHub';
 import { WorkspaceSearchModal } from './WorkspaceSearchModal';
+import { CreativeConcierge } from './CreativeConcierge';
 
 const STAGE_ORDER = [
   'New Request',
@@ -128,6 +137,7 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 const TAB_ICONS: Record<ClientTab, React.ComponentType<{ size?: number; className?: string }>> = {
   overview: Sparkles,
+  concierge: Bot,
   'creative-hub': Package,
   studio: Wand2,
   projects: FolderKanban,
@@ -207,6 +217,7 @@ export const ClientWorkspace: React.FC = () => {
   const [requestLinkedProductId, setRequestLinkedProductId] = useState('');
   const [requestLinkedProductTitle, setRequestLinkedProductTitle] = useState('');
   const [requestLinkedReleaseId, setRequestLinkedReleaseId] = useState('');
+  const [industryBriefAnswers, setIndustryBriefAnswers] = useState<Record<string, string>>({});
   const [requestSubmitting, setRequestSubmitting] = useState(false);
   const [requestReplyByProject, setRequestReplyByProject] = useState<Record<string, string>>({});
   const [replySubmittingId, setReplySubmittingId] = useState('');
@@ -218,7 +229,7 @@ export const ClientWorkspace: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ClientProject | null>(null);
   const [archivedProjectIds, setArchivedProjectIds] = useState<string[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [pendingStudioStarter, setPendingStudioStarter] = useState<CreativeStarterParams | null>(null);
+  const [conciergeTargetProductId, setConciergeTargetProductId] = useState('');
 
   // Connected Phase 4 Resource Ecosystem & Studio Package Entitlements
   const [activeServices, setActiveServices] = useState<ServicePackage[]>([]);
@@ -1194,6 +1205,27 @@ export const ClientWorkspace: React.FC = () => {
     ];
   }, [experience.isArtist, requestCategory]);
 
+  const specializationSummary = useMemo(
+    () =>
+      getWorkspaceSpecializationSummary({
+        isArtist: experience.isArtist,
+        workspace: activeWorkspace,
+      }),
+    [experience.isArtist, activeWorkspace],
+  );
+
+  const dynamicBriefSchema = useMemo(
+    () =>
+      getDynamicBriefSchema({
+        isArtist: experience.isArtist,
+        category: requestCategory,
+        primarySpecialization: specializationSummary.primaryLabel,
+        secondarySpecializations: specializationSummary.secondaryLabels,
+        roles: specializationSummary.roleOrTypeLabel ? [specializationSummary.roleOrTypeLabel] : [],
+      }),
+    [experience.isArtist, requestCategory, specializationSummary],
+  );
+
   const openRequestModal = (prefill?: Partial<ProductionRequestPrefill>) => {
     setRequestSuccessSummary(null);
     setError('');
@@ -1214,6 +1246,7 @@ export const ClientWorkspace: React.FC = () => {
     setRequestLinkedProductId(prefill?.linkedProductId || '');
     setRequestLinkedProductTitle(prefill?.linkedProductTitle || '');
     setRequestLinkedReleaseId(prefill?.linkedReleaseId || '');
+    setIndustryBriefAnswers({});
     setRequestFiles([]);
     setRequestOpen(true);
   };
@@ -1271,6 +1304,19 @@ export const ClientWorkspace: React.FC = () => {
         attachments.push({ fileName: file.name.slice(0, 120), storagePath, fileType: file.type, fileSize: file.size });
       }
       const linkedRelease = studioReleases.find(r => r.id === requestLinkedReleaseId);
+      const formattedIndustryAnswers: Array<{ label: string; value: string }> = [];
+      for (const field of dynamicBriefSchema.fields) {
+        const val = (industryBriefAnswers[field.id] || '').trim();
+        if (val) formattedIndustryAnswers.push({ label: field.label, value: val });
+      }
+      const specializationContextLabel = [
+        specializationSummary.primaryLabel,
+        specializationSummary.roleOrTypeLabel,
+        ...specializationSummary.secondaryLabels.slice(0, 2),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
       const requestBrief = formatDynamicRequestBrief({
         workspaceName: activeWorkspace?.name || clientProfile?.organizationName || 'Client workspace',
         workspaceType: normalizeAccountType(clientProfile?.accountType || activeWorkspace?.type),
@@ -1284,6 +1330,8 @@ export const ClientWorkspace: React.FC = () => {
         packagingSpec: requestPackagingSpec,
         linkedProductTitle: requestLinkedProductTitle || (requestLinkedProductId ? `Product ${requestLinkedProductId}` : undefined),
         linkedReleaseTitle: linkedRelease ? `${linkedRelease.title} (${linkedRelease.type})` : undefined,
+        specializationContext: specializationContextLabel,
+        industryBriefAnswers: formattedIndustryAnswers,
       });
       await callable({
         title: requestTitle.trim(),
@@ -1291,6 +1339,7 @@ export const ClientWorkspace: React.FC = () => {
         category: requestCategory,
         dueDate: requestDueDate,
         priority: 'Normal',
+        deliverableCount: Math.max(1, requestDeliverableTypes.length),
         workspaceId: activeWorkspace?.id,
         attachments,
       });
@@ -1311,6 +1360,7 @@ export const ClientWorkspace: React.FC = () => {
       setRequestLinkedProductId('');
       setRequestLinkedProductTitle('');
       setRequestLinkedReleaseId('');
+      setIndustryBriefAnswers({});
       setRequestFiles([]);
       setRequestDueDate('');
     } catch (err) {
@@ -1515,105 +1565,6 @@ export const ClientWorkspace: React.FC = () => {
     } finally {
       setSendingResetEmail(false);
     }
-  };
-
-  const launchStudioWithStarter = (starter: CreativeStarterParams) => {
-    setSelectedProject(null);
-    setPendingStudioStarter(starter);
-    selectTab('studio');
-  };
-
-  const handleStudioSaveToAssetLibrary = async (params: {
-    blob: Blob;
-    fileName: string;
-    category: string;
-    releaseId?: string;
-    projectId?: string;
-  }) => {
-    if (!activeWorkspace || !firebaseUser) return;
-    const assetId = crypto.randomUUID();
-    const safeName = params.fileName.replace(/[^a-zA-Z0-9._-]/g, '_') || 'studio-master.png';
-    const storagePath = `workspaces/${activeWorkspace.id}/assets/${assetId}/${safeName}`;
-    const uploaded = await uploadBytes(ref(storage, storagePath), params.blob, {
-      contentType: params.blob.type || 'image/png',
-    });
-    const downloadUrl = await getDownloadURL(uploaded.ref);
-    const bytes = params.blob.size;
-    const sizeLabel = bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    await setDoc(doc(db, 'workspaces', activeWorkspace.id, 'brandAssets', assetId), {
-      id: assetId,
-      workspaceId: activeWorkspace.id,
-      name: params.fileName,
-      category: params.category,
-      mimeType: params.blob.type || 'image/png',
-      fileType: 'PNG',
-      fileSize: sizeLabel,
-      fileSizeBytes: bytes,
-      storagePath,
-      downloadUrl,
-      version: '1.0',
-      status: 'Draft',
-      dimensions: '',
-      usageRules: '',
-      isVector: false,
-      releaseId: params.releaseId || '',
-      projectId: params.projectId || '',
-      description: 'Created in Creative Studio & Production Engine',
-      isInternal: false,
-      uploadedAt: new Date().toISOString(),
-      uploadedBy: firebaseUser.uid,
-    });
-  };
-
-  const handleStudioAttachToRelease = async (releaseId: string, artworkBlob: Blob) => {
-    if (!activeWorkspace || !firebaseUser || !releaseId) return;
-    const assetId = crypto.randomUUID();
-    const storagePath = `workspaces/${activeWorkspace.id}/assets/${assetId}/release-cover-${Date.now()}.png`;
-    const uploaded = await uploadBytes(ref(storage, storagePath), artworkBlob, {
-      contentType: artworkBlob.type || 'image/png',
-    });
-    const downloadUrl = await getDownloadURL(uploaded.ref);
-    const now = new Date().toISOString();
-    const bytes = artworkBlob.size;
-    const sizeLabel = bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    await setDoc(doc(db, 'workspaces', activeWorkspace.id, 'brandAssets', assetId), {
-      id: assetId,
-      workspaceId: activeWorkspace.id,
-      name: `release-cover-${releaseId.slice(0, 8)}.png`,
-      category: 'Artwork',
-      mimeType: 'image/png',
-      fileType: 'PNG',
-      fileSize: sizeLabel,
-      fileSizeBytes: bytes,
-      storagePath,
-      downloadUrl,
-      version: '1.0',
-      status: 'Approved',
-      dimensions: '3000x3000',
-      usageRules: '',
-      isVector: false,
-      releaseId,
-      projectId: '',
-      description: 'Master release cover generated in Artist Studio',
-      isInternal: false,
-      uploadedAt: now,
-      uploadedBy: firebaseUser.uid,
-    });
-    await updateDoc(doc(db, 'workspaces', activeWorkspace.id, 'releases', releaseId), {
-      artworkPath: storagePath,
-      artworkUrl: downloadUrl,
-      updatedAt: now,
-    });
-  };
-
-  const handleStudioAttachToProject = async (projectId: string, deliverableBlob: Blob) => {
-    if (!activeWorkspace || !firebaseUser || !projectId) return;
-    await handleStudioSaveToAssetLibrary({
-      blob: deliverableBlob,
-      fileName: `project-${projectId.slice(0, 8)}-studio-master-${Date.now()}.png`,
-      category: experience.isArtist ? 'Promotional' : 'Campaigns',
-      projectId,
-    });
   };
 
   if (contextClientProfile?.status === 'Suspended') {
@@ -1858,7 +1809,6 @@ export const ClientWorkspace: React.FC = () => {
       onSelectTab={selectTab}
       onOpenRequestModal={openRequestModal}
       onSelectProject={project => setSelectedProject(project)}
-      onOpenInStudio={launchStudioWithStarter}
     />
   );
 
@@ -1952,25 +1902,14 @@ export const ClientWorkspace: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() =>
-                      launchStudioWithStarter({
-                        source: 'request',
-                        toolId: experience.isArtist ? 'release-artwork-studio' : 'product-ad-designer',
-                        title: `${project.title} — Brief Execution`,
-                        linkedRequestId: project.id,
-                        linkedProjectId: project.id,
-                        linkedProjectTitle: project.title,
-                        prefillDesign: {
-                          headline: project.title.toUpperCase(),
-                          subtitle: project.description,
-                          genreOrCategory: project.category,
-                        },
-                      })
-                    }
-                    className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/50 bg-[#1B0C0C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#FF1E1E] whitespace-nowrap transition-colors"
+                    onClick={() => {
+                      setSelectedProject(project);
+                      selectTab('studio');
+                    }}
+                    className="inline-flex items-center gap-1 rounded border border-[#2C2C2C] bg-[#141414] px-3 py-1.5 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap transition-colors"
                   >
-                    <Wand2 size={12} />
-                    <span>Open in Studio</span>
+                    <Wand2 size={12} className="text-[#FF1E1E]" />
+                    <span>Track in Studio Desk</span>
                   </button>
                   {project.requestStatus === 'Accepted' && (
                     <button
@@ -2440,14 +2379,29 @@ export const ClientWorkspace: React.FC = () => {
             </div>
           )}
 
-          {activeTab === 'creative-hub' ? (
+          {activeTab === 'concierge' ? (
+            <CreativeConcierge
+              workspace={activeWorkspace}
+              clientProfile={clientProfile}
+              experience={experience}
+              releases={studioReleases}
+              publishedProducts={publishedProducts}
+              onNavigateSection={target => selectTab(target)}
+              onOpenCreativeHubProduct={productId => {
+                setConciergeTargetProductId(productId);
+                selectTab('creative-hub');
+              }}
+              onOpenRequestModal={prefill => openRequestModal(prefill)}
+            />
+          ) : activeTab === 'creative-hub' ? (
             <ClientCreativeHub
               workspace={activeWorkspace}
               clientProfile={clientProfile}
               experience={experience}
+              initialSelectedProductId={conciergeTargetProductId}
+              onConsumeInitialProductId={() => setConciergeTargetProductId('')}
               onRequestProduction={prefill => openRequestModal(prefill)}
               onNavigateSection={target => selectTab(target)}
-              onOpenInStudio={launchStudioWithStarter}
             />
           ) : activeTab === 'billing' ? (
             <ClientBillingCenter
@@ -2455,6 +2409,7 @@ export const ClientWorkspace: React.FC = () => {
               experience={experience}
               invoices={invoices}
               onNavigateTab={target => selectTab(target)}
+              onOpenRequestModal={() => openRequestModal()}
             />
           ) : activeTab === 'studio' ? (
             <WorkspaceStudioHub
@@ -2469,13 +2424,8 @@ export const ClientWorkspace: React.FC = () => {
               contentItems={studioContentItems}
               assets={studioAssets}
               documents={studioDocuments}
-              initialStarter={pendingStudioStarter}
-              onConsumeInitialStarter={() => setPendingStudioStarter(null)}
               onNavigateSection={target => selectTab(target)}
               onRequestProduction={prefill => openRequestModal(prefill)}
-              onSaveToAssetLibrary={handleStudioSaveToAssetLibrary}
-              onAttachToRelease={handleStudioAttachToRelease}
-              onAttachToProject={handleStudioAttachToProject}
             />
           ) : isStudioSection ? (
             <ClientStudio
@@ -2501,7 +2451,6 @@ export const ClientWorkspace: React.FC = () => {
               isArtistOverride={experience.isArtist}
               onNavigateSection={target => selectTab(target)}
               onRequestProduction={prefill => openRequestModal(prefill)}
-              onOpenInStudio={launchStudioWithStarter}
               onPayInvoice={invoice => setInvoiceCheckoutTarget({ mode: 'invoice', invoice })}
             />
           ) : activeTab === 'overview' ? (
@@ -3226,6 +3175,87 @@ export const ClientWorkspace: React.FC = () => {
                   Close
                 </button>
               </div>
+              {(() => {
+                const quota = computeCreativeDepartmentUsageSummary(null, activeWorkspace);
+                const estCost = estimateProductionRequestCreditCost(
+                  requestCategory,
+                  Math.max(1, requestDeliverableTypes.length),
+                );
+                const totalReqAvail = (quota.requestsRemaining ?? 0) + quota.extraRequestsRemaining;
+                const totalCredAvail = (quota.creditsRemaining ?? 0) + quota.extraCreditsRemaining;
+                const blockedSubStatus = ['Past Due', 'Suspended', 'Failed'].includes(
+                  activeWorkspace?.activeSubscriptionStatus || '',
+                );
+                const quotaExhausted =
+                  quota.hasSubscription &&
+                  !quota.isUnlimitedRequests &&
+                  (quota.requestsRemaining ?? 0) <= 0 &&
+                  quota.extraRequestsRemaining <= 0;
+                const creditShort =
+                  quota.hasSubscription &&
+                  !quota.isUnlimitedCredits &&
+                  totalCredAvail < estCost;
+                if (!quota.hasSubscription && quota.extraRequestsRemaining <= 0 && !blockedSubStatus) {
+                  return null;
+                }
+                return (
+                  <div
+                    className={`border px-3 py-2.5 text-[11px] space-y-2 ${
+                      blockedSubStatus || quotaExhausted || creditShort
+                        ? 'border-red-900/60 bg-red-950/20 text-red-200'
+                        : 'border-[#252525] bg-[#121212] text-neutral-300'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono tabular-nums">
+                      <span>
+                        Allowance:{' '}
+                        <strong className="text-white">
+                          {quota.isUnlimitedRequests ? 'Unlimited' : `${totalReqAvail} req`}
+                        </strong>{' '}
+                        · Credits:{' '}
+                        <strong className="text-white">
+                          {quota.isUnlimitedCredits ? 'Unlimited' : totalCredAvail}
+                        </strong>{' '}
+                        · {quota.requestPriority} queue
+                      </span>
+                      <span className="text-amber-300">Est. brief cost: {estCost} cr</span>
+                    </div>
+                    {(blockedSubStatus || quotaExhausted || creditShort) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-red-900/40">
+                        <span>
+                          {blockedSubStatus
+                            ? `Membership is ${activeWorkspace?.activeSubscriptionStatus}. Renew payment or purchase an extra request.`
+                            : 'Monthly allowance/credits reached. Purchase an additional paid production request or upgrade.'}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRequestOpen(false);
+                              setInvoiceCheckoutTarget({
+                                mode: 'extra_production_request',
+                              });
+                            }}
+                            className="bg-[#FF1E1E] hover:bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white whitespace-nowrap"
+                          >
+                            Buy Extra Request
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRequestOpen(false);
+                              selectTab('billing');
+                            }}
+                            className="border border-[#333] bg-[#141414] px-2.5 py-1 text-[11px] text-white whitespace-nowrap"
+                          >
+                            Membership &amp; Billing
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
               <input
                 value={requestTitle}
                 onChange={event => setRequestTitle(event.target.value)}
@@ -3330,6 +3360,59 @@ export const ClientWorkspace: React.FC = () => {
                   className="mt-1 w-full rounded border border-[#2C2C2C] bg-[#161616] px-2.5 py-1.5 text-xs text-white"
                 />
               </div>
+
+              {dynamicBriefSchema.fields.length > 0 && (
+                <div className="border border-[#242424] bg-[#101010] p-3 space-y-2.5">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#FF1E1E]">
+                      {dynamicBriefSchema.title}
+                    </p>
+                    <p className="text-[11px] text-neutral-400">{dynamicBriefSchema.subtitle}</p>
+                  </div>
+                  <div className="grid gap-2.5">
+                    {dynamicBriefSchema.fields.map(field => (
+                      <label key={field.id} className="block space-y-1">
+                        <span className="block text-[11px] font-medium text-neutral-300">{field.label}</span>
+                        {field.type === 'select' ? (
+                          <select
+                            value={industryBriefAnswers[field.id] || ''}
+                            onChange={e =>
+                              setIndustryBriefAnswers(prev => ({ ...prev, [field.id]: e.target.value }))
+                            }
+                            className="w-full rounded border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
+                          >
+                            <option value="">{field.placeholder}</option>
+                            {(field.options || []).map(opt => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        ) : field.type === 'textarea' ? (
+                          <textarea
+                            rows={2}
+                            value={industryBriefAnswers[field.id] || ''}
+                            onChange={e =>
+                              setIndustryBriefAnswers(prev => ({ ...prev, [field.id]: e.target.value }))
+                            }
+                            placeholder={field.placeholder}
+                            className="w-full rounded border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
+                          />
+                        ) : (
+                          <input
+                            value={industryBriefAnswers[field.id] || ''}
+                            onChange={e =>
+                              setIndustryBriefAnswers(prev => ({ ...prev, [field.id]: e.target.value }))
+                            }
+                            placeholder={field.placeholder}
+                            className="w-full rounded border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
+                          />
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <textarea
                 value={requestDescription}
@@ -3457,24 +3540,14 @@ export const ClientWorkspace: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() =>
-                      launchStudioWithStarter({
-                        source: 'project',
-                        toolId: experience.isArtist ? 'release-artwork-studio' : 'product-ad-designer',
-                        title: `${selectedProject.title} — Studio Master`,
-                        linkedProjectId: selectedProject.id,
-                        linkedProjectTitle: selectedProject.title,
-                        prefillDesign: {
-                          headline: selectedProject.title.toUpperCase(),
-                          subtitle: selectedProject.description,
-                          genreOrCategory: selectedProject.category,
-                        },
-                      })
-                    }
+                    onClick={() => {
+                      setSelectedProject(null);
+                      selectTab('deliverables');
+                    }}
                     className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
                   >
-                    <Wand2 size={12} />
-                    <span>Open in Studio</span>
+                    <FileCheck2 size={12} />
+                    <span>View Deliverables</span>
                   </button>
                   <button
                     type="button"

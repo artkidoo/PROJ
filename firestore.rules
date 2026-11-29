@@ -146,7 +146,9 @@ service cloud.firestore {
           'progress', 'startDate', 'expectedDeliveryDate', 'createdAt',
           'updatedAt', 'stage', 'priority', 'deliveredAt', 'workspaceId',
           'requestStatus', 'adminMessage', 'requestHistory', 'requestAttachments',
-          'requestAttachmentsOwnerUid', 'requestAttachmentsWorkspaceId'
+          'requestAttachmentsOwnerUid', 'requestAttachmentsWorkspaceId',
+          'subscriptionId', 'billingSource', 'creditsCharged', 'department',
+          'assignedTo', 'assignedToUid'
         ]) &&
         data.id == projectId &&
         validProjectAssignment(data) &&
@@ -169,8 +171,17 @@ service cloud.firestore {
         (!data.keys().hasAny(['stage']) ||
           data.stage in [
             'New Request', 'Brief Approved', 'In Production', 'Internal QA',
-            'Client Review', 'Revision Required', 'Ready for Delivery', 'Delivered'
+            'Client Review', 'Revision Required', 'Ready for Delivery', 'Delivered',
+            'Submitted', 'Brief clarification required', 'Awaiting approval',
+            'Approved for production', 'Queued', 'Assigned', 'In production',
+            'Internal review', 'Client review', 'Revision requested',
+            'Revision in production', 'Approved', 'Ready for delivery',
+            'Completed', 'Cancelled'
           ]) &&
+        (!data.keys().hasAny(['assignedTo']) ||
+          (data.assignedTo is string && data.assignedTo.size() <= 160)) &&
+        (!data.keys().hasAny(['assignedToUid']) ||
+          (data.assignedToUid is string && data.assignedToUid.size() <= 128)) &&
         (!data.keys().hasAny(['priority']) ||
           data.priority in ['Low', 'Medium', 'Normal', 'High', 'Urgent']) &&
         (!data.keys().hasAny(['deliveredAt']) || data.deliveredAt is string) &&
@@ -185,7 +196,15 @@ service cloud.firestore {
         (!data.keys().hasAny(['requestAttachmentsOwnerUid']) ||
           data.requestAttachmentsOwnerUid == data.clientUid) &&
         (!data.keys().hasAny(['requestAttachmentsWorkspaceId']) ||
-          data.requestAttachmentsWorkspaceId == data.workspaceId);
+          data.requestAttachmentsWorkspaceId == data.workspaceId) &&
+        (!data.keys().hasAny(['subscriptionId']) ||
+          (data.subscriptionId is string && data.subscriptionId.size() <= 128)) &&
+        (!data.keys().hasAny(['billingSource']) ||
+          data.billingSource in ['subscription_allowance', 'paid_addon', 'standard_quote']) &&
+        (!data.keys().hasAny(['creditsCharged']) ||
+          (data.creditsCharged is number && data.creditsCharged >= 0)) &&
+        (!data.keys().hasAny(['department']) ||
+          data.department in ['Artist', 'Brand']);
     }
 
     function validProductionTask(projectId, taskId, data) {
@@ -290,12 +309,14 @@ service cloud.firestore {
     }
 
     // Platform Settings (Admin-Only Access)
-    // All platform configuration writes MUST go through Cloud Functions
+    // Core payment & platform configuration writes MUST go through Cloud Functions
     // (assertActiveAdmin) to prevent privilege escalation.
-    // Direct client-side writes — including writes by admins — are DENIED.
+    // Launch validation documents (betaAccess, launchChecklist) remain restricted to verified platform admins.
     match /settings/{documentId} {
-      allow read: if isPlatformAdmin();
-      allow create, update, delete: if false;
+      allow read: if isPlatformAdmin() ||
+        (isSignedIn() && isWorkspaceAccountActive() && (documentId == 'concierge' || documentId == 'industryTaxonomy'));
+      allow create, update: if isPlatformAdmin() && documentId in ['betaAccess', 'launchChecklist', 'industryTaxonomy'];
+      allow delete: if false;
     }
     // Default Deny Everything
     match /{document=**} {
@@ -504,7 +525,7 @@ service cloud.firestore {
         (!data.keys().hasAny(['workspaceId']) || data.workspaceId == workspaceId) &&
         (!data.keys().hasAny(['library']) || data.library in ['artist', 'brand']) &&
         (!data.keys().hasAny(['status']) ||
-          data.status in ['Draft', 'Under Review', 'Approved', 'Issued', 'Archived', 'Cancelled']) &&
+          data.status in ['Draft', 'Under Review', 'Archived', 'Cancelled']) &&
         (!data.keys().hasAny(['bodyContent']) ||
           (data.bodyContent is string && data.bodyContent.size() <= 20000));
     }
@@ -523,11 +544,13 @@ service cloud.firestore {
           (isWorkspaceMember(workspaceId) &&
             !isCommercialDocumentType(resource.data.type) &&
             (!resource.data.keys().hasAny(['issuedByAdmin']) || resource.data.issuedByAdmin != true) &&
+            (!resource.data.keys().hasAny(['status']) || !(resource.data.status in ['Approved', 'Issued'])) &&
             isValidNonCommercialWorkspaceDocument(workspaceId, documentId, request.resource.data));
         allow delete: if isPlatformAdmin() ||
           (isWorkspaceMember(workspaceId) &&
             !isCommercialDocumentType(resource.data.type) &&
-            (!resource.data.keys().hasAny(['issuedByAdmin']) || resource.data.issuedByAdmin != true));
+            (!resource.data.keys().hasAny(['issuedByAdmin']) || resource.data.issuedByAdmin != true) &&
+            (!resource.data.keys().hasAny(['status']) || !(resource.data.status in ['Approved', 'Issued'])));
       }
       match /brandAssets/{assetId} {
         allow get: if isPlatformAdmin() ||
@@ -553,23 +576,25 @@ service cloud.firestore {
       match /campaignDesigns/{designId} { allow read, write: if isPlatformAdmin(); }
       match /studioProductions/{productionId} {
         allow read: if isPlatformAdmin() || isWorkspaceMember(workspaceId);
-        allow create, update: if isPlatformAdmin() ||
-          (isWorkspaceMember(workspaceId) &&
-            isValidId(productionId) &&
-            request.resource.data.workspaceId == workspaceId &&
-            request.resource.data.title is string &&
-            request.resource.data.title.size() > 0 &&
-            request.resource.data.title.size() <= 200 &&
-            request.resource.data.toolId is string &&
-            request.resource.data.toolId.size() > 0 &&
-            request.resource.data.toolId.size() <= 80 &&
-            request.resource.data.audience in ['Artist', 'Brand', 'Shared'] &&
-            request.resource.data.status in ['Draft', 'In Progress', 'Saved', 'Under Review', 'Approved', 'Completed', 'Archived']);
-        allow delete: if isPlatformAdmin() || isWorkspaceMember(workspaceId);
+        allow create, update, delete: if isPlatformAdmin();
       }
       match /services/{serviceId} {
         allow read: if isWorkspaceMember(workspaceId);
         allow write: if isWorkspaceOwner(workspaceId);
+      }
+      match /conciergeThreads/{threadId} {
+        // Strictly private to active workspace owners or active workspace members.
+        // Platform admins use privacy-safe operational telemetry (/conciergeUsageLogs) and do not browse private client chats.
+        allow get, list: if isSignedIn() &&
+          !isPlatformAdmin() &&
+          isWorkspaceAccountActive() &&
+          isWorkspaceOpen(workspaceId) && (
+            (exists(/databases/$(database)/documents/workspaces/$(workspaceId)) &&
+              get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid) ||
+            (exists(/databases/$(database)/documents/workspaces/$(workspaceId)/memberships/$(request.auth.uid)) &&
+              get(/databases/$(database)/documents/workspaces/$(workspaceId)/memberships/$(request.auth.uid)).data.status == 'Active')
+          );
+        allow write: if false; // Written exclusively by trusted Cloud Functions
       }
     }
 
@@ -767,6 +792,10 @@ service cloud.firestore {
           request.resource.data.clientVisible is bool &&
           request.resource.data.createdAt is string;
         allow update, delete: if false;
+      }
+
+      match /qcReviews/{qcId} {
+        allow read, write: if isProjectAdmin();
       }
     }
 
@@ -984,14 +1013,17 @@ service cloud.firestore {
     function validCreativeProduct(productId, data) {
       return data.keys().hasOnly([
           'id', 'title', 'slug', 'audience', 'productFamily', 'category', 'subcategory',
-          'resourceType', 'industryTag', 'summary', 'description', 'status', 'reviewStatus',
+          'resourceType', 'industryTag', 'industryTags', 'artistGenres', 'artistRoles',
+          'specializations', 'platforms', 'collectionTags', 'summary', 'description',
+          'status', 'reviewStatus',
           'accessType', 'assignedWorkspaceIds', 'includedPackageIds',
           'membershipTiers', 'priceUsd', 'isPurchasable', 'purchaseCurrency', 'purchasePrice',
           'pricesByCurrency', 'unlockedByDefault', 'instantStudioPackEligible',
           'linkedServiceCategory', 'version', 'supportedFormats', 'deliverablesSummary',
           'includedItems', 'dimensionSpecs', 'variationOptions', 'previewImageUrl',
           'previewStoragePath', 'previewAlt', 'previewGallery', 'files',
-          'linkedCanvasDesignId', 'linkedTemplateId', 'featured', 'dropIds',
+          'linkedCanvasDesignId', 'linkedTemplateId', 'packItems', 'licensingNotes',
+          'requestIntakeHint', 'documentSuiteKey', 'featured', 'dropIds',
           'viewCount', 'downloadCount', 'saveCount',
           'createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'createdByUid'
         ]) &&
@@ -1005,6 +1037,12 @@ service cloud.firestore {
         (!data.keys().hasAny(['subcategory']) || (data.subcategory is string && data.subcategory.size() <= 120)) &&
         (!data.keys().hasAny(['resourceType']) || (data.resourceType is string && data.resourceType.size() <= 60)) &&
         (!data.keys().hasAny(['industryTag']) || (data.industryTag is string && data.industryTag.size() <= 120)) &&
+        (!data.keys().hasAny(['industryTags']) || (data.industryTags is list && data.industryTags.size() <= 30)) &&
+        (!data.keys().hasAny(['artistGenres']) || (data.artistGenres is list && data.artistGenres.size() <= 30)) &&
+        (!data.keys().hasAny(['artistRoles']) || (data.artistRoles is list && data.artistRoles.size() <= 30)) &&
+        (!data.keys().hasAny(['specializations']) || (data.specializations is list && data.specializations.size() <= 30)) &&
+        (!data.keys().hasAny(['platforms']) || (data.platforms is list && data.platforms.size() <= 30)) &&
+        (!data.keys().hasAny(['collectionTags']) || (data.collectionTags is list && data.collectionTags.size() <= 30)) &&
         data.summary is string && data.summary.size() <= 600 &&
         data.description is string && data.description.size() <= 5000 &&
         data.status in ['Draft', 'Published', 'Archived'] &&
@@ -1041,6 +1079,10 @@ service cloud.firestore {
         data.supportedFormats is list && data.supportedFormats.size() <= 20 &&
         data.deliverablesSummary is list && data.deliverablesSummary.size() <= 30 &&
         (!data.keys().hasAny(['includedItems']) || (data.includedItems is list && data.includedItems.size() <= 40)) &&
+        (!data.keys().hasAny(['packItems']) || (data.packItems is list && data.packItems.size() <= 24)) &&
+        (!data.keys().hasAny(['licensingNotes']) || (data.licensingNotes is string && data.licensingNotes.size() <= 1500)) &&
+        (!data.keys().hasAny(['requestIntakeHint']) || (data.requestIntakeHint is string && data.requestIntakeHint.size() <= 1000)) &&
+        (!data.keys().hasAny(['documentSuiteKey']) || (data.documentSuiteKey is string && data.documentSuiteKey.size() <= 120)) &&
         data.dimensionSpecs is list && data.dimensionSpecs.size() <= 30 &&
         (!data.keys().hasAny(['variationOptions']) || (data.variationOptions is list && data.variationOptions.size() <= 20)) &&
         data.previewImageUrl is string && data.previewImageUrl.size() <= 2048 &&
@@ -1234,14 +1276,24 @@ service cloud.firestore {
     // Phase 7: Server-Governed Subscription Plans, Subscriptions, One-Time Purchases & Payment Transactions
     match /subscriptionPlans/{planId} {
       allow read: if isPlatformAdmin() || (
-        resource.data.status == 'Published' &&
-        resource.data.visibility != 'Hidden'
+        (!resource.data.keys().hasAny(['status']) || resource.data.status == 'Published') &&
+        (
+          !resource.data.keys().hasAny(['visibility']) ||
+          resource.data.visibility == 'Public' ||
+          (isWorkspaceAccountActive() && resource.data.visibility == 'Workspace Only')
+        )
       );
       allow create, update, delete: if false;
     }
 
     match /subscriptions/{subscriptionId} {
       allow get, list: if isPlatformAdmin() || (
+        isWorkspaceAccountActive() &&
+        resource.data.clientUid == request.auth.uid &&
+        resource.data.workspaceId is string &&
+        isWorkspaceOpen(resource.data.workspaceId)
+      );
+      allow get: if isPlatformAdmin() || (
         isWorkspaceAccountActive() &&
         resource.data.workspaceId is string &&
         isWorkspaceMember(resource.data.workspaceId)
@@ -1252,6 +1304,12 @@ service cloud.firestore {
     match /subscriptionEvents/{eventId} {
       allow get, list: if isPlatformAdmin() || (
         isWorkspaceAccountActive() &&
+        resource.data.clientUid == request.auth.uid &&
+        resource.data.workspaceId is string &&
+        isWorkspaceOpen(resource.data.workspaceId)
+      );
+      allow get: if isPlatformAdmin() || (
+        isWorkspaceAccountActive() &&
         resource.data.workspaceId is string &&
         isWorkspaceMember(resource.data.workspaceId)
       );
@@ -1261,6 +1319,12 @@ service cloud.firestore {
     match /paymentTransactions/{transactionId} {
       allow get, list: if isPlatformAdmin() || (
         isWorkspaceAccountActive() &&
+        resource.data.clientUid == request.auth.uid &&
+        resource.data.workspaceId is string &&
+        isWorkspaceOpen(resource.data.workspaceId)
+      );
+      allow get: if isPlatformAdmin() || (
+        isWorkspaceAccountActive() &&
         resource.data.workspaceId is string &&
         isWorkspaceMember(resource.data.workspaceId)
       );
@@ -1269,6 +1333,12 @@ service cloud.firestore {
 
     match /oneTimePurchases/{purchaseId} {
       allow get, list: if isPlatformAdmin() || (
+        isWorkspaceAccountActive() &&
+        resource.data.clientUid == request.auth.uid &&
+        resource.data.workspaceId is string &&
+        isWorkspaceOpen(resource.data.workspaceId)
+      );
+      allow get: if isPlatformAdmin() || (
         isWorkspaceAccountActive() &&
         resource.data.workspaceId is string &&
         isWorkspaceMember(resource.data.workspaceId)
@@ -1335,6 +1405,66 @@ service cloud.firestore {
         request.resource.data.url is string && request.resource.data.url.size() > 0 &&
         request.resource.data.storagePath is string;
       allow delete: if isPlatformAdmin() && isValidId(assetId);
+    }
+
+    function validCustomerFeedback(feedbackId, data) {
+      return isValidId(feedbackId) &&
+        data.keys().hasAll([
+          'clientUid', 'workspaceId', 'category', 'title', 'description',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientUid', 'workspaceId', 'workspaceName', 'accountType',
+          'category', 'rating', 'title', 'description',
+          'relatedProductId', 'relatedProductTitle',
+          'status', 'internalNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.clientUid is string &&
+        data.workspaceId is string && isValidId(data.workspaceId) &&
+        data.category in [
+          'Creative Resources', 'Pack Quality', 'Artist Experience',
+          'Brand Experience', 'Subscription Value', 'Production Services',
+          'Bugs & Performance', 'General Suggestions'
+        ] &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() > 0 && data.description.size() <= 5000 &&
+        data.status in ['Submitted', 'Reviewed', 'Planned', 'Resolved', 'Archived'] &&
+        (!data.keys().hasAny(['workspaceName']) || (data.workspaceName is string && data.workspaceName.size() <= 160)) &&
+        (!data.keys().hasAny(['accountType']) || data.accountType in ['Artist', 'Brand']) &&
+        (!data.keys().hasAny(['rating']) || (data.rating is number && data.rating >= 1 && data.rating <= 5)) &&
+        (!data.keys().hasAny(['relatedProductId']) || (data.relatedProductId is string && data.relatedProductId.size() <= 128)) &&
+        (!data.keys().hasAny(['relatedProductTitle']) || (data.relatedProductTitle is string && data.relatedProductTitle.size() <= 200)) &&
+        (!data.keys().hasAny(['internalNotes']) || (data.internalNotes is string && data.internalNotes.size() <= 5000)) &&
+        data.createdAt is string && data.updatedAt is string;
+    }
+
+    match /customerFeedback/{feedbackId} {
+      allow get, list: if isPlatformAdmin() || (
+        isWorkspaceAccountActive() &&
+        resource.data.clientUid == request.auth.uid
+      );
+      allow create: if isWorkspaceAccountActive() &&
+        validCustomerFeedback(feedbackId, request.resource.data) &&
+        request.resource.data.clientUid == request.auth.uid &&
+        request.resource.data.status == 'Submitted' &&
+        !request.resource.data.keys().hasAny(['internalNotes']) &&
+        isWorkspaceMember(request.resource.data.workspaceId);
+      allow update: if isPlatformAdmin() &&
+        validCustomerFeedback(feedbackId, request.resource.data) &&
+        request.resource.data.clientUid == resource.data.clientUid &&
+        request.resource.data.workspaceId == resource.data.workspaceId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isPlatformAdmin() && isValidId(feedbackId);
+    }
+
+    // AI Creative Concierge Operational Telemetry & Rate Limits (Trusted Cloud Functions Writes Only)
+    match /conciergeUsageLogs/{logId} {
+      allow get, list: if isPlatformAdmin();
+      allow write: if false;
+    }
+
+    match /conciergeRateLimits/{workspaceId} {
+      allow read, write: if false;
     }
   }
 }

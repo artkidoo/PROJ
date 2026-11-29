@@ -25,6 +25,7 @@ import {
   fetchPaymentSystemConfig,
   formatSubscriptionMoney,
   initializeCheckoutSession,
+  resolveExtraProductionRequestOffer,
   resolvePlanPriceForFrequency,
   resolveProductPurchaseTerms,
   verifyCheckoutTransaction,
@@ -39,10 +40,21 @@ export type CheckoutTarget =
       initialFrequency?: BillingFrequency;
     }
   | {
+      mode: 'subscription_renewal';
+      subscription: SubscriptionRecord;
+    }
+  | {
       mode: 'plan_change';
       subscription: SubscriptionRecord;
       targetPlan: SubscriptionPlan;
       initialFrequency?: BillingFrequency;
+    }
+  | {
+      mode: 'extra_production_request';
+      subscription?: SubscriptionRecord | null;
+      plan?: SubscriptionPlan | null;
+      initialQuantity?: number;
+      preferredCurrency?: CommercialCurrency;
     }
   | {
       mode: 'one_time_product';
@@ -91,6 +103,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const [selectedProvider, setSelectedProvider] = useState<PaymentProviderId>('paystack');
   const [selectedFrequency, setSelectedFrequency] = useState<BillingFrequency>('Monthly');
+  const [extraQuantity, setExtraQuantity] = useState<number>(1);
 
   const [initializing, setInitializing] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -105,6 +118,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setSession(null);
     setVerifyResult(null);
     setPlanChangeNotice('');
+    setExtraQuantity(
+      target.mode === 'extra_production_request'
+        ? Math.max(1, Math.min(10, Math.round(target.initialQuantity || 1)))
+        : 1,
+    );
 
     if (target.mode === 'subscription') {
       const availableFreqs: BillingFrequency[] =
@@ -124,6 +142,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           ? target.initialFrequency
           : availableFreqs[0],
       );
+    } else if (target.mode === 'subscription_renewal') {
+      setSelectedFrequency(target.subscription.billingFrequency || 'Monthly');
     }
 
     setConfigLoading(true);
@@ -156,20 +176,46 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       const pricing = resolvePlanPriceForFrequency(plan, selectedFrequency);
       const freqs =
         plan.billingFrequencies?.length > 0 ? plan.billingFrequencies : (['Monthly'] as BillingFrequency[]);
+      const reqLimit = plan.requestAllowancePerPeriod ?? 3;
+      const creditLimit = plan.productionCreditsPerPeriod ?? 60;
       return {
         title: `${plan.name} Membership`,
-        subtitle: `${plan.audience} · ${selectedFrequency} billing · ${plan.renewalBehavior}`,
+        subtitle: `${plan.audience} Creative Department · ${selectedFrequency} billing · ${plan.renewalBehavior}`,
         amount: pricing.amount,
         currency: pricing.currency,
         availableFrequencies: freqs,
         highlights: [
+          `${reqLimit < 0 ? 'Unlimited' : reqLimit} custom production requests & ${
+            creditLimit < 0 ? 'Unlimited' : creditLimit
+          } production credits per cycle (${plan.requestPriority || 'Standard'} priority)`,
           plan.downloadLimitPerPeriod < 0
             ? 'Unlimited creative resource downloads per billing cycle'
             : `${plan.downloadLimitPerPeriod} creative resource downloads per billing cycle`,
-          plan.trialDays > 0 ? `${plan.trialDays}-day introductory period included` : 'Immediate membership activation upon verified payment',
+          plan.turnaroundGuidance
+            ? `Turnaround SLA: ${plan.turnaroundGuidance}`
+            : 'Immediate Creative Department activation upon verified payment',
           plan.includedCategories?.length
             ? `Unlocks categories: ${plan.includedCategories.join(', ')}`
             : `${plan.includedProductIds?.length || 0} curated Creative Hub resources included`,
+        ],
+      };
+    }
+
+    if (target.mode === 'subscription_renewal') {
+      const sub = target.subscription;
+      const reqLimit = sub.requestAllowancePerPeriod ?? 3;
+      const creditLimit = sub.productionCreditsPerPeriod ?? 60;
+      return {
+        title: `Renew ${sub.planName}`,
+        subtitle: `Overdue / renewal settlement · ${sub.billingFrequency} billing cycle`,
+        amount: Number(sub.recurringAmount || 0),
+        currency: sub.currency,
+        availableFrequencies: [],
+        highlights: [
+          `Restores full Active status immediately and resets ${
+            reqLimit < 0 ? 'Unlimited' : reqLimit
+          } creative requests and ${creditLimit < 0 ? 'Unlimited' : creditLimit} credits.`,
+          'Clears outstanding failed-payment or grace-period holds upon verification.',
         ],
       };
     }
@@ -179,6 +225,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       const pricing = resolvePlanPriceForFrequency(plan, selectedFrequency);
       const freqs =
         plan.billingFrequencies?.length > 0 ? plan.billingFrequencies : (['Monthly'] as BillingFrequency[]);
+      const reqLimit = plan.requestAllowancePerPeriod ?? 3;
+      const creditLimit = plan.productionCreditsPerPeriod ?? 60;
       return {
         title: `Switch Plan to ${plan.name}`,
         subtitle: `Current: ${target.subscription.planName} -> Target: ${plan.name} (${selectedFrequency})`,
@@ -186,8 +234,38 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         currency: pricing.currency,
         availableFrequencies: freqs,
         highlights: [
+          `Target capacity: ${reqLimit < 0 ? 'Unlimited' : reqLimit} requests · ${
+            creditLimit < 0 ? 'Unlimited' : creditLimit
+          } production credits · ${plan.requestPriority || 'Standard'} queue.`,
           'Upgrades activate immediately once payment verification completes.',
           'Downgrades take effect cleanly at the end of your current paid billing period.',
+        ],
+      };
+    }
+
+    if (target.mode === 'extra_production_request') {
+      const currency = (target.preferredCurrency ||
+        target.subscription?.currency ||
+        config?.settings.defaultCurrency ||
+        'NGN') as CommercialCurrency;
+      const offer = resolveExtraProductionRequestOffer({
+        preferredCurrency: currency,
+        plan: target.plan,
+        settings: config?.settings,
+      });
+      const totalAmount = Number((offer.unitPrice * extraQuantity).toFixed(2));
+      const totalCreditsGranted = offer.creditsPerRequest * extraQuantity;
+      return {
+        title: `Additional Production Request${extraQuantity > 1 ? ` × ${extraQuantity}` : ''}`,
+        subtitle: `Instant overflow studio capacity · Server-verified pricing`,
+        amount: totalAmount,
+        currency: offer.currency,
+        availableFrequencies: [],
+        highlights: [
+          `Grants +${extraQuantity} paid production request${
+            extraQuantity > 1 ? 's' : ''
+          } and +${totalCreditsGranted} production credits to ${workspaceName}.`,
+          'Overflow balance never expires at cycle end and unlocks immediately on verified checkout.',
         ],
       };
     }
@@ -239,7 +317,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         'Verified settlement updates this invoice and issues an official receipt automatically.',
       ],
     };
-  }, [target, selectedFrequency, config?.settings.defaultCurrency]);
+  }, [target, selectedFrequency, extraQuantity, workspaceName, config?.settings]);
 
   if (!target || !summary) return null;
 
@@ -264,18 +342,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           provider: selectedProvider,
           callbackUrl,
         });
-        if (!res.requiresPayment || !res.checkout) {
+        if (!res.requiresPayment) {
           setPlanChangeNotice(res.message);
           onVerifiedSuccess?.({ message: res.message });
           return;
         }
-        setSession(res.checkout);
+        const checkoutResult =
+          res.checkout ||
+          (await initializeCheckoutSession({
+            workspaceId,
+            intentType: 'plan_change',
+            provider: selectedProvider,
+            planId: target.targetPlan.id,
+            subscriptionId: target.subscription.id,
+            billingFrequency: selectedFrequency,
+            callbackUrl,
+          }));
+        setSession(checkoutResult);
         try {
           window.sessionStorage.setItem(
             'keedohub_pending_checkout',
             JSON.stringify({
-              reference: res.checkout.reference,
-              provider: res.checkout.provider,
+              reference: checkoutResult.reference,
+              provider: checkoutResult.provider,
               workspaceId,
             }),
           );
@@ -291,6 +380,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         provider: selectedProvider,
         ...(target.mode === 'subscription'
           ? { planId: target.plan.id, billingFrequency: selectedFrequency }
+          : {}),
+        ...(target.mode === 'subscription_renewal'
+          ? { subscriptionId: target.subscription.id }
+          : {}),
+        ...(target.mode === 'extra_production_request'
+          ? { quantity: extraQuantity, currency: summary.currency }
           : {}),
         ...(target.mode === 'one_time_product' ? { productId: target.product.id } : {}),
         ...(target.mode === 'one_time_package' ? { packageId: target.pkg.id } : {}),
@@ -408,6 +503,31 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
         {!planChangeNotice && !verifyResult?.verified && (
           <>
+            {/* Quantity selector for extra_production_request */}
+            {target.mode === 'extra_production_request' && !session && (
+              <div className="space-y-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                  Additional Request Quantity (1–5 Packs)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[1, 2, 3, 5].map(qty => (
+                    <button
+                      key={qty}
+                      type="button"
+                      onClick={() => setExtraQuantity(qty)}
+                      className={`border px-3.5 py-2 font-mono text-xs tabular-nums transition-colors ${
+                        extraQuantity === qty
+                          ? 'border-[#FF1E1E] bg-[#180A0A] text-white font-semibold'
+                          : 'border-[#252525] bg-[#111] text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      +{qty} Request{qty > 1 ? 's' : ''}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Billing Frequency Selector (for subscriptions & plan changes) */}
             {summary.availableFrequencies.length > 1 && (
               <div className="space-y-2">

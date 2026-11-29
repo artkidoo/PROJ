@@ -7,7 +7,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { deleteObject, getBlob, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { db, handleFirestoreError, OperationType, storage } from './firebase';
+import { db, handleFirestoreError, OperationType, storage, stripUndefined } from './firebase';
 import { sanitizeStorageFileName } from './productionPromotion';
 import {
   formatBytesCompact,
@@ -130,6 +130,7 @@ export async function saveCreativeProduct(
     supportedFormats: Array.from(new Set(product.supportedFormats || [])),
     deliverablesSummary: (product.deliverablesSummary || []).filter(Boolean),
     dimensionSpecs: product.dimensionSpecs || [],
+    packItems: Array.isArray(product.packItems) ? product.packItems.slice(0, 24) : undefined,
     files: product.files || [],
     createdAt: product.createdAt || now,
     updatedAt: now,
@@ -141,7 +142,7 @@ export async function saveCreativeProduct(
     }
   }
   try {
-    await setDoc(doc(db, 'creativeProducts', id), record, { merge: true });
+    await setDoc(doc(db, 'creativeProducts', id), stripUndefined(record), { merge: true });
     return record;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `creativeProducts/${id}`);
@@ -313,7 +314,7 @@ export async function saveProductInternalSpec(params: {
     updatedAt: new Date().toISOString(),
     updatedBy,
   };
-  await setDoc(specRef, record, { merge: true });
+  await setDoc(specRef, stripUndefined(record), { merge: true });
 }
 
 export interface ProductPublishValidationResult {
@@ -370,6 +371,24 @@ export function validateProductForPublish(
   return { valid: missing.length === 0, missingRequirements: missing };
 }
 
+export function validateCuratedPackIntegrity(
+  product: Partial<CreativeProduct>,
+): ProductPublishValidationResult {
+  const base = validateProductForPublish(product);
+  const missing = [...base.missingRequirements];
+  const hasPackItems = Array.isArray(product.packItems) && product.packItems.length > 0;
+  const hasLinkedMaster = Boolean(product.linkedTemplateId || product.linkedCanvasDesignId);
+  const hasApprovedFiles =
+    Array.isArray(product.files) && product.files.some(f => f && f.isApprovedForClient && Boolean(f.storagePath));
+
+  if (!hasPackItems && !hasLinkedMaster && !hasApprovedFiles) {
+    missing.push(
+      'Curated packs require at least one attached pack design item, linked master template, or approved Storage deliverable.',
+    );
+  }
+  return { valid: missing.length === 0, missingRequirements: missing };
+}
+
 export async function updateCreativeProductStatus(
   productId: string,
   status: CreativeProduct['status'],
@@ -388,12 +407,15 @@ export async function updateCreativeProductStatus(
         throw new Error(check.missingRequirements[0]);
       }
     }
-    await updateDoc(productRef, {
-      status,
-      reviewStatus: status,
-      updatedBy,
-      updatedAt: new Date().toISOString(),
-    });
+    await updateDoc(
+      productRef,
+      stripUndefined({
+        status,
+        reviewStatus: status,
+        updatedBy,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
   } catch (err) {
     if (err instanceof Error && (err.message.includes('permission') || err.message.includes('insufficient'))) {
       handleFirestoreError(err, OperationType.UPDATE, `creativeProducts/${productId}`);
@@ -447,7 +469,7 @@ export async function saveCreativeDrop(
     updatedAt: now,
   };
   try {
-    await setDoc(doc(db, 'creativeDrops', id), record, { merge: true });
+    await setDoc(doc(db, 'creativeDrops', id), stripUndefined(record), { merge: true });
     return record;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `creativeDrops/${id}`);
@@ -460,10 +482,13 @@ export async function updateCreativeDropStatus(
   status: CreativeDropStatus,
 ): Promise<void> {
   try {
-    await updateDoc(doc(db, 'creativeDrops', dropId), {
-      status,
-      updatedAt: new Date().toISOString(),
-    });
+    await updateDoc(
+      doc(db, 'creativeDrops', dropId),
+      stripUndefined({
+        status,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `creativeDrops/${dropId}`);
   }
