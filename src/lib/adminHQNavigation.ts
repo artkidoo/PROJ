@@ -366,34 +366,84 @@ export function isTemplateRelevantToDepartment(
   department: CanonicalAccountType,
   title?: string,
 ): boolean {
-  const hay = `${category} ${title || ''}`.toLowerCase();
-  const isArtist =
-    hay.includes('artist') ||
-    hay.includes('release') ||
-    hay.includes('music') ||
-    hay.includes('spotify') ||
-    hay.includes('cover') ||
-    hay.includes('tour') ||
-    hay.includes('epk') ||
+  const catLower = (category || '').toLowerCase();
+  const titleLower = (title || '').toLowerCase();
+  const hay = `${catLower} ${titleLower}`;
+
+  const strongArtistSignal =
+    catLower.includes('music') ||
+    catLower.includes('artist') ||
     hay.includes('single') ||
     hay.includes('album') ||
-    hay.includes('tracklist');
-  const isBrand =
-    hay.includes('brand') ||
-    hay.includes('business') ||
+    hay.includes('tracklist') ||
+    hay.includes('spotify') ||
+    hay.includes('apple music') ||
+    hay.includes('audiomack') ||
+    hay.includes('boomplay') ||
+    hay.includes('vinyl') ||
+    hay.includes('epk') ||
+    hay.includes('lyric') ||
+    hay.includes('pre-save') ||
+    hay.includes('preorder') ||
+    hay.includes('pre-order') ||
+    hay.includes('listening') ||
+    hay.includes('tour') ||
+    hay.includes('streams') ||
+    hay.includes('stems') ||
+    hay.includes('mixtape') ||
+    hay.includes('discography') ||
+    hay.includes('vocalist') ||
+    hay.includes('dolby atmos') ||
+    hay.includes('cover art') ||
+    hay.includes('recording studio') ||
+    hay.includes('studio expansion') ||
+    hay.includes('sync licensing') ||
+    hay.includes('sariyah') ||
+    hay.includes('worship');
+
+  const strongBrandSignal =
+    catLower.includes('brand') ||
+    catLower.includes('business') ||
+    catLower.includes('company') ||
     hay.includes('corporate') ||
     hay.includes('company') ||
-    hay.includes('product') ||
-    hay.includes('editorial') ||
-    hay.includes('promotional') ||
-    hay.includes('launch') ||
-    hay.includes('announcement') ||
-    hay.includes('poster');
+    hay.includes('shareholder') ||
+    hay.includes('executive') ||
+    hay.includes('letterhead') ||
+    hay.includes('invoice') ||
+    hay.includes('proposal') ||
+    hay.includes('quotation') ||
+    hay.includes('menu') ||
+    hay.includes('restaurant') ||
+    hay.includes('real estate') ||
+    hay.includes('property') ||
+    hay.includes('merch') ||
+    hay.includes('capsule') ||
+    hay.includes('commercial') ||
+    hay.includes('enterprise') ||
+    hay.includes('church') ||
+    hay.includes('fashion') ||
+    hay.includes('beauty') ||
+    hay.includes('saas');
+
+  const sharedNeutralSignal =
+    catLower.includes('social media') ||
+    catLower.includes('holiday') ||
+    catLower.includes('quotes') ||
+    catLower.includes('event promotion') ||
+    catLower.includes('press and media') ||
+    catLower.includes('motion graphics') ||
+    catLower.includes('custom design packs');
 
   if (department === 'Artist') {
-    return isArtist || !isBrand;
+    if (strongArtistSignal) return true;
+    if (strongBrandSignal) return false;
+    return sharedNeutralSignal;
   }
-  return isBrand || !isArtist;
+
+  if (strongArtistSignal) return false;
+  if (strongBrandSignal) return true;
+  return sharedNeutralSignal;
 }
 
 export function isTemplateFamilyRelevantToDepartment(
@@ -407,11 +457,26 @@ export function isTemplateFamilyRelevantToDepartment(
     hay.includes('release') ||
     hay.includes('streaming') ||
     hay.includes('music') ||
-    hay.includes('tour');
+    hay.includes('urban music') ||
+    hay.includes('tour') ||
+    hay.includes('epk') ||
+    hay.includes('lyric');
+  const brandHit =
+    hay.includes('commercial') ||
+    (/\bbrand\b/.test(hay) && !hay.includes('artist brand')) ||
+    hay.includes('corporate') ||
+    hay.includes('business') ||
+    hay.includes('document') ||
+    hay.includes('marketing') ||
+    hay.includes('stationery') ||
+    hay.includes('menu') ||
+    hay.includes('real estate') ||
+    hay.includes('retail');
+
   if (department === 'Artist') {
-    return artistHit;
+    return (artistHit && !brandHit) || hay.includes('editorial') || hay.includes('cinematic') || hay.includes('experimental');
   }
-  return !artistHit || hay.includes('commercial') || hay.includes('brand') || hay.includes('corporate');
+  return !artistHit;
 }
 
 /**

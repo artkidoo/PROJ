@@ -165,12 +165,48 @@ export function resolveClientAudienceBucket(
 }
 
 export function matchesProductAudience(
-  productAudience: CreativeProductAudience,
-  clientBucket: 'Artist' | 'Brand' | 'Business',
+  productAudience?: CreativeProductAudience | string | null,
+  clientBucket?: 'Artist' | 'Brand' | 'Business' | string | null,
 ): boolean {
-  if (productAudience === 'Shared') return true;
-  if (clientBucket === 'Artist') return productAudience === 'Artist';
-  return productAudience === 'Brand' || productAudience === 'Business' || productAudience === 'Brand & Business';
+  if (!productAudience || typeof productAudience !== 'string') {
+    return false;
+  }
+  const aud = productAudience.trim();
+  if (aud === 'Shared') {
+    return true;
+  }
+  const bucket = clientBucket === 'Artist' ? 'Artist' : 'Brand';
+  if (bucket === 'Artist') {
+    return aud === 'Artist';
+  }
+  return aud === 'Brand' || aud === 'Business' || aud === 'Brand & Business';
+}
+
+export function isAmbiguousProductClassification(
+  product: Partial<Pick<CreativeProduct, 'audience' | 'category' | 'productFamily'>>,
+): boolean {
+  if (!product.audience || typeof product.audience !== 'string') return true;
+  const aud = product.audience.trim();
+  const validAudiences: CreativeProductAudience[] = ['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'];
+  if (!validAudiences.includes(aud as CreativeProductAudience)) return true;
+  if (!product.productFamily || !product.productFamily.trim()) return true;
+  if (!product.category || !product.category.trim()) return true;
+  return false;
+}
+
+export function getProductAudienceAuditBadge(product: Partial<Pick<CreativeProduct, 'audience' | 'status' | 'files' | 'packItems'>>): {
+  status: 'valid' | 'ambiguous-audience' | 'missing-deliverables';
+  label: string;
+} {
+  if (!product.audience || !['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'].includes(product.audience)) {
+    return { status: 'ambiguous-audience', label: 'Ambiguous Audience' };
+  }
+  const filesCount = Array.isArray(product.files) ? product.files.length : 0;
+  const packItemsCount = Array.isArray(product.packItems) ? product.packItems.length : 0;
+  if (filesCount === 0 && packItemsCount === 0) {
+    return { status: 'missing-deliverables', label: 'Needs Deliverables' };
+  }
+  return { status: 'valid', label: 'QC Verified' };
 }
 
 export interface WorkspacePackageEntitlementInput {

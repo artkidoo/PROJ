@@ -22,6 +22,7 @@ import {
   normalizeBrandIndustryVertical,
   scoreProductForWorkspaceProfile,
 } from './industryTaxonomy';
+import { matchesProductAudience } from './creativeProductAccess';
 
 export { ARTIST_GENRES, BRAND_INDUSTRY_VERTICALS };
 
@@ -937,6 +938,10 @@ export function filterAndPaginateProducts(options: ProductCatalogFilterOptions):
   const q = searchQuery.trim().toLowerCase();
 
   const filtered = products.filter(p => {
+    // Strict audience boundary enforcement: never leak opposite-department resources
+    if (!matchesProductAudience(p.audience, isArtist ? 'Artist' : 'Brand')) {
+      return false;
+    }
     if (familyFilter && familyFilter !== 'All' && (p.productFamily || '') !== familyFilter) {
       return false;
     }

@@ -44,7 +44,10 @@ import {
   evaluateReleaseReadiness,
   type ProductionRequestPrefill,
 } from '../../lib/clientOS';
-import { getProductDownloadStatusSummary, resolveClientAudienceBucket } from '../../lib/creativeProductAccess';
+import { getProductDownloadStatusSummary, matchesProductAudience, resolveClientAudienceBucket } from '../../lib/creativeProductAccess';
+import { resolvePackDesignsForProduct } from '../../lib/creativeResourcePreviews';
+import { CreativeArtboardPreview } from '../creative/CreativeArtboardPreview';
+import { CanvasDesignPreview } from '../creative/CanvasDesignPreview';
 import { deriveClientInvoiceStatus, formatMoney } from '../../lib/financeDocuments';
 import {
   computeCreativeDepartmentUsageSummary,
@@ -77,6 +80,7 @@ export interface WorkspaceHomeProps {
   activeServicePackageIds?: ReadonlySet<string>;
   loading: boolean;
   onSelectTab: (tab: ClientTab) => void;
+  onOpenProductInHub?: (productId: string) => void;
   onOpenRequestModal: (prefill?: Partial<ProductionRequestPrefill>) => void;
   onSelectProject?: (project: ClientProject) => void;
 }
@@ -102,6 +106,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
   activeServicePackageIds,
   loading,
   onSelectTab,
+  onOpenProductInHub,
   onOpenRequestModal,
   onSelectProject,
 }) => {
@@ -244,6 +249,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
 
   const recentHistoryIds = useMemo(() => new Set(resourceHistory.map(h => h.productId)), [resourceHistory]);
   const highlightedResources = useMemo(() => {
+    const bucketMatched = recommendedProducts.filter(p => matchesProductAudience(p.audience, clientBucket));
     const scoreOf = (p: CreativeProduct) =>
       scoreProductForWorkspaceProfile({
         product: p,
@@ -253,12 +259,12 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
         roles: specialization.roleOrTypeLabel ? [specialization.roleOrTypeLabel] : [],
         platforms: specialization.platforms,
       });
-    const used = recommendedProducts.filter(p => recentHistoryIds.has(p.id));
-    const others = [...recommendedProducts.filter(p => !recentHistoryIds.has(p.id))].sort(
+    const used = bucketMatched.filter(p => recentHistoryIds.has(p.id));
+    const others = [...bucketMatched.filter(p => !recentHistoryIds.has(p.id))].sort(
       (a, b) => scoreOf(b) - scoreOf(a),
     );
     return [...used, ...others].slice(0, 4);
-  }, [recommendedProducts, recentHistoryIds, isArtist, specialization]);
+  }, [recommendedProducts, clientBucket, recentHistoryIds, isArtist, specialization]);
 
   return (
     <div className="space-y-6">
@@ -1082,24 +1088,37 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
                     : null,
                 });
                 const usedRecently = recentHistoryIds.has(product.id);
+                const leadSlide = resolvePackDesignsForProduct(product)[0];
                 return (
                   <div
                     key={product.id}
                     className="rounded border border-[#1E1E1E] bg-[#111] p-3.5 flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-start gap-3">
-                      {product.previewImageUrl ? (
-                        <img
-                          src={product.previewImageUrl}
-                          alt={product.title}
-                          referrerPolicy="no-referrer"
-                          className="h-12 w-12 rounded border border-[#282828] object-cover shrink-0"
-                        />
-                      ) : (
-                        <div className="h-12 w-12 rounded border border-[#282828] bg-[#181818] flex items-center justify-center text-neutral-500 shrink-0">
-                          <Package size={18} />
-                        </div>
-                      )}
+                      <div className="h-14 w-14 rounded border border-[#282828] bg-[#08080A] overflow-hidden flex items-center justify-center shrink-0">
+                        {leadSlide?.artworkId ? (
+                          <CreativeArtboardPreview
+                            artworkId={leadSlide.artworkId}
+                            mode="tile"
+                            className="h-full w-full"
+                          />
+                        ) : product.previewImageUrl ? (
+                          <img
+                            src={product.previewImageUrl}
+                            alt={product.title}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : leadSlide?.canvasDesign ? (
+                          <CanvasDesignPreview
+                            design={leadSlide.canvasDesign}
+                            mode="tile"
+                            className="h-full w-full"
+                          />
+                        ) : (
+                          <Package size={18} className="text-neutral-500" />
+                        )}
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-white truncate">{product.title}</p>
                         <p className="text-[11px] text-neutral-400 truncate">
@@ -1114,7 +1133,9 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
                     <div className="flex items-center justify-between border-t border-[#1C1C1C] pt-2 text-[11px]">
                       <button
                         type="button"
-                        onClick={() => onSelectTab('creative-hub')}
+                        onClick={() =>
+                          onOpenProductInHub ? onOpenProductInHub(product.id) : onSelectTab('creative-hub')
+                        }
                         className="inline-flex items-center gap-1 text-red-300 hover:text-white"
                       >
                         <span>Open in Creative Hub</span>

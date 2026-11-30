@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  Eye,
   FileCode2,
   FolderKanban,
   Image as ImageIcon,
@@ -64,6 +65,7 @@ import {
 } from '../../lib/adminHQNavigation';
 import { Modal } from '../common/Modal';
 import { DesignCanvasEditor } from '../studio/DesignCanvasEditor';
+import { CanvasDesignPreview } from '../creative/CanvasDesignPreview';
 
 export type DesignLibraryTab = 'designs' | 'assets' | 'templates';
 
@@ -255,6 +257,15 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
   } | null>(null);
   const [canvasOverlayNotice, setCanvasOverlayNotice] = useState('');
   const [canvasOverlayError, setCanvasOverlayError] = useState('');
+  const [inspectedTemplatePreview, setInspectedTemplatePreview] = useState<{
+    id: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    design: CanvasDesign;
+    onOpenCanvas: () => void;
+    onUseSpec: () => void;
+  } | null>(null);
 
   // Sync incoming navigation context props cleanly
   useEffect(() => {
@@ -2170,11 +2181,11 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {filteredCreativeTemplates.map(template => {
-                      const theme = BG_THEME_HEX[template.bgTheme || 'black'];
+                      const previewDesign = buildHonestDesignForTemplate(template);
                       return (
                         <article
                           key={template.id}
-                          className="border border-[#1E1E1E] bg-[#0C0C0C] flex flex-col justify-between"
+                          className="border border-[#1E1E1E] bg-[#0C0C0C] flex flex-col justify-between overflow-hidden hover:border-[#2E2E2E] transition-colors"
                         >
                           <div className="p-4 space-y-3">
                             <div className="flex items-start justify-between gap-2">
@@ -2191,36 +2202,62 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
                               </span>
                             </div>
 
-                            {/* Structured Visual Spec Swatch Card (Non-Canva) */}
-                            <div
-                              className="border border-[#262626] p-3.5 space-y-1.5"
-                              style={{ backgroundColor: theme.bg, color: theme.fg }}
+                            {/* Live Studio Artboard Render */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInspectedTemplatePreview({
+                                  id: template.id,
+                                  title: template.title,
+                                  subtitle: `${template.category} · ${template.style} · ${template.aspectRatio}`,
+                                  description: `${template.headline} — ${template.subtext}`,
+                                  design: previewDesign,
+                                  onOpenCanvas: () => launchCanvasFromCreativeTemplate(template),
+                                  onUseSpec: () => openTemplateStageModal(template),
+                                })
+                              }
+                              className="group relative w-full h-48 border border-[#22222A] bg-[#070709] p-2.5 flex items-center justify-center overflow-hidden text-left hover:border-[#FF1E1E]/60 transition-colors"
+                              aria-label={`Inspect ${template.title} template preview`}
                             >
-                              {template.badgeText && (
-                                <p
-                                  className="text-[10px] font-mono uppercase tracking-widest"
-                                  style={{ color: template.accentColor || theme.muted }}
-                                >
-                                  {template.badgeText}
-                                </p>
-                              )}
-                              <p className="text-sm font-bold leading-snug line-clamp-1">
-                                {template.headline}
-                              </p>
-                              <p className="text-[11px] line-clamp-2" style={{ color: theme.muted }}>
-                                {template.subtext}
-                              </p>
-                              <p className="text-[10px] font-mono pt-1" style={{ color: theme.muted }}>
-                                Font: {template.fontFamily || 'sans'} · {template.tagline}
-                              </p>
-                            </div>
+                              <CanvasDesignPreview
+                                design={previewDesign}
+                                mode="tile"
+                                className="max-h-full max-w-full shadow-lg border border-[#24242C]"
+                              />
+                              <span className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1 bg-black/85 border border-white/20 px-2 py-0.5 text-[10px] font-mono text-white">
+                                <Eye size={10} /> Inspect
+                              </span>
+                            </button>
+
+                            <p className="text-[11px] text-neutral-400 line-clamp-2">
+                              {template.subtext || template.headline}
+                            </p>
                           </div>
 
                           <div className="border-t border-[#181818] bg-[#0A0A0A] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-mono text-neutral-500">
-                              Ready for studio
+                            <span className="text-[10px] font-mono text-neutral-500 tabular-nums">
+                              {previewDesign.width}×{previewDesign.height}px
                             </span>
                             <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setInspectedTemplatePreview({
+                                    id: template.id,
+                                    title: template.title,
+                                    subtitle: `${template.category} · ${template.style} · ${template.aspectRatio}`,
+                                    description: `${template.headline} — ${template.subtext}`,
+                                    design: previewDesign,
+                                    onOpenCanvas: () => launchCanvasFromCreativeTemplate(template),
+                                    onUseSpec: () => openTemplateStageModal(template),
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 bg-[#141414] border border-[#2A2A2A] hover:border-white px-2 py-1 text-[11px] text-neutral-300 hover:text-white"
+                                title="Inspect full artwork preview"
+                              >
+                                <Eye size={11} />
+                                <span>Inspect</span>
+                              </button>
                               <button
                                 type="button"
                                 disabled={workspaces.length === 0}
@@ -2255,7 +2292,7 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
                   {filteredFamilyTemplates.map(item => (
                     <article
                       key={item.id}
-                      className="border border-[#1E1E1E] bg-[#0C0C0C] flex flex-col justify-between"
+                      className="border border-[#1E1E1E] bg-[#0C0C0C] flex flex-col justify-between overflow-hidden hover:border-[#2E2E2E] transition-colors"
                     >
                       <div className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-2">
@@ -2268,10 +2305,38 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
                             </h3>
                           </div>
                           <span
-                            className="w-6 h-6 border border-[#333] shrink-0"
+                            className="w-5 h-5 border border-[#333] shrink-0"
                             style={{ backgroundColor: item.design.backgroundColor }}
                           />
                         </div>
+
+                        {/* Live Blueprint Artboard Render */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInspectedTemplatePreview({
+                              id: item.id,
+                              title: item.title,
+                              subtitle: `${item.familyName} · ${item.aspectRatio}`,
+                              description: item.description,
+                              design: item.design,
+                              onOpenCanvas: () => launchCanvasFromFamilyTemplate(item),
+                              onUseSpec: () => openFamilyTemplateStageModal(item),
+                            })
+                          }
+                          className="group relative w-full h-48 border border-[#22222A] bg-[#070709] p-2.5 flex items-center justify-center overflow-hidden text-left hover:border-[#FF1E1E]/60 transition-colors"
+                          aria-label={`Inspect ${item.title} layout blueprint`}
+                        >
+                          <CanvasDesignPreview
+                            design={item.design}
+                            mode="tile"
+                            className="max-h-full max-w-full shadow-lg border border-[#24242C]"
+                          />
+                          <span className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1 bg-black/85 border border-white/20 px-2 py-0.5 text-[10px] font-mono text-white">
+                            <Eye size={10} /> Inspect
+                          </span>
+                        </button>
+
                         <p className="text-xs text-neutral-400 line-clamp-2">{item.description}</p>
                         <p className="text-[11px] font-mono tabular-nums text-neutral-500">
                           {item.design.width}×{item.design.height}px · {item.design.elements.length} blueprint layers
@@ -2281,6 +2346,25 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
                       <div className="border-t border-[#181818] bg-[#0A0A0A] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-mono text-neutral-500">{item.id}</span>
                         <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setInspectedTemplatePreview({
+                                id: item.id,
+                                title: item.title,
+                                subtitle: `${item.familyName} · ${item.aspectRatio}`,
+                                description: item.description,
+                                design: item.design,
+                                onOpenCanvas: () => launchCanvasFromFamilyTemplate(item),
+                                onUseSpec: () => openFamilyTemplateStageModal(item),
+                              })
+                            }
+                            className="inline-flex items-center gap-1 bg-[#141414] border border-[#2A2A2A] hover:border-white px-2 py-1 text-[11px] text-neutral-300 hover:text-white"
+                            title="Inspect full blueprint preview"
+                          >
+                            <Eye size={11} />
+                            <span>Inspect</span>
+                          </button>
                           <button
                             type="button"
                             disabled={workspaces.length === 0}
@@ -2818,6 +2902,74 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
               </button>
             </div>
           </form>
+        )}
+      </Modal>
+
+      {/* ==========================================================
+          MODAL: INSPECT MASTER TEMPLATE / LAYOUT BLUEPRINT ARTBOARD
+         ========================================================== */}
+      <Modal
+        isOpen={Boolean(inspectedTemplatePreview)}
+        onClose={() => setInspectedTemplatePreview(null)}
+        maxWidth="lg"
+        title={inspectedTemplatePreview?.title || 'Template Preview'}
+        subtitle={
+          inspectedTemplatePreview
+            ? `${inspectedTemplatePreview.subtitle} · ${inspectedTemplatePreview.design.width}×${inspectedTemplatePreview.design.height}px · ${inspectedTemplatePreview.design.elements.length} layers`
+            : ''
+        }
+      >
+        {inspectedTemplatePreview && (
+          <div className="space-y-4">
+            <div className="border border-[#22222A] bg-[#070709] p-4 flex items-center justify-center max-h-[60vh] overflow-hidden">
+              <div className="w-full max-w-md shadow-2xl border border-[#2B2B35]">
+                <CanvasDesignPreview design={inspectedTemplatePreview.design} mode="lightbox" />
+              </div>
+            </div>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              {inspectedTemplatePreview.description}
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1E1E1E] pt-3">
+              <span className="font-mono text-[11px] text-neutral-500">
+                ID: {inspectedTemplatePreview.id} · {inspectedTemplatePreview.design.aspectRatio}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInspectedTemplatePreview(null)}
+                  className="border border-[#333] px-3.5 py-1.5 text-xs text-neutral-300 hover:text-white"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={workspaces.length === 0}
+                  onClick={() => {
+                    const action = inspectedTemplatePreview.onUseSpec;
+                    setInspectedTemplatePreview(null);
+                    action();
+                  }}
+                  className="inline-flex items-center gap-1 border border-[#2E2E2E] bg-[#1A1A1A] px-3.5 py-1.5 text-xs font-medium text-white hover:border-[#FF1E1E] disabled:opacity-40"
+                >
+                  <Plus size={12} className="text-[#FF1E1E]" />
+                  <span>Use Spec</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={workspaces.length === 0}
+                  onClick={() => {
+                    const action = inspectedTemplatePreview.onOpenCanvas;
+                    setInspectedTemplatePreview(null);
+                    action();
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-40"
+                >
+                  <Sparkles size={12} />
+                  <span>Open in Canvas</span>
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </Modal>
 

@@ -53,7 +53,10 @@ import {
   ALL_PRODUCT_FAMILIES,
   ARTIST_PRODUCT_CATEGORIES,
   BRAND_BUSINESS_PRODUCT_CATEGORIES,
+  SHARED_PRODUCT_CATEGORIES,
   getApprovedDownloadableFiles,
+  getProductAudienceAuditBadge,
+  isAmbiguousProductClassification,
   resolveProductFamily,
   slugifyProductTitle,
   STREAMING_PLATFORM_DIMENSIONS,
@@ -105,6 +108,7 @@ import {
 } from '../../lib/industryTaxonomy';
 import { DesignCanvasEditor } from '../studio/DesignCanvasEditor';
 import { CreativeArtboardPreview } from '../creative/CreativeArtboardPreview';
+import { CanvasDesignPreview } from '../creative/CanvasDesignPreview';
 import artistShowcasePortrait from '../../assets/images/artist_showcase_portrait_1792791744296.jpg';
 
 const AUDIENCES: CreativeProductAudience[] = ['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'];
@@ -262,6 +266,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
   const [familyFilter, setFamilyFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [specializationFilter, setSpecializationFilter] = useState('All');
+  const [needsAuditOnly, setNeedsAuditOnly] = useState(false);
 
   useEffect(() => {
     setSegmentFilter(initialSegment);
@@ -445,12 +450,14 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
         defaultAudience === 'Artist'
           ? 'Artist Branding & Press'
           : defaultAudience === 'Shared'
-            ? 'Print & Merchandise'
+            ? 'Shared Utilities & Studio Guides'
             : 'Brand Identity',
       category:
         defaultAudience === 'Artist'
           ? ARTIST_PRODUCT_CATEGORIES[0]
-          : BRAND_BUSINESS_PRODUCT_CATEGORIES[0],
+          : defaultAudience === 'Shared'
+            ? SHARED_PRODUCT_CATEGORIES[0]
+            : BRAND_BUSINESS_PRODUCT_CATEGORIES[0],
       subcategory: canvasOverride?.category || 'Custom Studio Pack',
       summary: '',
       description: '',
@@ -471,8 +478,13 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
             },
           ]
         : [],
-      previewImageUrl: artistShowcasePortrait,
-      previewAlt: 'Studio product preview',
+      previewImageUrl:
+        defaultAudience === 'Artist'
+          ? artistShowcasePortrait
+          : defaultAudience === 'Shared'
+            ? CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg
+            : CREATIVE_PREVIEW_IMAGES.brandSystemImg,
+      previewAlt: `${defaultAudience} studio product preview`,
       files: [],
       industryTag: '',
       industryTags: [],
@@ -1240,11 +1252,26 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
     return { all: products.length, artist, brand, shared };
   }, [products]);
 
+  const auditFlaggedCount = useMemo(
+    () =>
+      products.filter(
+        p => isAmbiguousProductClassification(p) || getProductAudienceAuditBadge(p).status !== 'valid',
+      ).length,
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const specQ = specializationFilter.trim().toLowerCase();
     return products.filter(p => {
       if (segmentFilter !== 'all' && classifyCreativeProductSegment(p.audience) !== segmentFilter) {
+        return false;
+      }
+      if (
+        needsAuditOnly &&
+        !isAmbiguousProductClassification(p) &&
+        getProductAudienceAuditBadge(p).status === 'valid'
+      ) {
         return false;
       }
       if (statusFilter !== 'All' && p.status !== statusFilter) return false;
@@ -1270,7 +1297,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
       }
       return true;
     });
-  }, [products, segmentFilter, statusFilter, audienceFilter, familyFilter, categoryFilter, specializationFilter, searchQuery]);
+  }, [products, segmentFilter, needsAuditOnly, statusFilter, audienceFilter, familyFilter, categoryFilter, specializationFilter, searchQuery]);
 
   const filteredWorkspaces = useMemo(() => {
     const q = workspaceSearch.trim().toLowerCase();
@@ -1754,6 +1781,25 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
           <option value="Draft">Draft</option>
           <option value="Archived">Archived</option>
         </select>
+        <div className="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#171717]">
+          <button
+            type="button"
+            onClick={() => setNeedsAuditOnly(v => !v)}
+            className={`inline-flex items-center gap-2 border px-3 py-1 text-[11px] font-mono transition-colors ${
+              needsAuditOnly
+                ? 'border-amber-500 bg-amber-950/50 text-amber-200'
+                : 'border-[#2A2A2A] bg-[#131313] text-neutral-300 hover:text-white'
+            }`}
+          >
+            <ShieldAlert size={12} className={auditFlaggedCount > 0 ? 'text-amber-400' : 'text-neutral-500'} />
+            <span>
+              {needsAuditOnly ? 'Showing Needs-Audit Only' : 'Filter Needs-Audit Packs'} ({auditFlaggedCount})
+            </span>
+          </button>
+          <span className="text-[11px] font-mono text-neutral-500 tabular-nums">
+            Showing {filteredProducts.length} of {products.length} catalog products
+          </span>
+        </div>
       </section>
 
       {/* Catalog Grid */}
@@ -1791,22 +1837,38 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
             const approvedCount = getApprovedDownloadableFiles(product.files).length;
             const totalFilesCount = product.files?.length || 0;
             const packSlides = resolvePackDesignsForProduct(product);
-            const leadArtworkId = packSlides[0]?.artworkId;
+            const leadSlide = packSlides[0];
+            const leadArtworkId = leadSlide?.artworkId;
+            const auditBadge = getProductAudienceAuditBadge(product);
+            const fallbackPreviewUrl =
+              product.audience === 'Artist'
+                ? artistShowcasePortrait
+                : product.audience === 'Shared'
+                  ? CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg
+                  : CREATIVE_PREVIEW_IMAGES.brandSystemImg;
             return (
               <article
                 key={product.id}
                 className="border border-[#202020] bg-[#0C0C0C] flex flex-col overflow-hidden hover:border-[#3A3A3A] transition-colors"
               >
-                <div className="relative h-48 bg-[#121212] overflow-hidden border-b border-[#1A1A1A]">
+                <div className="relative h-48 bg-[#121212] overflow-hidden border-b border-[#1A1A1A] flex items-center justify-center">
                   {leadArtworkId ? (
                     <CreativeArtboardPreview
                       artworkId={leadArtworkId}
                       mode="card"
                       className="h-full w-full"
                     />
+                  ) : leadSlide?.canvasDesign ? (
+                    <div className="h-full w-full p-2 flex items-center justify-center bg-[#09090D]">
+                      <CanvasDesignPreview
+                        design={leadSlide.canvasDesign}
+                        mode="card"
+                        className="max-h-full max-w-full shadow-lg border border-[#22222A]"
+                      />
+                    </div>
                   ) : (
                     <img
-                      src={product.previewImageUrl || artistShowcasePortrait}
+                      src={product.previewImageUrl || fallbackPreviewUrl}
                       alt={product.previewAlt || product.title}
                       className="h-full w-full object-cover opacity-90"
                     />
@@ -1838,9 +1900,16 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
 
                 <div className="p-4 flex-1 flex flex-col space-y-3">
                   <div>
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 truncate">
-                      {product.category}{product.subcategory ? ` · ${product.subcategory}` : ''}
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 truncate">
+                        {product.category}{product.subcategory ? ` · ${product.subcategory}` : ''}
+                      </p>
+                      {auditBadge.status !== 'valid' && (
+                        <span className="shrink-0 border border-amber-500/50 bg-amber-950/40 px-1.5 py-0.5 text-[9px] font-mono uppercase text-amber-200">
+                          {auditBadge.label}
+                        </span>
+                      )}
+                    </div>
                     <h4 className="mt-0.5 text-sm font-bold text-white leading-snug">{product.title}</h4>
                     <p className="mt-1 text-xs text-neutral-400 line-clamp-2">{product.summary}</p>
                   </div>
@@ -2605,12 +2674,18 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
                             className="flex items-center justify-between gap-3 border border-[#222] bg-[#131313] p-2.5 text-xs"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="h-14 w-14 shrink-0 border border-[#25252B] bg-[#070709] overflow-hidden flex items-center justify-center">
+                              <div className="h-14 w-14 shrink-0 border border-[#25252B] bg-[#070709] overflow-hidden flex items-center justify-center p-0.5">
                                 {item.artworkId ? (
                                   <CreativeArtboardPreview
                                     artworkId={item.artworkId}
                                     mode="tile"
                                     className="h-full w-full"
+                                  />
+                                ) : matchedSlide?.canvasDesign ? (
+                                  <CanvasDesignPreview
+                                    design={matchedSlide.canvasDesign}
+                                    mode="tile"
+                                    className="max-h-full max-w-full"
                                   />
                                 ) : matchedSlide?.previewUrl ? (
                                   <img
@@ -3102,6 +3177,10 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
                     <div className="w-full max-w-sm shadow-2xl border border-[#26262E]">
                       <CreativeArtboardPreview artworkId={activeSlide.artworkId} mode="lightbox" />
                     </div>
+                  ) : activeSlide.canvasDesign ? (
+                    <div className="w-full max-w-sm shadow-2xl border border-[#26262E]">
+                      <CanvasDesignPreview design={activeSlide.canvasDesign} mode="lightbox" />
+                    </div>
                   ) : (
                     <img
                       src={activeSlide.previewUrl}
@@ -3145,6 +3224,8 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
                           <div className="h-24 bg-[#070709] border border-[#1E1E24] flex items-center justify-center overflow-hidden p-1">
                             {slide.artworkId ? (
                               <CreativeArtboardPreview artworkId={slide.artworkId} mode="tile" className="h-full w-full" />
+                            ) : slide.canvasDesign ? (
+                              <CanvasDesignPreview design={slide.canvasDesign} mode="tile" className="max-h-full max-w-full" />
                             ) : (
                               <img src={slide.previewUrl} alt={slide.title} className="h-full w-full object-contain" />
                             )}

@@ -108,6 +108,7 @@ export interface ResolvedPackDesignSlide {
   aspectRatio: string;
   templateId?: string;
   artworkId?: string;
+  canvasDesign?: CanvasDesign;
   previewUrl: string;
   paletteMode?: 'Dark Studio' | 'Monochrome Light' | 'Accent Crimson';
   notes?: string;
@@ -205,12 +206,12 @@ export function renderCanvasDesignToPreviewDataUrl(design: CanvasDesign, cacheKe
             width: el.width || 60,
             height: el.height || 50,
             rotation: el.rotation || 0,
-            opacity: Math.min(el.opacity ?? 0.35, 0.35),
+            opacity: Math.min(el.opacity ?? 0.25, 0.25),
             zIndex: el.zIndex,
             visible: el.visible,
             locked: el.locked,
-            fillColor: '#18181D',
-            borderColor: '#FF1E1E',
+            fillColor: '#131318',
+            borderColor: '#2A2A32',
             borderWidth: 1,
           }
         : el,
@@ -382,6 +383,7 @@ export function resolvePackDesignsForProduct(product: CreativeProduct): Resolved
         );
         slides.push({
           ...item,
+          canvasDesign: resolved.design,
           previewUrl: renderedUrl,
           sourceKind: resolved.sourceKind,
         });
@@ -411,6 +413,7 @@ export function resolvePackDesignsForProduct(product: CreativeProduct): Resolved
         dimensions: spec?.dimensions || `${primaryResolved.design.width}×${primaryResolved.design.height}`,
         aspectRatio: spec?.aspectRatio || '1:1 Square',
         templateId: product.linkedTemplateId,
+        canvasDesign: primaryResolved.design,
         previewUrl: renderCanvasDesignToPreviewDataUrl(primaryResolved.design, `${product.id}:primary`),
         paletteMode: 'Dark Studio',
         notes: product.summary,

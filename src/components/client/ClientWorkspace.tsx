@@ -1807,6 +1807,10 @@ export const ClientWorkspace: React.FC = () => {
       activeServicePackageIds={activeServicePackageIds}
       loading={loading}
       onSelectTab={selectTab}
+      onOpenProductInHub={productId => {
+        setConciergeTargetProductId(productId);
+        selectTab('creative-hub');
+      }}
       onOpenRequestModal={openRequestModal}
       onSelectProject={project => setSelectedProject(project)}
     />

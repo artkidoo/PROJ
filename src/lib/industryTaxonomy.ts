@@ -524,6 +524,14 @@ export function scoreProductForWorkspaceProfile(params: {
     platforms = [],
   } = params;
 
+  const aud = typeof product.audience === 'string' ? product.audience.trim() : '';
+  if (!aud) return 0;
+  if (aud !== 'Shared') {
+    if (isArtist && aud !== 'Artist') return 0;
+    if (!isArtist && aud === 'Artist') return 0;
+    if (!isArtist && aud !== 'Brand' && aud !== 'Business' && aud !== 'Brand & Business') return 0;
+  }
+
   const primary = primarySpecialization.trim().toLowerCase();
   const secondarySet = secondarySpecializations.map(s => s.trim().toLowerCase()).filter(Boolean);
   const roleSet = roles.map(r => r.trim().toLowerCase()).filter(Boolean);

@@ -1152,7 +1152,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-sm-01',
+    linkedTemplateId: 'fam-cc-06',
     version: 'v2.2',
     supportedFormats: ['PNG', 'JPG', 'SVG', 'PSD'],
     deliverablesSummary: [
@@ -1185,7 +1185,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-bp-03',
+    linkedTemplateId: 'fam-cc-04',
     version: 'v2.0',
     supportedFormats: ['PNG', 'JPG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1219,7 +1219,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-ld-03',
+    linkedTemplateId: 'fam-cc-02',
     version: 'v2.1',
     supportedFormats: ['PNG', 'JPG', 'SVG', 'PDF'],
     deliverablesSummary: [
@@ -1252,7 +1252,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-hc-01',
+    linkedTemplateId: 'fam-cc-03',
     version: 'v1.9',
     supportedFormats: ['PNG', 'JPG', 'SVG'],
     deliverablesSummary: [
@@ -1333,7 +1333,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Business Cards',
-    linkedTemplateId: 'tpl-bp-04',
+    linkedTemplateId: 'tpl-ca-01',
     version: 'v2.7',
     supportedFormats: ['PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1400,7 +1400,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
-    linkedTemplateId: 'tpl-bl-03',
+    linkedTemplateId: 'tpl-ca-04',
     version: 'v2.9',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1503,7 +1503,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Flyers & Posters',
-    linkedTemplateId: 'tpl-ep-03',
+    linkedTemplateId: 'fam-cc-05',
     version: 'v2.3',
     supportedFormats: ['PNG', 'JPG', 'PDF', 'PSD', 'ZIP'],
     deliverablesSummary: [
@@ -1537,7 +1537,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Flyers & Posters',
-    linkedTemplateId: 'tpl-bl-03',
+    linkedTemplateId: 'fam-cc-06',
     version: 'v2.0',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1549,7 +1549,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
       { platform: 'Web Hero Banner', dimensions: '1920 × 700 px', aspectRatio: 'Wide Landscape' },
       { platform: 'Roll-Up Standee', dimensions: '850 × 2000 mm', aspectRatio: 'Vertical Exhibition' },
     ],
-    previewImageUrl: CREATIVE_PREVIEW_IMAGES.motionStageImg,
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.corporateTechImg,
     previewAlt: 'Web and exhibition banners suite preview',
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
@@ -1572,7 +1572,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
-    linkedTemplateId: 'tpl-bp-04',
+    linkedTemplateId: 'fam-cc-02',
     version: 'v2.1',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1604,7 +1604,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-bp-03',
+    linkedTemplateId: 'fam-cc-03',
     version: 'v2.2',
     supportedFormats: ['PNG', 'JPG', 'SVG', 'PSD', 'ZIP'],
     deliverablesSummary: [
@@ -1647,7 +1647,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Flyers & Posters',
-    linkedTemplateId: 'tpl-ep-03',
+    linkedTemplateId: 'fam-cc-05',
     version: 'v2.4',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
@@ -1697,7 +1697,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Brand Identity',
-    linkedTemplateId: 'tpl-ca-03',
+    linkedTemplateId: 'fam-ex-03',
     version: 'v2.6',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
@@ -1779,7 +1779,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-ld-03',
+    linkedTemplateId: 'fam-cc-02',
     version: 'v1.9',
     supportedFormats: ['PNG', 'PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1819,7 +1819,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-sm-04',
+    linkedTemplateId: 'fam-cc-04',
     version: 'v2.4',
     supportedFormats: ['PNG', 'PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1861,7 +1861,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
-    linkedTemplateId: 'tpl-bl-04',
+    linkedTemplateId: 'tpl-ca-01',
     version: 'v2.1',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
@@ -1901,7 +1901,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Flyers & Posters',
-    linkedTemplateId: 'tpl-ep-02',
+    linkedTemplateId: 'fam-cc-05',
     version: 'v1.5',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1951,7 +1951,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
-    linkedTemplateId: 'tpl-bl-03',
+    linkedTemplateId: 'fam-cc-06',
     version: 'v1.6',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -1993,7 +1993,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Flyers & Posters',
-    linkedTemplateId: 'tpl-ep-02',
+    linkedTemplateId: 'fam-ex-02',
     version: 'v1.4',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -2215,10 +2215,10 @@ const ARTIST_COMPANION_TEMPLATES: Record<string, string[]> = {
 };
 
 const BRAND_COMPANION_TEMPLATES: Record<string, string[]> = {
-  'Brand Identity': ['fam-pe-02', 'fam-cc-01', 'tpl-ca-01', 'mkt-c001-05-for-brands'],
-  'Social Content': ['fam-cc-02', 'fam-cc-04', 'tpl-bp-03', 'fam-pe-04'],
-  'Business Documents': ['fam-cc-03', 'fam-pe-05', 'tpl-ca-02', 'mkt-c001-06-for-businesses'],
-  'Marketing Materials': ['fam-cc-05', 'fam-ex-03', 'tpl-ep-03', 'mkt-c001-05-for-brands'],
+  'Brand Identity': ['fam-cc-01', 'fam-cc-06', 'tpl-ca-01', 'mkt-c001-05-for-brands'],
+  'Social Content': ['fam-cc-02', 'fam-cc-04', 'mkt-c001-08-creative-products', 'mkt-c001-05-for-brands'],
+  'Business Documents': ['fam-cc-03', 'tpl-ca-02', 'tpl-ca-04', 'mkt-c001-06-for-businesses'],
+  'Marketing Materials': ['fam-cc-05', 'fam-ex-03', 'mkt-c001-09-detail-difference', 'mkt-c001-05-for-brands'],
 };
 
 const SHARED_COMPANION_TEMPLATES = ['tpl-cd-01', 'tpl-cd-02', 'tpl-cd-03', 'mkt-c001-03-creative-ecosystem'];
@@ -2230,7 +2230,7 @@ function buildPackItemsForSeed(seed: CreativeCatalogSeed): PackDesignItem[] {
       ? ARTIST_COMPANION_TEMPLATES[family] || ['fam-ab-01', 'fam-um-01', 'tpl-ld-01']
       : seed.audience === 'Shared'
         ? SHARED_COMPANION_TEMPLATES
-        : BRAND_COMPANION_TEMPLATES[family] || ['fam-cc-01', 'fam-pe-02', 'tpl-bp-01'];
+        : BRAND_COMPANION_TEMPLATES[family] || ['fam-cc-01', 'fam-cc-04', 'tpl-ca-01'];
 
   const candidateIds = Array.from(
     new Set([seed.linkedTemplateId, ...companions].filter((v): v is string => Boolean(v))),
@@ -2468,8 +2468,8 @@ export const STARTER_CREATIVE_DROPS: CreativeDropSeed[] = [
     productIds: [
       'prod-shared-social-safezone-grids',
       'prod-shared-print-bleed-cmyk-guide',
+      'prod-shared-typography-pairing-specimens',
       'prod-shared-campaign-launch-checklist',
-      'prod-artist-epk-press-kit',
     ],
     highlightTags: ['Safe Zones', 'CMYK Print', 'Launch Checklist'],
     publishDate: '2026-10-01T09:00:00.000Z',

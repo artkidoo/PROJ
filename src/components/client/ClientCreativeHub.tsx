@@ -117,6 +117,7 @@ import {
 import { CheckoutModal, type CheckoutTarget } from '../billing/CheckoutModal';
 import { Modal } from '../common/Modal';
 import { CreativeArtboardPreview } from '../creative/CreativeArtboardPreview';
+import { CanvasDesignPreview } from '../creative/CanvasDesignPreview';
 
 export interface ClientCreativeHubProps {
   workspace: Workspace;
@@ -695,6 +696,56 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     return Array.from(new Set(pool.map(p => (p.subcategory || '').trim()).filter(Boolean)));
   }, [eligibleProducts, activeFamily]);
 
+  const availableResourceTypes = useMemo(
+    () => RESOURCE_TYPE_OPTIONS.filter(rt => eligibleProducts.some(p => p.resourceType === rt)),
+    [eligibleProducts],
+  );
+
+  const availableIndustries = useMemo(
+    () =>
+      BRAND_INDUSTRY_VERTICALS.filter(vertical =>
+        eligibleProducts.some(
+          p =>
+            (p.industryTag || '') === vertical ||
+            (p.industryTags || []).includes(vertical),
+        ),
+      ),
+    [eligibleProducts],
+  );
+
+  const availableGenres = useMemo(
+    () =>
+      ARTIST_GENRES.filter(genre =>
+        eligibleProducts.some(p => (p.artistGenres || []).includes(genre)),
+      ),
+    [eligibleProducts],
+  );
+
+  const availableRoles = useMemo(
+    () =>
+      ARTIST_CREATIVE_ROLES.filter(role =>
+        eligibleProducts.some(p => (p.artistRoles || []).includes(role)),
+      ),
+    [eligibleProducts],
+  );
+
+  const availablePlatforms = useMemo(() => {
+    const baseList = experience.isArtist ? ARTIST_PLATFORMS : BRAND_PLATFORMS;
+    return baseList.filter(plat => {
+      const target = plat.toLowerCase();
+      return eligibleProducts.some(
+        p =>
+          (p.platforms || []).some(item => item.toLowerCase().includes(target) || target.includes(item.toLowerCase())) ||
+          p.dimensionSpecs.some(d => d.platform.toLowerCase().includes(target)),
+      );
+    });
+  }, [eligibleProducts, experience.isArtist]);
+
+  const hasSharedProducts = useMemo(
+    () => eligibleProducts.some(p => p.audience === 'Shared'),
+    [eligibleProducts],
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = eligibleProducts.filter(product => {
@@ -896,6 +947,23 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
       });
     }
   };
+
+  useEffect(() => {
+    if (!selectedProduct || lightboxDesignIndex === null) return;
+    const slides = resolvePackDesignsForProduct(selectedProduct);
+    if (slides.length === 0) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxDesignIndex(null);
+      } else if (event.key === 'ArrowLeft') {
+        setLightboxDesignIndex(prev => (prev === null ? null : (prev - 1 + slides.length) % slides.length));
+      } else if (event.key === 'ArrowRight') {
+        setLightboxDesignIndex(prev => (prev === null ? null : (prev + 1) % slides.length));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedProduct, lightboxDesignIndex]);
 
   useEffect(() => {
     if (!initialSelectedProductId) return;
@@ -1603,7 +1671,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                   [
                     ['all', 'All Eligible'],
                     ['core', experience.isArtist ? 'Artist OS Packs' : 'Brand & Industry Packs'],
-                    ['shared', 'Shared Utilities'],
+                    ...(hasSharedProducts ? [['shared', 'Shared Utilities'] as const] : []),
                   ] as const
                 ).map(([scopeId, label]) => (
                   <button
@@ -1712,7 +1780,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                 className="border border-[#262626] bg-[#111111] px-3 py-2 text-xs text-white"
               >
                 <option value="All">All Resource Types</option>
-                {RESOURCE_TYPE_OPTIONS.map(rt => (
+                {availableResourceTypes.map(rt => (
                   <option key={rt} value={rt}>{rt}</option>
                 ))}
               </select>
@@ -1743,54 +1811,62 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               {experience.isArtist ? (
                 <>
-                  <select
-                    aria-label="Filter by Artist Genre"
-                    value={genreFilter}
-                    onChange={event => setGenreFilter(event.target.value)}
-                    className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
-                  >
-                    <option value="All">All Genres</option>
-                    {ARTIST_GENRES.map(g => (
-                      <option key={g} value={g}>{g}</option>
-                    ))}
-                  </select>
-                  <select
-                    aria-label="Filter by Artist Creative Role"
-                    value={roleFilter}
-                    onChange={event => setRoleFilter(event.target.value)}
-                    className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
-                  >
-                    <option value="All">All Creative Roles</option>
-                    {ARTIST_CREATIVE_ROLES.map(r => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
+                  {availableGenres.length > 0 && (
+                    <select
+                      aria-label="Filter by Artist Genre"
+                      value={genreFilter}
+                      onChange={event => setGenreFilter(event.target.value)}
+                      className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+                    >
+                      <option value="All">All Genres</option>
+                      {availableGenres.map(g => (
+                        <option key={g} value={g}>{g}</option>
+                      ))}
+                    </select>
+                  )}
+                  {availableRoles.length > 0 && (
+                    <select
+                      aria-label="Filter by Artist Creative Role"
+                      value={roleFilter}
+                      onChange={event => setRoleFilter(event.target.value)}
+                      className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+                    >
+                      <option value="All">All Creative Roles</option>
+                      {availableRoles.map(r => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                  )}
                 </>
               ) : (
+                availableIndustries.length > 0 && (
+                  <select
+                    aria-label="Filter by Brand Industry Vertical"
+                    value={industryFilter}
+                    onChange={event => setIndustryFilter(event.target.value)}
+                    className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
+                  >
+                    <option value="All">All Industry Verticals ({availableIndustries.length})</option>
+                    {availableIndustries.map(v => (
+                      <option key={v} value={v}>{v}</option>
+                    ))}
+                  </select>
+                )
+              )}
+
+              {availablePlatforms.length > 0 && (
                 <select
-                  aria-label="Filter by Brand Industry Vertical"
-                  value={industryFilter}
-                  onChange={event => setIndustryFilter(event.target.value)}
+                  aria-label="Filter by Target Platform"
+                  value={platformFilter}
+                  onChange={event => setPlatformFilter(event.target.value)}
                   className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
                 >
-                  <option value="All">All 14 Industry Verticals</option>
-                  {BRAND_INDUSTRY_VERTICALS.map(v => (
-                    <option key={v} value={v}>{v}</option>
+                  <option value="All">All Platforms</option>
+                  {availablePlatforms.map(p => (
+                    <option key={p} value={p}>{p}</option>
                   ))}
                 </select>
               )}
-
-              <select
-                aria-label="Filter by Target Platform"
-                value={platformFilter}
-                onChange={event => setPlatformFilter(event.target.value)}
-                className="border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs text-white"
-              >
-                <option value="All">All Platforms</option>
-                {(experience.isArtist ? ARTIST_PLATFORMS : BRAND_PLATFORMS).map(p => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
 
               <button
                 type="button"
@@ -1867,26 +1943,39 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                       }`}
                     >
                       <div>
-                        <div className="relative h-56 bg-[#121212] border-b border-[#1A1A1A] overflow-hidden">
-                          {packDesigns[0]?.artworkId ? (
-                            <CreativeArtboardPreview
-                              artworkId={packDesigns[0].artworkId}
-                              mode="card"
-                              className="h-full w-full"
-                            />
-                          ) : product.previewImageUrl ? (
-                            <img
-                              src={product.previewImageUrl}
-                              alt={product.previewAlt || product.title}
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="h-full w-full flex items-center justify-center text-neutral-600">
-                              <ImageIcon size={28} />
-                            </div>
-                          )}
+                        <div className="relative h-56 bg-[#101014] border-b border-[#1A1A1A] overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => openProductDetail(product)}
+                            aria-label={`Inspect ${product.title} designs`}
+                            className="block w-full h-full text-left"
+                          >
+                            {packDesigns[0]?.artworkId ? (
+                              <CreativeArtboardPreview
+                                artworkId={packDesigns[0].artworkId}
+                                mode="card"
+                                className="h-full w-full"
+                              />
+                            ) : product.previewImageUrl ? (
+                              <img
+                                src={product.previewImageUrl}
+                                alt={product.previewAlt || product.title}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover"
+                              />
+                            ) : packDesigns[0]?.canvasDesign ? (
+                              <CanvasDesignPreview
+                                design={packDesigns[0].canvasDesign}
+                                mode="card"
+                                className="h-full w-full"
+                              />
+                            ) : (
+                              <div className="h-full w-full flex items-center justify-center text-neutral-600">
+                                <ImageIcon size={28} />
+                              </div>
+                            )}
+                          </button>
 
                           {/* Top Overlays: Batch Checkbox, Drop Tag & Favourite Toggle */}
                           <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
@@ -2694,7 +2783,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           return (
             <div className="space-y-5 text-xs">
               {/* Primary Artwork Showcase Stage */}
-              {(activePackDesign?.artworkId || (gallery.length > 0 && activeSlide)) && (
+              {(activePackDesign?.artworkId || activePackDesign?.canvasDesign || (gallery.length > 0 && activeSlide)) && (
                 <div className="space-y-2.5">
                   <div className="relative border border-[#222222] bg-[#09090B] overflow-hidden">
                     {activePackDesign?.artworkId ? (
@@ -2702,6 +2791,15 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                         <div className="w-full max-w-md shadow-2xl border border-[#25252B]">
                           <CreativeArtboardPreview
                             artworkId={activePackDesign.artworkId}
+                            mode="lightbox"
+                          />
+                        </div>
+                      </div>
+                    ) : activePackDesign?.canvasDesign ? (
+                      <div className="p-3 sm:p-5 flex items-center justify-center bg-[#08080A]">
+                        <div className="w-full max-w-md shadow-2xl border border-[#25252B]">
+                          <CanvasDesignPreview
+                            design={activePackDesign.canvasDesign}
                             mode="lightbox"
                           />
                         </div>
@@ -2868,6 +2966,13 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                                 <div className="w-full max-w-[200px] shadow-lg">
                                   <CreativeArtboardPreview
                                     artworkId={slide.artworkId}
+                                    mode="tile"
+                                  />
+                                </div>
+                              ) : slide.canvasDesign ? (
+                                <div className="w-full max-w-[180px] shadow-lg border border-[#222228]">
+                                  <CanvasDesignPreview
+                                    design={slide.canvasDesign}
                                     mode="tile"
                                   />
                                 </div>
@@ -3226,6 +3331,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                 {current.artworkId ? (
                   <div className="w-full max-w-md shadow-2xl border border-[#2C2C34]">
                     <CreativeArtboardPreview artworkId={current.artworkId} mode="lightbox" />
+                  </div>
+                ) : current.canvasDesign ? (
+                  <div className="w-full max-w-lg shadow-2xl border border-[#2C2C34]">
+                    <CanvasDesignPreview design={current.canvasDesign} mode="lightbox" />
                   </div>
                 ) : (
                   <img
