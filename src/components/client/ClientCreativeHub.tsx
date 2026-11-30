@@ -1670,7 +1670,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                 {(
                   [
                     ['all', 'All Eligible'],
-                    ['core', experience.isArtist ? 'Artist OS Packs' : 'Brand & Industry Packs'],
+                    ['core', experience.isArtist ? 'Artist Packs' : 'Brand & Industry Packs'],
                     ...(hasSharedProducts ? [['shared', 'Shared Utilities'] as const] : []),
                   ] as const
                 ).map(([scopeId, label]) => (

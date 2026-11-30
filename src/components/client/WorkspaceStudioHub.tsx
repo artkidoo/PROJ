@@ -63,6 +63,7 @@ export interface WorkspaceStudioHubProps {
   contentItems?: StudioContentItem[];
   assets?: StudioAsset[];
   documents?: StudioDocument[];
+  embedded?: boolean;
   onNavigateSection: (tab: ClientTab) => void;
   onRequestProduction: (prefill?: Partial<ProductionRequestPrefill>) => void;
 }
@@ -76,6 +77,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
   projects = [],
   deliverables = [],
   releases = [],
+  embedded = false,
   onNavigateSection,
   onRequestProduction,
 }) => {
@@ -285,58 +287,59 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Managed Studio Overview Header */}
-      <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
-              {isArtist ? 'Artist OS · Managed Studio Desk' : 'Brand OS · Managed Studio Desk'}
-            </span>
-            <span className="text-[10px] font-mono text-neutral-400">
-              · Admin-Directed Production &amp; QA
-            </span>
+      {!embedded && (
+        <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
+                {isArtist ? 'Artist Creative Department · Studio Services' : 'Brand Creative Department · Studio Services'}
+              </span>
+              <span className="text-[10px] font-mono text-neutral-400">
+                · Directed Production &amp; QA
+              </span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              {isArtist ? 'Artist Studio Workflows & Services' : 'Brand Studio Workflows & Services'}
+            </h2>
+            <p className="text-sm text-neutral-400 max-w-2xl leading-relaxed">
+              {isArtist
+                ? 'Commission bespoke cover artwork, DSP motion visualizers, press kits, and rollout packages crafted by KeedoHub Studio.'
+                : 'Commission bespoke brand identity systems, pitch decks, product campaigns, and executive collateral crafted by KeedoHub Studio.'}
+            </p>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-white">
-            {isArtist ? 'Artist Creative Studio Desk' : 'Brand Creative Studio Desk'}
-          </h2>
-          <p className="text-sm text-neutral-400 max-w-2xl leading-relaxed">
-            {isArtist
-              ? 'Commission bespoke cover artwork, DSP motion visualizers, press kits, and rollout packages crafted by KeedoHub Studio, and track Admin-approved deliverables in one desk.'
-              : 'Commission bespoke brand identity systems, pitch decks, product campaigns, and executive collateral crafted by KeedoHub Studio, and track Admin-approved finals in one desk.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigateSection('creative-hub')}
-            className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
-          >
-            <Package size={13} />
-            <span>Explore Resource Hub</span>
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              onRequestProduction(
-                isArtist
-                  ? {
-                      title: `${workspace.name} — Custom Artist Studio Commission`,
-                      category: 'Music Cover Artwork',
-                      description: `Submitting a custom creative brief for ${workspace.name}.`,
-                    }
-                  : buildBrandProductionPrefill(workspace, workspace.brandProfile, {
-                      category: 'Brand Identity',
-                      titleSuffix: 'Custom Brand Studio Commission',
-                    }),
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
-          >
-            <Send size={13} />
-            <span>Submit Studio Brief</span>
-          </button>
-        </div>
-      </section>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigateSection('creative-hub')}
+              className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Package size={13} />
+              <span>Browse Resources</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onRequestProduction(
+                  isArtist
+                    ? {
+                        title: `${workspace.name} — Custom Artist Studio Commission`,
+                        category: 'Music Cover Artwork',
+                        description: `Submitting a custom creative brief for ${workspace.name}.`,
+                      }
+                    : buildBrandProductionPrefill(workspace, workspace.brandProfile, {
+                        category: 'Brand Identity',
+                        titleSuffix: 'Custom Brand Studio Commission',
+                      }),
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Send size={13} />
+              <span>Submit Studio Brief</span>
+            </button>
+          </div>
+        </section>
+      )}
 
       {error && (
         <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
@@ -349,13 +352,14 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
         </div>
       )}
 
-      {/* Admin Production Governance Banner */}
-      <div className="border border-[#1E1E1E] bg-[#0B0B0D] px-4 py-3 flex items-start gap-3 text-xs text-neutral-300">
-        <ShieldCheck size={16} className="text-[#FF1E1E] shrink-0 mt-0.5" />
-        <p>
-          <span className="font-semibold text-white">Studio Quality Governance:</span> Every master artboard, template layout, and client deliverable is crafted and quality-checked by KeedoHub Studio Directors. Submit briefs below or review approved deliverables published to your workspace.
-        </p>
-      </div>
+      {!embedded && (
+        <div className="border border-[#1E1E1E] bg-[#0B0B0D] px-4 py-3 flex items-start gap-3 text-xs text-neutral-300">
+          <ShieldCheck size={16} className="text-[#FF1E1E] shrink-0 mt-0.5" />
+          <p>
+            <span className="font-semibold text-white">Studio Quality Governance:</span> Every master artboard, template layout, and client deliverable is crafted and quality-checked by KeedoHub Studio Directors. Submit briefs below or review approved deliverables inside My Work.
+          </p>
+        </div>
+      )}
 
       {/* Live Tracked Studio Productions (Admin-Managed, Client Read-Only) & Approved Finals */}
       {(studioProductions.length > 0 || approvedStudioDeliverables.length > 0 || projects.length > 0) && (

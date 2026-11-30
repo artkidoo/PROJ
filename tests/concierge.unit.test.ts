@@ -439,7 +439,9 @@ async function run() {
   assert.ok(foodStarters.some(s => /restaurant|menu|hospitality/i.test(s.label + s.prompt)));
 
   const clientArtistExp = clientOS.resolveClientExperience('Artist', 'Artist');
-  assert.ok(clientArtistExp.navGroups[0].items.some(i => i.id === 'concierge'));
+  assert.ok(clientArtistExp.navGroups[0].items.some(i => i.id === 'creative-department'));
+  assert.equal(clientOS.resolveClientRoute('concierge', true).primaryTab, 'creative-department');
+  assert.equal(clientOS.resolveClientRoute('concierge', true).creativeDeptTab, 'concierge');
   assert.equal(adminNav.ADMIN_HQ_SECTIONS.length, 8, 'Admin HQ must preserve exactly 8 canonical pillars');
   const platformCfg = adminNav.getAdminSectionConfig('platform-settings');
   assert.ok(platformCfg.subTabs?.includes('concierge'));

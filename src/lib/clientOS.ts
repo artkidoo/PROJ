@@ -37,7 +37,21 @@ export type ClientStudioSection =
   | 'invoices'
   | 'proposals';
 
+export type ClientPrimaryTab =
+  | 'home'
+  | 'creative-department'
+  | 'my-work'
+  | 'documents'
+  | 'membership'
+  | 'account';
+
+export type CreativeDepartmentSubTab = 'catalog' | 'services' | 'concierge' | 'planning' | 'assets';
+export type MyWorkSubTab = 'overview' | 'requests' | 'projects' | 'deliverables' | 'updates';
+export type DocumentsSubTab = 'department' | 'proposals' | 'financial';
+export type AccountSubTab = 'profile' | 'identity' | 'assets';
+
 export type ClientTab =
+  | ClientPrimaryTab
   | 'overview'
   | 'concierge'
   | 'creative-hub'
@@ -47,10 +61,137 @@ export type ClientTab =
   | 'deliverables'
   | 'updates'
   | 'billing'
-  | 'account'
   | ClientStudioSection;
 
 export type ClientOSMode = 'artist' | 'brand';
+
+export const CLIENT_PRIMARY_NAV_IDS: readonly ClientPrimaryTab[] = [
+  'home',
+  'creative-department',
+  'my-work',
+  'documents',
+  'membership',
+] as const;
+
+export interface ResolvedClientRoute {
+  primaryTab: ClientPrimaryTab;
+  creativeDeptTab: CreativeDepartmentSubTab;
+  creativePlanningView: 'releases' | 'content';
+  myWorkTab: MyWorkSubTab;
+  documentsTab: DocumentsSubTab;
+  accountTab: AccountSubTab;
+}
+
+export function resolveClientRoute(
+  tab: string | ClientTab | null | undefined,
+  isArtist: boolean,
+): ResolvedClientRoute {
+  const normalized = (tab || 'home').trim().toLowerCase();
+  const base: ResolvedClientRoute = {
+    primaryTab: 'home',
+    creativeDeptTab: 'catalog',
+    creativePlanningView: isArtist ? 'releases' : 'content',
+    myWorkTab: 'overview',
+    documentsTab: 'department',
+    accountTab: 'profile',
+  };
+
+  switch (normalized) {
+    case '':
+    case 'home':
+    case 'overview':
+      return { ...base, primaryTab: 'home' };
+
+    case 'creative-department':
+    case 'creative-hub':
+      return { ...base, primaryTab: 'creative-department', creativeDeptTab: 'catalog' };
+    case 'studio':
+      return { ...base, primaryTab: 'creative-department', creativeDeptTab: 'services' };
+    case 'concierge':
+      return { ...base, primaryTab: 'creative-department', creativeDeptTab: 'concierge' };
+    case 'releases':
+      return isArtist
+        ? { ...base, primaryTab: 'creative-department', creativeDeptTab: 'planning', creativePlanningView: 'releases' }
+        : { ...base, primaryTab: 'creative-department', creativeDeptTab: 'catalog' };
+    case 'content':
+      return { ...base, primaryTab: 'creative-department', creativeDeptTab: 'planning', creativePlanningView: 'content' };
+    case 'assets':
+      return { ...base, primaryTab: 'creative-department', creativeDeptTab: 'assets' };
+
+    case 'my-work':
+      return { ...base, primaryTab: 'my-work', myWorkTab: 'overview' };
+    case 'requests':
+      return { ...base, primaryTab: 'my-work', myWorkTab: 'requests' };
+    case 'projects':
+      return { ...base, primaryTab: 'my-work', myWorkTab: 'projects' };
+    case 'deliverables':
+      return { ...base, primaryTab: 'my-work', myWorkTab: 'deliverables' };
+    case 'updates':
+      return { ...base, primaryTab: 'my-work', myWorkTab: 'updates' };
+
+    case 'documents':
+      return { ...base, primaryTab: 'documents', documentsTab: 'department' };
+    case 'proposals':
+      return { ...base, primaryTab: 'documents', documentsTab: 'proposals' };
+    case 'invoices':
+      return { ...base, primaryTab: 'documents', documentsTab: 'financial' };
+
+    case 'membership':
+    case 'billing':
+      return { ...base, primaryTab: 'membership' };
+
+    case 'account':
+      return { ...base, primaryTab: 'account', accountTab: 'profile' };
+    case 'artist-profile':
+    case 'profile':
+    case 'brand':
+      return { ...base, primaryTab: 'account', accountTab: 'identity' };
+
+    default:
+      return base;
+  }
+}
+
+export function parseClientWorkspaceHash(hash: string, isArtist: boolean): ResolvedClientRoute | null {
+  const cleaned = (hash || '').replace(/^#\/?/, '').trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith('admin') || ['login', 'register', 'forgot-password', 'admin-login'].includes(cleaned)) {
+    return null;
+  }
+  const parts = cleaned.split('/').filter(Boolean);
+  const rawSegment = parts[0] === 'workspace' ? parts[1] || 'home' : parts[0];
+  const subSegment = parts[0] === 'workspace' ? parts[2] : parts[1];
+  const route = resolveClientRoute(rawSegment, isArtist);
+  if (subSegment) {
+    if (route.primaryTab === 'creative-department' && ['catalog', 'services', 'concierge', 'planning', 'assets'].includes(subSegment)) {
+      route.creativeDeptTab = subSegment as CreativeDepartmentSubTab;
+    } else if (route.primaryTab === 'my-work' && ['overview', 'requests', 'projects', 'deliverables', 'updates'].includes(subSegment)) {
+      route.myWorkTab = subSegment as MyWorkSubTab;
+    } else if (route.primaryTab === 'documents' && ['department', 'proposals', 'financial'].includes(subSegment)) {
+      route.documentsTab = subSegment as DocumentsSubTab;
+    } else if (route.primaryTab === 'account' && ['profile', 'identity', 'assets'].includes(subSegment)) {
+      route.accountTab = subSegment as AccountSubTab;
+    }
+  }
+  return route;
+}
+
+export function formatClientWorkspaceHash(route: ResolvedClientRoute): string {
+  switch (route.primaryTab) {
+    case 'home':
+      return '#/workspace/home';
+    case 'creative-department':
+      return `#/workspace/creative-department/${route.creativeDeptTab}`;
+    case 'my-work':
+      return `#/workspace/my-work/${route.myWorkTab}`;
+    case 'documents':
+      return `#/workspace/documents/${route.documentsTab}`;
+    case 'membership':
+      return '#/workspace/membership';
+    case 'account':
+      return `#/workspace/account/${route.accountTab}`;
+  }
+}
 
 export const ARTIST_ASSET_CATEGORIES = [
   'Cover Art',
@@ -89,7 +230,7 @@ export const BRAND_ASSET_CATEGORIES = [
 export const BRAND_BUSINESS_CATEGORIES = BRAND_INDUSTRY_VERTICALS;
 
 export interface ClientNavItem {
-  id: ClientTab;
+  id: ClientPrimaryTab;
   title: string;
   description: string;
 }
@@ -102,11 +243,13 @@ export interface ClientNavGroup {
 export interface ClientExperienceConfig {
   osMode: ClientOSMode;
   osTitle: string;
+  departmentLabel: string;
   osSubtitle: string;
   isArtist: boolean;
   isBrandOrCompany: boolean;
   accountTypeWarning?: string;
   navGroups: ClientNavGroup[];
+  accountNavItem: ClientNavItem;
   isOverride?: boolean;
 }
 
@@ -270,82 +413,63 @@ export function resolveClientExperience(
   const isArtist = overrideMode ? overrideMode === 'artist' : inspection.canonicalType === 'Artist';
   const osMode: ClientOSMode = isArtist ? 'artist' : 'brand';
 
-  const sharedGroup: ClientNavGroup = {
-    group: 'Workspace',
+  const primaryGroup: ClientNavGroup = {
+    group: 'Creative Department',
     items: [
-      { id: 'overview', title: 'Overview', description: 'Workspace summary, active work, and quick actions.' },
       {
-        id: 'concierge',
-        title: 'AI Creative Concierge',
-        description: isArtist
-          ? 'Intelligent release planner, Creative Hub recommendations, and AI-assisted production briefs.'
-          : 'Intelligent brand creative strategist, Creative Hub recommendations, and AI-assisted production briefs.',
+        id: 'home',
+        title: 'Home',
+        description: 'Your current priorities, active creative work, and department recommendations.',
       },
       {
-        id: 'creative-hub',
-        title: isArtist ? 'Artist Creative Hub' : 'Brand Creative Hub',
+        id: 'creative-department',
+        title: 'Creative Department',
         description: isArtist
-          ? 'Streaming packs, release promo kits, press materials, downloads, and custom creative services.'
-          : 'Brand identity packs, social kits, business document systems, downloads, and custom creative services.',
+          ? 'Curated artist resources, custom services, AI Creative Concierge, releases & content.'
+          : 'Curated brand resources, custom services, AI Creative Concierge, content & brand assets.',
       },
-      { id: 'projects', title: 'Active Projects', description: 'Production stages, milestones, and shared project tasks.' },
-      { id: 'requests', title: 'Creative Requests', description: 'Submit new creative briefs and respond to clarifications.' },
-      { id: 'deliverables', title: 'Deliverables', description: 'Review published outputs, download finals, or request revisions.' },
-      { id: 'updates', title: 'Updates & Activity', description: 'Chronological production timeline and revision responses.' },
+      {
+        id: 'my-work',
+        title: 'My Work',
+        description: 'Creative requests, active projects, deliverables for review, and production updates.',
+      },
+      {
+        id: 'documents',
+        title: 'Documents',
+        description: isArtist
+          ? 'Artist press kits, split sheets, proposals, quotes, and financial documents.'
+          : 'Brand guidelines, company collateral, proposals, quotes, and financial documents.',
+      },
+      {
+        id: 'membership',
+        title: 'Membership',
+        description: 'Your membership plan, credits & allowances, billing history, and receipts.',
+      },
     ],
   };
 
-  const osGroup: ClientNavGroup = isArtist
-    ? {
-        group: 'Artist OS',
-        items: [
-          { id: 'artist-profile', title: 'Artist Profile', description: 'Artist identity, biography, genre, booking contact, and channels.' },
-          { id: 'releases', title: 'Music & Releases', description: 'Singles, EPs, albums, release metadata, readiness checklist, and artwork.' },
-          { id: 'content', title: 'Content Engine', description: 'Release copy, lyrics, scheduled posts, and rollout messaging.' },
-          { id: 'studio', title: 'Artist Studio', description: 'Instant creative pack studio, EPK & split sheet tools, and studio briefs.' },
-          { id: 'documents', title: 'Artist Documents', description: 'Split sheets, EPKs, tracklist credits, release checklists & templates.' },
-          { id: 'assets', title: 'Asset Library', description: 'Cover art, visualizers, photography, EPK files, and approved finals.' },
-        ],
-      }
-    : {
-        group: 'Brand OS',
-        items: [
-          { id: 'brand', title: 'Brand Identity', description: 'Logo lockups, color tokens, typography, and creative guidelines.' },
-          { id: 'content', title: 'Content Studio', description: 'Brand copy, social visuals, product content, and launch scheduling.' },
-          { id: 'studio', title: 'Brand Studio', description: 'Brand kit studio, print collateral builders, and custom studio briefs.' },
-          { id: 'documents', title: 'Brand & Business Docs', description: 'Brand dossiers, letters, business cards, IDs & email signatures.' },
-          { id: 'assets', title: 'Asset Library', description: 'Logos, brand graphics, product shots, packaging, and approved finals.' },
-        ],
-      };
-
-  const billingGroup: ClientNavGroup = {
-    group: 'Billing & Agreements',
-    items: [
-      { id: 'billing', title: 'Membership & Billing', description: 'Creative resource subscriptions, one-time purchases, receipts, and online payments.' },
-      { id: 'invoices', title: 'Invoices & Receipts', description: 'Commercial billing statements, balances, online payment, and receipts.' },
-      { id: 'proposals', title: 'Proposals & Quotes', description: 'Review commercial scopes, approve pricing, or request revisions.' },
-    ],
-  };
-
-  const accountGroup: ClientNavGroup = {
-    group: 'Account',
-    items: [
-      { id: 'account', title: 'Account Profile & Settings', description: 'Personal login identity, display name, and avatar.' },
-    ],
+  const accountNavItem: ClientNavItem = {
+    id: 'account',
+    title: 'Account & Profile',
+    description: isArtist
+      ? 'Personal account settings, artist profile identity, and workspace preferences.'
+      : 'Personal account settings, brand identity & tokens, and workspace preferences.',
   };
 
   return {
     osMode,
-    osTitle: osMode === 'artist' ? 'Artist OS' : 'Brand OS',
+    osTitle: osMode === 'artist' ? 'Artist Creative Department' : 'Brand Creative Department',
+    departmentLabel: osMode === 'artist' ? 'Artist' : 'Brand',
     osSubtitle:
       osMode === 'artist'
-        ? 'Your streaming creative packs, music releases, artist identity, and studio deliverables in one workspace.'
-        : 'Your brand creative hub, identity packs, campaign deliverables, and production briefs in one workspace.',
+        ? 'Your release artwork, streaming packs, creative requests, and production team in one workspace.'
+        : 'Your brand identity, campaign creative, requests, and production team in one workspace.',
     isArtist,
     isBrandOrCompany: !isArtist,
     isOverride: Boolean(overrideMode && overrideMode !== inspection.canonicalType.toLowerCase()),
     ...(inspection.warning ? { accountTypeWarning: inspection.warning } : {}),
-    navGroups: [sharedGroup, osGroup, billingGroup, accountGroup],
+    navGroups: [primaryGroup],
+    accountNavItem,
   };
 }
 

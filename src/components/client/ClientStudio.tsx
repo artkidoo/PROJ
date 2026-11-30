@@ -1120,7 +1120,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         [urlField]: asset.storagePath ? '' : (asset.downloadUrl || ''),
         updatedAt: new Date().toISOString(),
       });
-      showNotice(isArt ? 'Updated Artist OS cover banner.' : 'Updated Brand OS cover banner.');
+      showNotice(isArt ? 'Updated Artist Profile cover banner.' : 'Updated Brand Profile cover banner.');
     } catch (updateError) {
       setError(messageFromError(updateError));
     }
@@ -1310,7 +1310,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           )}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Artist OS · Identity</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Artist Department · Identity</p>
               <h2 className="mt-1 text-xl font-bold text-white">Artist Profile &amp; Sound Identity</h2>
               <p className="mt-1 text-sm text-neutral-400">
                 Represents your recording artist persona, press bio, and booking channels across EPKs and release briefs.
@@ -1874,7 +1874,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               )}
               <div className="min-w-0">
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">
-                  Brand OS · Tokens
+                  Brand Department · Tokens
                 </p>
                 <h2 className="text-lg font-bold text-white truncate">{workspaceName || workspace.name}</h2>
                 <p className="text-xs text-neutral-400 truncate">
@@ -1956,7 +1956,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         <form onSubmit={saveBrandProfile} className={`${panelClass} space-y-5`}>
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">
-              Brand OS · Identity
+              Brand Department · Identity
             </p>
             <h3 className="mt-1 text-xl font-bold text-white">Brand Guidelines &amp; Identity</h3>
             <p className="mt-1 text-sm text-neutral-400">
@@ -2463,7 +2463,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         <section className={panelClass}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-4">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Artist OS · Catalog</p>
+              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Artist Department · Catalog</p>
               <h2 className="mt-1 text-xl font-bold text-white">Music &amp; Releases</h2>
               <p className="mt-0.5 text-xs text-neutral-400">
                 Manage singles, EPs and albums, audio/artwork specs, readiness checklist and promotional artwork.
@@ -3105,7 +3105,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         <section className={`${panelClass} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-red-400">
-              {isArtist ? 'Artist OS · Content Engine' : 'Brand OS · Content Studio'}
+              {isArtist ? 'Artist Department · Content Engine' : 'Brand Department · Content Studio'}
             </p>
             <h2 className="mt-1 text-xl font-bold text-white">
               {isArtist ? 'Content Engine & Release Messaging' : 'Brand Content Studio & Visual Messaging'}

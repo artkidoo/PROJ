@@ -70,6 +70,20 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
 
   if (!isOpen) return null;
 
+  const quickDestinations: Array<{ tab: ClientTab; label: string }> = [
+    { tab: 'home', label: 'Home' },
+    { tab: 'creative-department', label: 'Resources & Catalog' },
+    { tab: 'studio', label: 'Services & Studio' },
+    { tab: 'concierge', label: 'AI Concierge' },
+    { tab: 'my-work', label: `My Work (${projects.length})` },
+    ...(isArtist
+      ? [{ tab: 'releases' as ClientTab, label: `Releases (${releases.length})` }]
+      : [{ tab: 'brand' as ClientTab, label: 'Brand Identity' }]),
+    { tab: 'documents', label: `Documents (${documents.length})` },
+    { tab: 'invoices', label: `Invoices (${invoices.length})` },
+    { tab: 'membership', label: 'Membership' },
+  ];
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-4 pt-16 sm:pt-24 backdrop-blur-sm"
@@ -84,7 +98,7 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
             ref={inputRef}
             value={queryText}
             onChange={event => setQueryText(event.target.value)}
-            placeholder={`Search projects, ${isArtist ? 'releases, ' : ''}content, assets, documents, invoices, or Creative Hub…`}
+            placeholder={`Search projects, ${isArtist ? 'releases, ' : ''}content, assets, documents, invoices, or resources…`}
             className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-neutral-500"
           />
           <button
@@ -104,21 +118,7 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
                 Quick Jump Destinations
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {(
-                  [
-                    { tab: 'creative-hub', label: 'Creative Hub' },
-                    { tab: 'studio', label: isArtist ? 'Artist Studio' : 'Brand Studio' },
-                    { tab: 'projects', label: `Projects (${projects.length})` },
-                    ...(isArtist
-                      ? [{ tab: 'releases' as ClientTab, label: `Releases (${releases.length})` }]
-                      : [{ tab: 'brand' as ClientTab, label: 'Brand Identity' }]),
-                    { tab: 'content', label: `Content (${contentItems.length})` },
-                    { tab: 'assets', label: `Assets (${assets.length})` },
-                    { tab: 'documents', label: `Documents (${documents.length})` },
-                    { tab: 'invoices', label: `Invoices (${invoices.length})` },
-                    { tab: 'proposals', label: `Proposals (${proposals.length})` },
-                  ] as Array<{ tab: ClientTab; label: string }>
-                ).map(item => (
+                {quickDestinations.map(item => (
                   <button
                     key={item.tab}
                     type="button"

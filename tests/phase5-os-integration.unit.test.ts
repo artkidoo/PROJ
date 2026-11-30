@@ -39,10 +39,14 @@ function run() {
   const artistItems = artistExp.navGroups.flatMap(g => g.items);
   const brandItems = brandExp.navGroups.flatMap(g => g.items);
 
-  assert.equal(artistItems.find(i => i.id === 'studio')?.title, 'Artist Studio');
-  assert.equal(artistItems.find(i => i.id === 'content')?.title, 'Content Engine');
-  assert.equal(brandItems.find(i => i.id === 'studio')?.title, 'Brand Studio');
-  assert.equal(brandItems.find(i => i.id === 'content')?.title, 'Content Studio');
+  assert.equal(artistItems.length, 5);
+  assert.equal(brandItems.length, 5);
+  assert.equal(artistItems.find(i => i.id === 'creative-department')?.title, 'Creative Department');
+  assert.equal(brandItems.find(i => i.id === 'creative-department')?.title, 'Creative Department');
+  assert.equal(clientOS.resolveClientRoute('studio', true).creativeDeptTab, 'services');
+  assert.equal(clientOS.resolveClientRoute('content', true).creativeDeptTab, 'planning');
+  assert.equal(clientOS.resolveClientRoute('studio', false).creativeDeptTab, 'services');
+  assert.equal(clientOS.resolveClientRoute('content', false).creativeDeptTab, 'planning');
 
   // Ensure legacy "Campaign Management" nav labels never resurface
   for (const item of [...artistItems, ...brandItems]) {

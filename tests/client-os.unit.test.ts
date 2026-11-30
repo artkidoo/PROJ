@@ -4,9 +4,11 @@ import {
   buildBrandProductionPrefill,
   buildProductRequestPrefill,
   buildReleaseProductionPrefill,
+  CLIENT_PRIMARY_NAV_IDS,
   formatDynamicRequestBrief,
   getRequestCategoriesForExperience,
   resolveClientExperience,
+  resolveClientRoute,
   validatePersonalAccountUpdate,
 } from '../src/lib/clientOS';
 import type { Workspace } from '../src/types';
@@ -40,52 +42,53 @@ function makeWorkspace(overrides: Partial<Workspace> = {}): Workspace {
 }
 
 function run() {
-  // 1. Artist experience resolution & unique tab IDs
+  // 1. Artist experience resolution & consolidated 5-item primary navigation
   const artistExp = resolveClientExperience('Artist', 'Artist');
   assert.equal(artistExp.osMode, 'artist');
-  assert.equal(artistExp.osTitle, 'Artist OS');
+  assert.equal(artistExp.osTitle, 'Artist Creative Department');
   assert.equal(artistExp.isArtist, true);
   assert.equal(artistExp.isBrandOrCompany, false);
 
   const artistIds = artistExp.navGroups.flatMap(g => g.items.map(i => i.id));
   assert.equal(new Set(artistIds).size, artistIds.length, 'Artist nav tab IDs must be strictly unique');
-  for (const requiredId of ['overview', 'creative-hub', 'studio', 'projects', 'requests', 'deliverables', 'updates', 'artist-profile', 'releases', 'content', 'documents', 'assets', 'invoices', 'proposals', 'account']) {
-    assert.ok(artistIds.includes(requiredId as typeof artistIds[number]), `Artist OS missing tab ${requiredId}`);
-  }
-  assert.ok(!artistIds.includes('brand'), 'Artist OS must not expose Brand Identity tab');
+  assert.deepEqual(artistIds, [...CLIENT_PRIMARY_NAV_IDS]);
+  assert.equal(artistExp.accountNavItem.id, 'account');
+  assert.equal(resolveClientRoute('releases', true).primaryTab, 'creative-department');
+  assert.equal(resolveClientRoute('releases', true).creativePlanningView, 'releases');
+  assert.equal(resolveClientRoute('artist-profile', true).primaryTab, 'account');
+  assert.equal(resolveClientRoute('artist-profile', true).accountTab, 'identity');
 
   // 2. Brand experience resolution & isolation from Artist-only features
   const brandExp = resolveClientExperience('Brand', 'Brand');
   assert.equal(brandExp.osMode, 'brand');
-  assert.equal(brandExp.osTitle, 'Brand OS');
+  assert.equal(brandExp.osTitle, 'Brand Creative Department');
   assert.equal(brandExp.isArtist, false);
   assert.equal(brandExp.isBrandOrCompany, true);
 
   const brandIds = brandExp.navGroups.flatMap(g => g.items.map(i => i.id));
   assert.equal(new Set(brandIds).size, brandIds.length, 'Brand nav tab IDs must be strictly unique');
-  for (const requiredId of ['overview', 'creative-hub', 'studio', 'projects', 'requests', 'deliverables', 'updates', 'brand', 'content', 'documents', 'assets', 'invoices', 'proposals', 'account']) {
-    assert.ok(brandIds.includes(requiredId as typeof brandIds[number]), `Brand OS missing tab ${requiredId}`);
-  }
-  assert.ok(!brandIds.includes('releases'), 'Brand OS must not expose Artist Music & Releases tab');
-  assert.ok(!brandIds.includes('artist-profile'), 'Brand OS must not expose Artist Profile tab');
+  assert.deepEqual(brandIds, [...CLIENT_PRIMARY_NAV_IDS]);
+  assert.equal(resolveClientRoute('brand', false).primaryTab, 'account');
+  assert.equal(resolveClientRoute('brand', false).accountTab, 'identity');
+  assert.notEqual(
+    resolveClientRoute('releases', false).creativePlanningView,
+    'releases',
+    'Brand mode must block Artist-only Music & Releases view',
+  );
 
-  // 3. Historical Company/Business experience normalizes to Brand OS per Phase 1 two-client architecture
+  // 3. Historical Company/Business experience normalizes to Brand Creative Department
   const companyExp = resolveClientExperience('Company', 'Business');
   assert.equal(companyExp.osMode, 'brand');
-  assert.equal(companyExp.osTitle, 'Brand OS');
+  assert.equal(companyExp.osTitle, 'Brand Creative Department');
   assert.equal(companyExp.isArtist, false);
   assert.equal(companyExp.isBrandOrCompany, true);
   const companyIds = companyExp.navGroups.flatMap(g => g.items.map(i => i.id));
-  assert.equal(new Set(companyIds).size, companyIds.length, 'Company nav tab IDs must be strictly unique');
-  assert.ok(companyIds.includes('creative-hub'));
-  assert.ok(companyIds.includes('brand'));
-  assert.ok(companyIds.includes('documents'));
-  assert.ok(companyIds.includes('content'));
-  assert.ok(companyIds.includes('assets'));
-  assert.ok(companyIds.includes('invoices'));
-  assert.ok(companyIds.includes('proposals'));
-  assert.ok(!companyIds.includes('releases'), 'Company account must not expose Artist-only Music & Releases');
-  assert.ok(!companyIds.includes('artist-profile'), 'Company account must not expose Artist-only Profile');
+  assert.deepEqual(companyIds, [...CLIENT_PRIMARY_NAV_IDS]);
+  assert.equal(resolveClientRoute('creative-hub', false).creativeDeptTab, 'catalog');
+  assert.equal(resolveClientRoute('documents', false).primaryTab, 'documents');
+  assert.equal(resolveClientRoute('invoices', false).documentsTab, 'financial');
+  assert.equal(resolveClientRoute('proposals', false).documentsTab, 'proposals');
+  assert.equal(resolveClientRoute('billing', false).primaryTab, 'membership');
 
   // 4. Audience-scoped Creative Request categories isolate Artist vs Brand-only services
   const artistCategories = getRequestCategoriesForExperience(true);
