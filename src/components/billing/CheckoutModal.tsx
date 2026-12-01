@@ -196,7 +196,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             : 'Immediate Creative Department activation upon verified payment',
           plan.includedCategories?.length
             ? `Unlocks categories: ${plan.includedCategories.join(', ')}`
-            : `${plan.includedProductIds?.length || 0} curated Creative Hub resources included`,
+            : `${plan.includedProductIds?.length || 0} curated Creative Department resources included`,
         ],
       };
     }

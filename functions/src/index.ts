@@ -2177,7 +2177,6 @@ const BRAND_RAW_TYPES = new Set([
 
 function matchesClientAudienceServer(rawAccountType: unknown, productAudience: unknown): boolean {
   const aud = String(productAudience || '').trim();
-  if (aud === 'Shared') return true;
   const acct = typeof rawAccountType === 'string' ? rawAccountType.trim().toLowerCase() : '';
   if (acct === 'artist') return aud === 'Artist';
   if (BRAND_RAW_TYPES.has(acct)) return ['Brand', 'Business', 'Brand & Business'].includes(aud);

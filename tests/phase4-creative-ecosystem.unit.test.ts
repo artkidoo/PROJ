@@ -25,7 +25,6 @@ async function run() {
   const { MASTER_CREATIVE_TEMPLATES } = await import('../src/data/creativeTemplatesData');
   const { TEMPLATE_FAMILIES } = await import('../src/data/templateFamiliesData');
   const {
-    SHARED_PRODUCT_FAMILIES,
     isClientEligibleForProductDownload,
     isClientEligibleForProductView,
     resolveActiveWorkspacePackageIds,
@@ -44,29 +43,29 @@ async function run() {
   );
   const { ADMIN_HQ_SECTIONS } = await import('../src/lib/adminHQNavigation');
 
-  console.log('[PHASE 4 TEST 1] Expanded seed catalog, distinct previews, industry & shared utilities');
+  console.log('[PHASE 4 TEST 1] Expanded seed catalog, distinct previews, zero Shared client seeds');
   assert.ok(
     CREATIVE_CATALOG_SEEDS.length >= 50,
-    `Expected >= 50 creative seeds after Phase 4 expansion, found ${CREATIVE_CATALOG_SEEDS.length}`,
+    `Expected >= 50 creative seeds after expansion, found ${CREATIVE_CATALOG_SEEDS.length}`,
   );
   const artistSeeds = CREATIVE_CATALOG_SEEDS.filter(s => s.audience === 'Artist');
   const brandSeeds = CREATIVE_CATALOG_SEEDS.filter(
     s => s.audience === 'Brand & Business' || s.audience === 'Brand' || s.audience === 'Business',
   );
   const sharedSeeds = CREATIVE_CATALOG_SEEDS.filter(s => s.audience === 'Shared');
-  assert.ok(artistSeeds.length >= 24, `Expected >= 24 Artist seeds (found ${artistSeeds.length})`);
-  assert.ok(brandSeeds.length >= 25, `Expected >= 25 Brand & Business seeds (found ${brandSeeds.length})`);
-  assert.ok(sharedSeeds.length >= 4, `Expected >= 4 Shared Utility seeds (found ${sharedSeeds.length})`);
-  assert.equal(SHARED_PRODUCT_FAMILIES.length, 1);
+  assert.ok(artistSeeds.length >= 26, `Expected >= 26 Artist seeds (found ${artistSeeds.length})`);
+  assert.ok(brandSeeds.length >= 30, `Expected >= 30 Brand & Business seeds (found ${brandSeeds.length})`);
+  assert.equal(sharedSeeds.length, 0, 'Client seed catalog must contain zero Shared products');
 
   const industryTaggedCount = brandSeeds.filter(s => Boolean(s.industryTag)).length;
-  assert.ok(industryTaggedCount >= 6, `Expected >= 6 industry-specific packs (found ${industryTaggedCount})`);
+  assert.ok(industryTaggedCount >= 10, `Expected >= 10 industry-specific packs (found ${industryTaggedCount})`);
 
-  for (const seed of sharedSeeds) {
-    assert.equal(seed.unlockedByDefault, true, `Shared seed ${seed.id} should be unlockedByDefault`);
-    assert.equal(seed.instantStudioPackEligible, true, `Shared seed ${seed.id} should support instant pack export`);
-    assert.equal(resolveProductFamily(seed), 'Shared Utilities & Studio Guides');
-  }
+  const artistCalibration = artistSeeds.find(s => s.id === 'prod-artist-dsp-safezone-grids');
+  const brandCalibration = brandSeeds.find(s => s.id === 'prod-brand-social-safezone-grids');
+  assert.ok(artistCalibration && brandCalibration, 'Dedicated Artist and Brand safe-zone packs must exist');
+  assert.equal(artistCalibration.unlockedByDefault, true);
+  assert.equal(brandCalibration.unlockedByDefault, true);
+  assert.equal(resolveProductFamily(artistCalibration), 'Streaming & Music Platform Assets');
 
   console.log('[PHASE 4 TEST 2] Unlimited package entitlements (>5 packages unlocked + inactive/expired denied)');
   const twelvePackages = Array.from({ length: 12 }, (_, idx) => `pkg-slot-${idx + 1}`);
@@ -131,20 +130,35 @@ async function run() {
     'Expired package entitlement must deny download',
   );
 
-  console.log('[PHASE 4 TEST 3] Shared utility cross-audience access & strict Artist/Brand isolation');
-  const sharedUtility = sharedSeeds[0];
+  console.log('[PHASE 4 TEST 3] Fail-closed Shared utility rejection & strict Artist/Brand isolation');
+  const legacySharedCandidate = {
+    ...artistCalibration,
+    id: 'legacy-shared-candidate',
+    audience: 'Shared' as const,
+  };
   assert.equal(
     isClientEligibleForProductView({
-      product: sharedUtility,
+      product: legacySharedCandidate,
       clientBucket: 'Artist',
       workspaceId: 'ws-a',
       workspaceStatus: 'Active',
     }),
-    true,
+    false,
+    'Legacy Shared product must fail closed for Artist client',
   );
   assert.equal(
     isClientEligibleForProductView({
-      product: sharedUtility,
+      product: legacySharedCandidate,
+      clientBucket: 'Brand',
+      workspaceId: 'ws-b',
+      workspaceStatus: 'Active',
+    }),
+    false,
+    'Legacy Shared product must fail closed for Brand client',
+  );
+  assert.equal(
+    isClientEligibleForProductView({
+      product: brandCalibration,
       clientBucket: 'Brand',
       workspaceId: 'ws-b',
       workspaceStatus: 'Active',
@@ -177,14 +191,21 @@ async function run() {
     }
   }
 
-  const dropSplit = splitCurrentAndArchivedDrops(
+  const artistDropSplit = splitCurrentAndArchivedDrops(
     STARTER_CREATIVE_DROPS,
     'Artist',
     new Date('2026-11-25T12:00:00.000Z'),
   );
-  assert.ok(dropSplit.currentDrops.length >= 1, 'Current November Artist/Shared drop must surface');
-  assert.ok(dropSplit.archivedDrops.length >= 1, 'October archive drop must surface in archive');
-  assert.ok(dropSplit.newDropProductIds.size > 0, 'Active drop product IDs should mark New Drop badges');
+  assert.ok(artistDropSplit.currentDrops.length >= 1, 'Current November Artist drop must surface');
+  assert.ok(artistDropSplit.newDropProductIds.size > 0, 'Active Artist drop product IDs should mark New Drop badges');
+
+  const brandDropSplit = splitCurrentAndArchivedDrops(
+    STARTER_CREATIVE_DROPS,
+    'Brand',
+    new Date('2026-11-25T12:00:00.000Z'),
+  );
+  assert.ok(brandDropSplit.currentDrops.length >= 1, 'Current November Brand drop must surface');
+  assert.ok(brandDropSplit.archivedDrops.length >= 1, 'October Brand archive drop must surface in archive');
 
   assert.equal(
     isDropEligibleForClient(
@@ -292,15 +313,15 @@ async function run() {
     createdBy: 'admin-1',
     updatedBy: 'admin-1',
   };
-  const sharedFull = {
-    ...sharedSeeds[0],
+  const artistFreeSecond = {
+    ...artistCalibration,
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
     createdBy: 'admin-1',
     updatedBy: 'admin-1',
   };
   const artistFreeFull = {
-    ...artistSeeds.find(a => a.accessType === 'Free')!,
+    ...artistSeeds.find(a => a.accessType === 'Free' && a.id !== artistCalibration.id)!,
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
     createdBy: 'admin-1',
@@ -308,15 +329,15 @@ async function run() {
   };
 
   const batchResult = await packageMultipleProductsZip({
-    products: [artistFreeFull, sharedFull, lockedBrandProduct],
+    products: [artistFreeFull, artistFreeSecond, lockedBrandProduct],
     eligibilityContext: {
       clientBucket: 'Artist',
       workspaceId: 'ws-artist-1',
       workspaceStatus: 'Active',
     },
     verifyServerAccess: async prod => ({
-      allowed: prod.id !== sharedFull.id,
-      reason: prod.id === sharedFull.id ? 'Server entitlement denied in test' : undefined,
+      allowed: prod.id !== artistFreeSecond.id,
+      reason: prod.id === artistFreeSecond.id ? 'Server entitlement denied in test' : undefined,
     }),
     workspaceLabel: 'Midnight Studio',
   });
@@ -327,7 +348,7 @@ async function run() {
   );
   assert.deepEqual(
     batchResult.skippedProductIds,
-    [sharedFull.id, lockedBrandProduct.id],
+    [artistFreeSecond.id, lockedBrandProduct.id],
     'Batch ZIP must exclude server-denied AND unauthorized cross-audience / locked items',
   );
   const parsedZip = await JSZip.loadAsync(await batchResult.blob.arrayBuffer());

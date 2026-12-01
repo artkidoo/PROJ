@@ -18,6 +18,7 @@ import realEstateImg from '../assets/images/pack_real_estate_1795940276846.jpg';
 import corporateTechImg from '../assets/images/pack_corporate_tech_1795940275769.jpg';
 import educationWellnessImg from '../assets/images/pack_education_wellness_1795940276710.jpg';
 import type { PackDesignItem } from '../types/creativeProduct';
+import { CATALOG_EXTENDED_ARTWORK_SPECS } from './catalogExtendedArtworks';
 
 export type FlagshipPackTheme =
   | 'single-release'
@@ -33,7 +34,14 @@ export type FlagshipPackTheme =
   | 'retail-ecommerce'
   | 'tech-saas'
   | 'events-entertainment'
-  | 'education-wellness';
+  | 'education-wellness'
+  | 'soundcloud-promo'
+  | 'artist-merch'
+  | 'automotive'
+  | 'agriculture'
+  | 'finance-fintech'
+  | 'construction'
+  | 'packaging-signage';
 
 export type FlagshipLayoutVariant =
   | 'full-bleed-cover'
@@ -110,9 +118,9 @@ export interface FlagshipArtworkSpec {
   ratioHeight: number;
   brandTitle: string;
   kicker: string;
-  headline: string;
-  subheadline: string;
-  metaLine: string;
+  headline?: string;
+  subheadline?: string;
+  metaLine?: string;
   ctaText?: string;
   quoteText?: string;
   accentNumber?: string;
@@ -2554,6 +2562,597 @@ export const FLAGSHIP_ARTWORK_SPECS: FlagshipArtworkSpec[] = [
     fontStyle: 'editorial-serif',
     artDirectionNote: 'Dignified NGO annual report and grant-maker briefing cover emphasizing measurable community impact.',
   },
+
+  // =========================================================================
+  // ARTIST EXPANSION: SOUNDCLOUD PROMO PACK (3 DESIGNS)
+  // =========================================================================
+  {
+    artworkId: 'sc-01',
+    packId: 'prod-soundcloud-promo-pack',
+    packTheme: 'soundcloud-promo',
+    layoutVariant: 'full-bleed-cover',
+    orderIndex: 1,
+    title: 'SoundCloud Track Cover Master (3000×3000)',
+    format: 'PNG',
+    dimensions: '3000 × 3000 px',
+    aspectRatio: '1:1 Square',
+    ratioWidth: 1,
+    ratioHeight: 1,
+    brandTitle: 'SOUNDCLOUD EXCLUSIVE',
+    kicker: 'PREMIERE RELEASE · WAV 24-BIT',
+    headline: 'SIGNAL OVER NOISE',
+    subheadline: 'ART-DIRECTED TRACK COVER & WAVEFORM EDITION',
+    metaLine: 'UPLOAD SAFE FOR SOUNDCLOUD MOBILE & DESKTOP',
+    photoUrl: artistSingleCoverHero,
+    bgHex: '#0D0907',
+    surfaceHex: '#1A110C',
+    fgHex: '#FFFFFF',
+    mutedHex: '#D1C4BC',
+    accentHex: '#FF5500',
+    borderHex: '#422618',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'Warm copper-orange SoundCloud track artwork tuned for thumbnail legibility at feed scale.',
+  },
+  {
+    artworkId: 'sc-02',
+    packId: 'prod-soundcloud-promo-pack',
+    packTheme: 'soundcloud-promo',
+    layoutVariant: 'dsp-banner-wide',
+    orderIndex: 2,
+    title: 'SoundCloud Panoramic Header (2480×520)',
+    format: 'PNG',
+    dimensions: '2480 × 520 px',
+    aspectRatio: 'Panoramic Header',
+    ratioWidth: 21,
+    ratioHeight: 9,
+    brandTitle: 'ARTIST PROFILE HEADER',
+    kicker: 'SAFE LEFT AVATAR CLEARANCE',
+    headline: 'NEW TAPE STREAMING NOW',
+    subheadline: 'UNCOMPRESSED DEMOS, REMIXES & LIVE SESSIONS',
+    metaLine: '2480×520 PROFILE BANNER · ZERO AVATAR COLLISION',
+    bgHex: '#0A0A0C',
+    surfaceHex: '#16161B',
+    fgHex: '#F9FAFB',
+    mutedHex: '#A1A1AA',
+    accentHex: '#FF5500',
+    borderHex: '#2E2E36',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Wide profile backdrop reserving lower-left safe margin for the SoundCloud circular avatar.',
+  },
+  {
+    artworkId: 'sc-03',
+    packId: 'prod-soundcloud-promo-pack',
+    packTheme: 'soundcloud-promo',
+    layoutVariant: 'story-overlay',
+    orderIndex: 3,
+    title: 'SoundCloud Repost & Play Milestone Story',
+    format: 'PNG',
+    dimensions: '1080 × 1920 px',
+    aspectRatio: '9:16 Story',
+    ratioWidth: 9,
+    ratioHeight: 16,
+    brandTitle: 'SOUNDCLOUD CHARTS',
+    kicker: '100K PLAYS IN 72 HOURS',
+    headline: 'TOP NEW & HOT',
+    subheadline: 'TAP LINK IN BIO TO STREAM FULL PREMIERE MIX',
+    metaLine: '9:16 STORY SAFE-FRAME · REELS & TIKTOK READY',
+    ctaText: 'LISTEN ON SOUNDCLOUD',
+    bgHex: '#0F0B08',
+    surfaceHex: '#1E140E',
+    fgHex: '#FFFFFF',
+    mutedHex: '#C7BAB2',
+    accentHex: '#FF5500',
+    borderHex: '#4A2B18',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'Vertical story celebration card spotlighting play milestones and direct SoundCloud stream links.',
+  },
+
+  // =========================================================================
+  // ARTIST EXPANSION: MERCHANDISE & APPAREL DROP PACK (3 DESIGNS)
+  // =========================================================================
+  {
+    artworkId: 'ma-01',
+    packId: 'prod-artist-merch-apparel-pack',
+    packTheme: 'artist-merch',
+    layoutVariant: 'constructivist-poster',
+    orderIndex: 1,
+    title: 'Tour Tee Back Graphic & Dates Matrix',
+    format: 'SVG',
+    dimensions: '3600 × 4800 px',
+    aspectRatio: 'Screenprint 3:4',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'WORLD TOUR MERCHANDISE',
+    kicker: 'HEAVYWEIGHT GARMENT BACK PRINT',
+    headline: 'AUTUMN SESSIONS 2026',
+    subheadline: 'LONDON · LAGOS · TORONTO · NEW YORK · BERLIN',
+    metaLine: 'VECTOR SEPARATION READY · 300 DPI SCREENPRINT',
+    photoUrl: artistShowcasePortrait,
+    bgHex: '#09090B',
+    surfaceHex: '#151518',
+    fgHex: '#F4F4F5',
+    mutedHex: '#A1A1AA',
+    accentHex: '#FF1E1E',
+    borderHex: '#2E2E35',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'Bold typographic tour back-print layout engineered for 2-color screenprint and DTG apparel.',
+  },
+  {
+    artworkId: 'ma-02',
+    packId: 'prod-artist-merch-apparel-pack',
+    packTheme: 'artist-merch',
+    layoutVariant: 'logo-construction',
+    orderIndex: 2,
+    title: 'Capsule Hoodie Crest & Sleeve Lockup',
+    format: 'SVG',
+    dimensions: '2400 × 2400 px',
+    aspectRatio: '1:1 Embroidery Vector',
+    ratioWidth: 1,
+    ratioHeight: 1,
+    brandTitle: 'CAPSULE 04 // EMBROIDERY',
+    kicker: 'LEFT CHEST CREST + WOVEN NECK LABEL',
+    headline: 'ARCHIVAL MONOGRAM',
+    subheadline: 'SCALABLE VECTOR LOCKUP FOR WOVEN TAGS & FLEECE',
+    metaLine: 'MIN LINE WEIGHT 1.5PT · PANTONE SPOT SPEC',
+    bgHex: '#F5F3EE',
+    surfaceHex: '#FFFFFF',
+    fgHex: '#121212',
+    mutedHex: '#66635E',
+    accentHex: '#FF1E1E',
+    borderHex: '#D8D2C8',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Embroidery and woven label specification plate ensuring clean stitching on heavyweight fleece.',
+  },
+  {
+    artworkId: 'ma-03',
+    packId: 'prod-artist-merch-apparel-pack',
+    packTheme: 'artist-merch',
+    layoutVariant: 'split-announcement',
+    orderIndex: 3,
+    title: 'Merch Drop Lookbook & Hangtag Card',
+    format: 'PDF',
+    dimensions: '1080 × 1350 px',
+    aspectRatio: '4:5 & Hangtag Print',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'LIMITED MERCH CAPSULE',
+    kicker: '500 NUMBERED PIECES · PRE-ORDER LIVE',
+    headline: 'WEAR THE SOUND',
+    subheadline: '420GSM HOODIE · TOUR TEE · VINYL BUNDLE',
+    metaLine: 'INCLUDES PRINTABLE QR GARMENT HANGTAG',
+    ctaText: 'SHOP CAPSULE DROP',
+    bgHex: '#0A0A0D',
+    surfaceHex: '#14141A',
+    fgHex: '#FFFFFF',
+    mutedHex: '#A1A1AA',
+    accentHex: '#FF1E1E',
+    borderHex: '#2C2C34',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Social merch drop announcement paired with a numbered garment hangtag template.',
+  },
+
+  // =========================================================================
+  // BRAND VERTICALS EXPANSION: AUTOMOTIVE, AGRICULTURE, FINANCE, CONSTRUCTION & PACKAGING
+  // =========================================================================
+  {
+    artworkId: 'au-01',
+    packId: 'prod-industry-automotive-pack',
+    packTheme: 'automotive',
+    layoutVariant: 'full-bleed-cover',
+    orderIndex: 1,
+    title: 'Showroom Flagship Vehicle Launch Poster',
+    format: 'PDF',
+    dimensions: '1080 × 1350 px',
+    aspectRatio: '4:5 & A3 Poster',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'APEX MOTORS // SHOWROOM',
+    kicker: '2026 PERFORMANCE FLEET ARRIVAL',
+    headline: 'ENGINEERED FOR PRECISION',
+    subheadline: 'TWIN-MOTOR HYBRID · 0% APR INTRO FINANCE AVAILABLE',
+    metaLine: 'TEST DRIVES OPEN MON–SAT · MAIN BOULEVARD SHOWROOM',
+    ctaText: 'BOOK TEST DRIVE',
+    photoUrl: studioHeroImg,
+    bgHex: '#07080A',
+    surfaceHex: '#111318',
+    fgHex: '#F8FAFC',
+    mutedHex: '#94A3B8',
+    accentHex: '#EF4444',
+    borderHex: '#272D38',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'Precision metallic showroom launch poster suited for dealership displays and paid social campaigns.',
+  },
+  {
+    artworkId: 'au-02',
+    packId: 'prod-industry-automotive-pack',
+    packTheme: 'automotive',
+    layoutVariant: 'price-list-menu',
+    orderIndex: 2,
+    title: 'Certified Service Bay & Maintenance Price Board',
+    format: 'PDF',
+    dimensions: '2480 × 3508 px',
+    aspectRatio: 'A4 Price List',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'APEX SERVICE CENTER',
+    kicker: 'TRANSPARENT MAINTENANCE RATES',
+    headline: 'SERVICING & DIAGNOSTICS',
+    subheadline: 'OEM PARTS GUARANTEE · SAME-DAY TURNAROUND',
+    metaLine: 'SCAN QR TO RESERVE BAY SLOT',
+    rows: [
+      { label: 'FULL SYNTHETIC SERVICE', value: '$145' },
+      { label: 'BRAKE & ROTOR OVERHAUL', value: '$290' },
+      { label: 'EV BATTERY DIAGNOSTIC', value: '$95' },
+    ],
+    bgHex: '#F4F4F5',
+    surfaceHex: '#FFFFFF',
+    fgHex: '#0F172A',
+    mutedHex: '#475569',
+    accentHex: '#DC2626',
+    borderHex: '#CBD5E1',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Clean reception counter rate card establishing upfront pricing confidence for automotive service bays.',
+  },
+  {
+    artworkId: 'au-03',
+    packId: 'prod-industry-automotive-pack',
+    packTheme: 'automotive',
+    layoutVariant: 'widescreen-dsp',
+    orderIndex: 3,
+    title: 'Dealership Showroom LED Banner (16:9)',
+    format: 'PNG',
+    dimensions: '1920 × 1080 px',
+    aspectRatio: '16:9 Display',
+    ratioWidth: 16,
+    ratioHeight: 9,
+    brandTitle: 'CERTIFIED PRE-OWNED',
+    kicker: '160-POINT INSPECTION · 3-YEAR WARRANTY',
+    headline: 'FLEET & EXECUTIVE LEASING',
+    subheadline: 'FLEXIBLE TERMS FOR CORPORATE & PRIVATE BUYERS',
+    metaLine: 'WEB BANNER & SHOWROOM SCREEN READY',
+    bgHex: '#090B0E',
+    surfaceHex: '#141920',
+    fgHex: '#FFFFFF',
+    mutedHex: '#94A3B8',
+    accentHex: '#EF4444',
+    borderHex: '#283140',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Widescreen banner built for dealership homepages and showroom lounge screens.',
+  },
+  {
+    artworkId: 'ag-01',
+    packId: 'prod-industry-agriculture-pack',
+    packTheme: 'agriculture',
+    layoutVariant: 'pantry-launch',
+    orderIndex: 1,
+    title: 'Harvest Packaging Pouch & Label Spec',
+    format: 'PDF',
+    dimensions: '2000 × 2500 px',
+    aspectRatio: '4:5 Packaging',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'VERDANT FARMS // HARVEST 2026',
+    kicker: 'SINGLE-ORIGIN COLD-PRESSED',
+    headline: 'PURE ESTATE BOTANICALS',
+    subheadline: 'CERTIFIED ORGANIC · TRACEABLE LOT #048 · 500ML',
+    metaLine: 'CMYK 3MM BLEED · BARCODE & NUTRITION PANEL',
+    bgHex: '#0D130E',
+    surfaceHex: '#162118',
+    fgHex: '#F7F9F5',
+    mutedHex: '#AEC0B0',
+    accentHex: '#65A30D',
+    borderHex: '#2D4030',
+    fontStyle: 'editorial-serif',
+    artDirectionNote: 'Earthy agribusiness pouch and bottle label architecture balancing origin storytelling with regulatory clarity.',
+  },
+  {
+    artworkId: 'ag-02',
+    packId: 'prod-industry-agriculture-pack',
+    packTheme: 'agriculture',
+    layoutVariant: 'price-list-menu',
+    orderIndex: 2,
+    title: 'Wholesale Commodity & Export Price Sheet',
+    format: 'PDF',
+    dimensions: '2480 × 3508 px',
+    aspectRatio: 'A4 Catalogue',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'AGRIBUSINESS EXPORT DESK',
+    kicker: 'Q4 WHOLESALE & BULK SUPPLY RATES',
+    headline: 'GRADED COMMODITY SCHEDULE',
+    subheadline: 'FOB & CIF CONTAINER DISPATCH · SGS INSPECTED',
+    metaLine: 'WHOLESALE@VERDANTFARMS.COM · ISO 22000',
+    rows: [
+      { label: 'GRADE-A RAW COCOA (MT)', value: 'CONTRACT' },
+      { label: 'ROASTED CASHEW W240 (KG)', value: '$9.80' },
+      { label: 'COLD-PRESSED SHEA (25KG)', value: '$135.00' },
+    ],
+    bgHex: '#F7F5EF',
+    surfaceHex: '#FFFFFF',
+    fgHex: '#1A2419',
+    mutedHex: '#526050',
+    accentHex: '#4D7C0F',
+    borderHex: '#D5DEC9',
+    fontStyle: 'editorial-serif',
+    artDirectionNote: 'Structured wholesale buyer catalogue and export price sheet built for trade fairs and B2B procurement.',
+  },
+  {
+    artworkId: 'ag-03',
+    packId: 'prod-industry-agriculture-pack',
+    packTheme: 'agriculture',
+    layoutVariant: 'split-announcement',
+    orderIndex: 3,
+    title: 'Farm-to-Market Trade Expo Banner',
+    format: 'PNG',
+    dimensions: '1080 × 1350 px',
+    aspectRatio: '4:5 Social',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'GROWER COOPERATIVE',
+    kicker: 'DIRECT FROM SOURCE · ZERO MIDDLEMEN',
+    headline: 'SUSTAINABLE SUPPLY AT SCALE',
+    subheadline: '420 PARTNER SMALLHOLDER FARMS · EXPORT READY',
+    metaLine: 'REQUEST SAMPLE BOX & LAB CERTIFICATES',
+    ctaText: 'REQUEST TRADE SAMPLES',
+    bgHex: '#101611',
+    surfaceHex: '#19241B',
+    fgHex: '#F8FAF7',
+    mutedHex: '#B2C2B4',
+    accentHex: '#84CC16',
+    borderHex: '#2F4432',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Social and LinkedIn agribusiness capability card spotlighting supply chain traceability.',
+  },
+  {
+    artworkId: 'fn-01',
+    packId: 'prod-industry-finance-fintech-pack',
+    packTheme: 'finance-fintech',
+    layoutVariant: 'profile-booklet-cover',
+    orderIndex: 1,
+    title: 'Wealth Advisory & Fintech Pitch Cover',
+    format: 'PDF',
+    dimensions: '2480 × 3508 px',
+    aspectRatio: 'A4 Executive PDF',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'MERIDIAN CAPITAL PARTNERS',
+    kicker: 'INSTITUTIONAL TREASURY & WEALTH BRIEF',
+    headline: 'DISCIPLINED CAPITAL STEWARDSHIP',
+    subheadline: 'FIXED INCOME · CORPORATE TREASURY · MULTI-CURRENCY',
+    metaLine: 'CONFIDENTIAL CLIENT BRIEFING · REGULATED ENTITY',
+    photoUrl: corporateTechImg,
+    bgHex: '#070B12',
+    surfaceHex: '#0F1724',
+    fgHex: '#F8FAFC',
+    mutedHex: '#94A3B8',
+    accentHex: '#10B981',
+    borderHex: '#1E293B',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Quiet institutional advisory cover balancing trust, restraint, and high-contrast numeric authority.',
+  },
+  {
+    artworkId: 'fn-02',
+    packId: 'prod-industry-finance-fintech-pack',
+    packTheme: 'finance-fintech',
+    layoutVariant: 'b2b-promo-card',
+    orderIndex: 2,
+    title: 'Fintech Product & Corporate Card Launch',
+    format: 'PNG',
+    dimensions: '1080 × 1350 px',
+    aspectRatio: '4:5 LinkedIn & IG',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'MERIDIAN PAY // BUSINESS',
+    kicker: 'MULTI-CURRENCY TREASURY ACCOUNTS',
+    headline: 'SETTLE CROSS-BORDER IN SECONDS',
+    subheadline: 'USD · EUR · GBP · NGN VIRTUAL ACCOUNTS WITH ZERO HIDDEN FX',
+    metaLine: 'SOC2 TYPE II · PCI-DSS LEVEL 1',
+    ctaText: 'OPEN BUSINESS ACCOUNT',
+    bgHex: '#0A0F18',
+    surfaceHex: '#121B2B',
+    fgHex: '#FFFFFF',
+    mutedHex: '#94A3B8',
+    accentHex: '#34D399',
+    borderHex: '#23324D',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Clean fintech product launch visual highlighting cross-border capabilities and security trust signals.',
+  },
+  {
+    artworkId: 'fn-03',
+    packId: 'prod-industry-finance-fintech-pack',
+    packTheme: 'finance-fintech',
+    layoutVariant: 'price-list-menu',
+    orderIndex: 3,
+    title: 'Quarterly Fund Fact Sheet & Metrics Matrix',
+    format: 'PDF',
+    dimensions: '2480 × 3508 px',
+    aspectRatio: 'A4 Fact Sheet',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'Q4 PERFORMANCE LEDGER',
+    kicker: 'AUDITED PORTFOLIO OVERVIEW',
+    headline: 'QUARTERLY FACT SHEET',
+    subheadline: 'LIQUIDITY ALLOCATION & BENCHMARK SUMMARY',
+    metaLine: 'PAST PERFORMANCE IS NOT A GUARANTEE OF FUTURE RESULTS',
+    rows: [
+      { label: 'TOTAL ASSETS UNDER MGMT', value: '$420M' },
+      { label: 'ANNUALIZED NET YIELD', value: '11.4%' },
+      { label: 'LIQUIDITY BUFFER', value: '35.0%' },
+    ],
+    bgHex: '#F8FAFC',
+    surfaceHex: '#FFFFFF',
+    fgHex: '#0F172A',
+    mutedHex: '#475569',
+    accentHex: '#059669',
+    borderHex: '#CBD5E1',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Tabular daylight fact sheet designed for LP updates, quarterly investor memos, and fee disclosures.',
+  },
+  {
+    artworkId: 'cn-01',
+    packId: 'prod-industry-construction-pack',
+    packTheme: 'construction',
+    layoutVariant: 'profile-booklet-cover',
+    orderIndex: 1,
+    title: 'Civil & Structural Tender Capability Cover',
+    format: 'PDF',
+    dimensions: '2480 × 3508 px',
+    aspectRatio: 'A4 Tender Dossier',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'IRONWOOD ENGINEERING & BUILD',
+    kicker: 'ISO 9001 · ISO 45001 HSE CERTIFIED',
+    headline: 'COMMERCIAL BUILD CAPABILITY STATEMENT',
+    subheadline: 'STRUCTURAL STEEL · TURNKEY FIT-OUT · CIVIL INFRASTRUCTURE',
+    metaLine: 'BOND CAPACITY $50M+ · TENDER SUBMISSION EDITION',
+    photoUrl: realEstateImg,
+    bgHex: '#0D0E10',
+    surfaceHex: '#181A1F',
+    fgHex: '#FAFAFA',
+    mutedHex: '#A1A1AA',
+    accentHex: '#F59E0B',
+    borderHex: '#2E323B',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'Industrial capability statement cover crafted for municipal tenders, developers, and engineering bids.',
+  },
+  {
+    artworkId: 'cn-02',
+    packId: 'prod-industry-construction-pack',
+    packTheme: 'construction',
+    layoutVariant: 'widescreen-dsp',
+    orderIndex: 2,
+    title: 'Site Perimeter Hoarding & Safety Fascia Board',
+    format: 'PDF',
+    dimensions: '3600 × 1800 px',
+    aspectRatio: '2:1 Large Format Signage',
+    ratioWidth: 16,
+    ratioHeight: 9,
+    brandTitle: 'SITE SAFETY & PROGRESS BOARD',
+    kicker: 'HARD HAT, HI-VIS & BOOTS MANDATORY',
+    headline: 'MERIDIAN TOWER — PHASE II',
+    subheadline: 'ZERO LOST-TIME INJURY SITE · DELIVERY Q4 2026',
+    metaLine: 'LARGE FORMAT PRINT READY · CMYK VECTOR SIGNAGE',
+    bgHex: '#111214',
+    surfaceHex: '#1C1E22',
+    fgHex: '#FFFFFF',
+    mutedHex: '#D4D4D8',
+    accentHex: '#F59E0B',
+    borderHex: '#3F424A',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'High-visibility construction perimeter hoarding and PPE safety notice board built for outdoor mesh print.',
+  },
+  {
+    artworkId: 'cn-03',
+    packId: 'prod-industry-construction-pack',
+    packTheme: 'construction',
+    layoutVariant: 'b2b-promo-card',
+    orderIndex: 3,
+    title: 'Project Topping-Out & Milestone Card',
+    format: 'PNG',
+    dimensions: '1080 × 1350 px',
+    aspectRatio: '4:5 LinkedIn Update',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'DELIVERY MILESTONE // COMPLETED',
+    kicker: 'ON SCHEDULE · UNDER BUDGET',
+    headline: '180,000 SQ FT HANDOVER',
+    subheadline: 'LEED GOLD COMMERCIAL LOGISTICS HUB COMMISSIONED',
+    metaLine: 'LINKEDIN & INVESTOR BRIEFING UPDATE',
+    ctaText: 'VIEW PROJECT DOSSIER',
+    bgHex: '#0F1012',
+    surfaceHex: '#1A1C20',
+    fgHex: '#FFFFFF',
+    mutedHex: '#A1A1AA',
+    accentHex: '#F59E0B',
+    borderHex: '#2F323A',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Corporate LinkedIn milestone card highlighting project completions and safety records.',
+  },
+  {
+    artworkId: 'ps-01',
+    packId: 'prod-brand-packaging-signage-pack',
+    packTheme: 'packaging-signage',
+    layoutVariant: 'pantry-launch',
+    orderIndex: 1,
+    title: 'Retail Product Box & Label Die-Cut Spec',
+    format: 'SVG',
+    dimensions: '2400 × 3000 px',
+    aspectRatio: 'Packaging Master',
+    ratioWidth: 4,
+    ratioHeight: 5,
+    brandTitle: 'UNBOXING & PACKAGING SPEC',
+    kicker: '3MM BLEED · SPOT FOIL DIE-LINE',
+    headline: 'SIGNATURE PRODUCT SLEEVE',
+    subheadline: 'FRONT DISPLAY · INGREDIENT / SKU PANEL · EAN BARCODE',
+    metaLine: 'PRINT HOUSE PREFLIGHT READY · CMYK + PANTONE',
+    photoUrl: commerceRetailScene,
+    bgHex: '#100F12',
+    surfaceHex: '#1B191F',
+    fgHex: '#FAF8F5',
+    mutedHex: '#B8B2AB',
+    accentHex: '#FF1E1E',
+    borderHex: '#332E38',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Retail sleeve and folding carton die-line layout with clean SKU barcode placement and foil layers.',
+  },
+  {
+    artworkId: 'ps-02',
+    packId: 'prod-brand-packaging-signage-pack',
+    packTheme: 'packaging-signage',
+    layoutVariant: 'widescreen-dsp',
+    orderIndex: 2,
+    title: 'Storefront Fascia & Wayfinding Signage Board',
+    format: 'PDF',
+    dimensions: '3000 × 1500 px',
+    aspectRatio: '2:1 Signage Fascia',
+    ratioWidth: 16,
+    ratioHeight: 9,
+    brandTitle: 'RETAIL ENVIRONMENT SIGNAGE',
+    kicker: 'EXTERIOR FASCIA & WINDOW VINYL SPEC',
+    headline: 'FLAGSHIP STOREFRONT IDENTITY',
+    subheadline: 'HIGH-CONTRAST DAY/NIGHT LEGIBILITY · OPENING HOURS VINYL',
+    metaLine: 'VECTOR SIGNAGE ARTWORK · ARCHITECTURAL SCALE',
+    bgHex: '#08080A',
+    surfaceHex: '#141418',
+    fgHex: '#FFFFFF',
+    mutedHex: '#A1A1AA',
+    accentHex: '#FF1E1E',
+    borderHex: '#2C2C34',
+    fontStyle: 'condensed-impact',
+    artDirectionNote: 'Exterior storefront fascia and interior directional signage system engineered for retail fit-outs.',
+  },
+  {
+    artworkId: 'ps-03',
+    packId: 'prod-brand-packaging-signage-pack',
+    packTheme: 'packaging-signage',
+    layoutVariant: 'price-list-menu',
+    orderIndex: 3,
+    title: 'Wholesale Price List & Counter Menu Board',
+    format: 'PDF',
+    dimensions: '2480 × 3508 px',
+    aspectRatio: 'A4 Price List',
+    ratioWidth: 3,
+    ratioHeight: 4,
+    brandTitle: 'COMMERCIAL RATE CARD',
+    kicker: 'TIERS, SKUS & BUNDLE PRICING',
+    headline: 'PRODUCT & SERVICE PRICE LIST',
+    subheadline: 'STRUCTURED RETAIL COUNTER & DIGITAL PDF RATE SHEET',
+    metaLine: 'INCLUDES QR ORDERING LINK & VAT FOOTNOTE',
+    rows: [
+      { label: 'STARTER BUNDLE (10 UNITS)', value: '$180' },
+      { label: 'RETAIL CASE (50 UNITS)', value: '$790' },
+      { label: 'WHOLESALE PALLET TIER', value: 'CUSTOM' },
+    ],
+    bgHex: '#F6F4EF',
+    surfaceHex: '#FFFFFF',
+    fgHex: '#141312',
+    mutedHex: '#5D5852',
+    accentHex: '#FF1E1E',
+    borderHex: '#D8D1C7',
+    fontStyle: 'swiss-grotesque',
+    artDirectionNote: 'Clean multi-tier price list and counter menu board usable across retail, wholesale, and hospitality.',
+  },
+  ...CATALOG_EXTENDED_ARTWORK_SPECS,
 ];
 
 export const FLAGSHIP_ARTWORKS_BY_ID: Record<string, FlagshipArtworkSpec> = Object.fromEntries(
@@ -2579,8 +3178,9 @@ export function getFlagshipPackItemsForProduct(packId: string): PackDesignItem[]
   }));
 }
 
-function escapeXml(value: string): string {
-  return value
+function escapeXml(value?: string | null): string {
+  if (!value) return '';
+  return String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -2588,62 +3188,138 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/**
- * Generates an authentic, layout-varied vector SVG data URI for export/test compatibility
- * and fallback <img> contexts so no flagship design ever degrades into a generic wireframe.
- */
-export function buildFlagshipArtworkSvgDataUrl(spec: FlagshipArtworkSpec): string {
-  const w = 1000;
-  const h = Math.round((w * spec.ratioHeight) / spec.ratioWidth);
-  const cx = w / 2;
+function wrapSvgTextLines(value: string | undefined | null, maxCharsPerLine: number, maxLines = 2): string[] {
+  if (!value) return [''];
+  const words = String(value).trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [''];
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine || !current) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  const consumedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
+  const remaining = words.slice(consumedWords).join(' ');
+  if (lines.length < maxLines && remaining) {
+    lines.push(remaining.length > maxCharsPerLine + 6 ? `${remaining.slice(0, maxCharsPerLine + 5)}…` : remaining);
+  } else if (lines.length === 0 && current) {
+    lines.push(current);
+  }
+  return lines;
+}
 
-  const isLight =
-    spec.bgHex.toLowerCase().startsWith('#f') || spec.bgHex.toLowerCase().startsWith('#e');
+function isLightHexColor(hex?: string): boolean {
+  if (!hex) return false;
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.68;
+}
+
+/**
+ * Generates an authentic, layout-varied vector SVG string for PNG/SVG/ZIP export
+ * and embedded preview compatibility so every catalog pack has standalone vector artwork.
+ */
+export function buildFlagshipArtworkSvgString(spec: FlagshipArtworkSpec): string {
+  const w = 1000;
+  const ratioH = spec.ratioHeight || 1;
+  const ratioW = spec.ratioWidth || 1;
+  const h = Math.round((w * ratioH) / ratioW);
+
+  const bgHex = spec.bgHex || '#0A0A0A';
+  const surfaceHex = spec.surfaceHex || '#141414';
+  const fgHex = spec.fgHex || '#FFFFFF';
+  const mutedHex = spec.mutedHex || '#999999';
+  const accentHex = spec.accentHex || '#FF1E1E';
+  const borderHex = spec.borderHex || '#262626';
+
+  const isLight = isLightHexColor(bgHex);
   const subtleGrid = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
   const fontFamily =
     spec.fontStyle === 'editorial-serif'
       ? 'Georgia, Times New Roman, serif'
       : 'Helvetica, Arial, sans-serif';
 
+  const headlineRaw = spec.headline || spec.title || 'CREATIVE ARTBOARD';
+  const headlineLines = wrapSvgTextLines(headlineRaw, 24, 2);
+  const headlineFontSize = headlineLines.length > 1 || headlineRaw.length > 22 ? 42 : 50;
+  const baseHeadlineY = spec.accentNumber ? Math.round(h * 0.45) : Math.round(h * 0.23);
+  const headlineLineStep = headlineFontSize + 8;
+  const headlineSvg = headlineLines
+    .map(
+      (line, idx) =>
+        `<text x="88" y="${baseHeadlineY + idx * headlineLineStep}" fill="${fgHex}" font-family="${fontFamily}" font-size="${headlineFontSize}" font-weight="900">${escapeXml(line)}</text>`,
+    )
+    .join('\n    ');
+
+  const subheadlineY = baseHeadlineY + (headlineLines.length - 1) * headlineLineStep + 42;
+  const subheadlineRaw = spec.subheadline || spec.brandTitle || '';
+  const subheadlineLines = wrapSvgTextLines(subheadlineRaw, 54, 2);
+  const subheadlineSvg = subheadlineLines
+    .map(
+      (line, idx) =>
+        `<text x="88" y="${subheadlineY + idx * 28}" fill="${mutedHex}" font-family="Helvetica, Arial, sans-serif" font-size="21">${escapeXml(line)}</text>`,
+    )
+    .join('\n    ');
+
+  const rowStartY = Math.max(Math.round(h * 0.5), subheadlineY + subheadlineLines.length * 28 + 26);
+  const rowStep = h < 700 ? 48 : 58;
   const rowBlock = (spec.rows || [])
-    .slice(0, 5)
+    .slice(0, h < 700 ? 3 : 4)
     .map(
       (r, idx) => `
-      <line x1="88" y1="${Math.round(h * 0.48) + idx * 62}" x2="${w - 88}" y2="${Math.round(h * 0.48) + idx * 62}" stroke="${spec.borderHex}" stroke-width="1" />
-      <text x="88" y="${Math.round(h * 0.48) + idx * 62 + 36}" fill="${spec.fgHex}" font-family="${fontFamily}" font-size="22" font-weight="700">${escapeXml(r.label)}</text>
-      <text x="${w - 88}" y="${Math.round(h * 0.48) + idx * 62 + 36}" fill="${spec.accentHex}" font-family="Courier, monospace" font-size="20" font-weight="700" text-anchor="end">${escapeXml(r.value)}</text>
+      <line x1="88" y1="${rowStartY + idx * rowStep}" x2="${w - 88}" y2="${rowStartY + idx * rowStep}" stroke="${borderHex}" stroke-width="1" />
+      <text x="88" y="${rowStartY + idx * rowStep + 34}" fill="${fgHex}" font-family="${fontFamily}" font-size="21" font-weight="700">${escapeXml(r.label || '')}</text>
+      <text x="${w - 88}" y="${rowStartY + idx * rowStep + 34}" fill="${accentHex}" font-family="Courier, monospace" font-size="19" font-weight="700" text-anchor="end">${escapeXml(r.value || '')}</text>
     `,
     )
     .join('');
 
+  const swatchY = Math.max(Math.round(h * 0.54), subheadlineY + 60);
   const swatchBlock = (spec.swatches || [])
     .slice(0, 4)
     .map(
       (sw, idx) => `
-      <rect x="${88 + idx * 210}" y="${Math.round(h * 0.54)}" width="190" height="100" fill="${sw.hex}" stroke="${spec.borderHex}" stroke-width="1.5" />
-      <text x="${88 + idx * 210}" y="${Math.round(h * 0.54) + 128}" fill="${spec.fgHex}" font-family="Courier, monospace" font-size="16" font-weight="700">${escapeXml(sw.name.toUpperCase())}</text>
-      <text x="${88 + idx * 210}" y="${Math.round(h * 0.54) + 152}" fill="${spec.mutedHex}" font-family="Courier, monospace" font-size="15">${escapeXml(sw.hex)}</text>
+      <rect x="${88 + idx * 210}" y="${swatchY}" width="190" height="92" fill="${sw.hex}" stroke="${spec.borderHex}" stroke-width="1.5" />
+      <text x="${88 + idx * 210}" y="${swatchY + 118}" fill="${spec.fgHex}" font-family="Courier, monospace" font-size="16" font-weight="700">${escapeXml(sw.name.toUpperCase())}</text>
+      <text x="${88 + idx * 210}" y="${swatchY + 142}" fill="${spec.mutedHex}" font-family="Courier, monospace" font-size="15">${escapeXml(sw.hex)}</text>
     `,
     )
     .join('');
 
   const vinylMotif =
     spec.packTheme === 'single-release' || spec.packTheme === 'ep-release'
-      ? `<circle cx="${w - 190}" cy="${Math.round(h * 0.34)}" r="120" fill="${spec.surfaceHex}" stroke="${spec.accentHex}" stroke-width="3" stroke-opacity="0.7" />
-         <circle cx="${w - 190}" cy="${Math.round(h * 0.34)}" r="74" fill="none" stroke="${subtleGrid}" stroke-width="1.5" />
-         <circle cx="${w - 190}" cy="${Math.round(h * 0.34)}" r="22" fill="${spec.accentHex}" />`
+      ? `<circle cx="${w - 185}" cy="${Math.round(h * 0.34)}" r="110" fill="${spec.surfaceHex}" stroke="${spec.accentHex}" stroke-width="3" stroke-opacity="0.7" />
+         <circle cx="${w - 185}" cy="${Math.round(h * 0.34)}" r="68" fill="none" stroke="${subtleGrid}" stroke-width="1.5" />
+         <circle cx="${w - 185}" cy="${Math.round(h * 0.34)}" r="20" fill="${spec.accentHex}" />`
       : '';
 
   const accentMark = spec.accentNumber
-    ? `<text x="88" y="${Math.round(h * 0.38)}" fill="${spec.accentHex}" font-family="${fontFamily}" font-size="128" font-weight="900">${escapeXml(spec.accentNumber)}</text>`
+    ? `<text x="88" y="${Math.round(h * 0.36)}" fill="${spec.accentHex}" font-family="${fontFamily}" font-size="112" font-weight="900">${escapeXml(spec.accentNumber)}</text>`
     : '';
 
-  const quoteSvg = spec.quoteText
-    ? `<text x="88" y="${Math.round(h * 0.52)}" fill="${spec.fgHex}" font-family="Georgia, serif" font-style="italic" font-size="30">${escapeXml(spec.quoteText.slice(0, 52))}</text>
-       <text x="88" y="${Math.round(h * 0.52) + 42}" fill="${spec.fgHex}" font-family="Georgia, serif" font-style="italic" font-size="30">${escapeXml(spec.quoteText.slice(52, 108))}</text>`
+  const quoteLines = spec.quoteText ? wrapSvgTextLines(spec.quoteText, 46, 2) : [];
+  const quoteSvg = quoteLines.length
+    ? quoteLines
+        .map(
+          (line, idx) =>
+            `<text x="88" y="${Math.round(h * 0.52) + idx * 38}" fill="${spec.fgHex}" font-family="Georgia, serif" font-style="italic" font-size="28">${escapeXml(line)}</text>`,
+        )
+        .join('\n    ')
     : '';
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  const ctaTextColor = isLightHexColor(spec.accentHex) ? '#0A0A0A' : '#FFFFFF';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
     <defs>
       <linearGradient id="bgGrad-${spec.artworkId}" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="${spec.bgHex}" />
@@ -2657,22 +3333,24 @@ export function buildFlagshipArtworkSvgDataUrl(spec: FlagshipArtworkSpec): strin
     <text x="88" y="96" fill="${spec.accentHex}" font-family="Courier, monospace" font-size="18" font-weight="700" letter-spacing="3">${escapeXml(spec.brandTitle.toUpperCase())}</text>
     <text x="${w - 88}" y="96" fill="${spec.mutedHex}" font-family="Courier, monospace" font-size="16" text-anchor="end">${escapeXml(spec.kicker)}</text>
     ${accentMark}
-    <text x="88" y="${spec.accentNumber ? Math.round(h * 0.48) : Math.round(h * 0.25)}" fill="${spec.fgHex}" font-family="${fontFamily}" font-size="52" font-weight="900">${escapeXml(spec.headline.slice(0, 30))}</text>
-    <text x="88" y="${(spec.accentNumber ? Math.round(h * 0.48) : Math.round(h * 0.25)) + 48}" fill="${spec.mutedHex}" font-family="Helvetica, Arial, sans-serif" font-size="22">${escapeXml(spec.subheadline.slice(0, 62))}</text>
+    ${headlineSvg}
+    ${subheadlineSvg}
     ${rowBlock}
     ${swatchBlock}
     ${quoteSvg}
     <rect x="88" y="${h - 116}" width="${spec.ctaText ? 340 : 120}" height="${spec.ctaText ? 48 : 4}" fill="${spec.accentHex}" />
     ${
       spec.ctaText
-        ? `<text x="${88 + 170}" y="${h - 86}" fill="#FFFFFF" font-family="Courier, monospace" font-size="16" font-weight="700" text-anchor="middle">${escapeXml(spec.ctaText)}</text>`
+        ? `<text x="${88 + 170}" y="${h - 86}" fill="${ctaTextColor}" font-family="Courier, monospace" font-size="16" font-weight="700" text-anchor="middle">${escapeXml(spec.ctaText)}</text>`
         : ''
     }
     <text x="88" y="${h - 48}" fill="${spec.mutedHex}" font-family="Courier, monospace" font-size="15">${escapeXml(spec.metaLine)}</text>
     <text x="${w - 88}" y="${h - 48}" fill="${spec.mutedHex}" font-family="Courier, monospace" font-size="14" text-anchor="end">${escapeXml(`${spec.format} · ${spec.dimensions}`)}</text>
   </svg>`;
+}
 
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+export function buildFlagshipArtworkSvgDataUrl(spec: FlagshipArtworkSpec): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildFlagshipArtworkSvgString(spec))}`;
 }
 
 /**

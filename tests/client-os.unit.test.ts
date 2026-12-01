@@ -188,7 +188,7 @@ function run() {
     linkedProductTitle: 'Executive Brand Kit',
   });
   assert.ok(dynamicBrief.includes('Northbound Co.'));
-  assert.ok(dynamicBrief.includes('Referenced Creative Hub product: Executive Brand Kit'));
+  assert.ok(dynamicBrief.includes('Referenced Creative Department product: Executive Brand Kit'));
   assert.ok(dynamicBrief.includes('A4 Print PDF, Instagram & LinkedIn'));
   assert.ok(dynamicBrief.includes('Vector Logo Lockups'));
   assert.ok(dynamicBrief.includes('Packaging / file formats: PDF, SVG, PSD'));

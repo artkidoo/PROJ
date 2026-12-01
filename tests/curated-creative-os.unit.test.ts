@@ -186,12 +186,12 @@ async function run() {
     page: 1,
     pageSize: 12,
   });
-  const expectedBrandAndSharedCount = allProducts.filter(
-    p => p.audience === 'Brand' || p.audience === 'Business' || p.audience === 'Brand & Business' || p.audience === 'Shared',
+  const expectedBrandCount = allProducts.filter(
+    p => p.audience === 'Brand' || p.audience === 'Business' || p.audience === 'Brand & Business',
   ).length;
   assert.equal(paged.items.length, 12, 'Page 1 with pageSize 12 should return 12 products');
-  assert.equal(paged.totalItems, expectedBrandAndSharedCount);
-  assert.ok(paged.hasMore, `${expectedBrandAndSharedCount} Brand/Shared products paginated at 12 should have hasMore = true`);
+  assert.equal(paged.totalItems, expectedBrandCount);
+  assert.ok(paged.hasMore, `${expectedBrandCount} Brand products paginated at 12 should have hasMore = true`);
   assert.ok(paged.recommendedForIndustry.length >= 1, 'Should surface industry-recommended products for brand hint');
 
   // 5. Pack Customization Prefill Builder

@@ -857,7 +857,7 @@ export const DesignCanvasEditor: React.FC<DesignCanvasEditorProps> = ({
           <ShieldAlert size={28} className="mx-auto text-[#FF1E1E]" />
           <h2 className="text-base font-bold text-white">Design Canvas Restricted to Admin HQ</h2>
           <p className="text-xs text-neutral-400 leading-relaxed">
-            The Design Canvas Editor is an internal KeedoHub creative production studio reserved exclusively for verified administrators. Browse your Creative Hub to access approved products and request custom deliverables.
+            The Design Canvas Editor is an internal KeedoHub creative production studio reserved exclusively for verified administrators. Browse your Creative Department catalog to access approved products and request custom deliverables.
           </p>
           {onClose && (
             <button

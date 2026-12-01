@@ -912,7 +912,6 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/clientProfiles/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/clientProfiles/$(request.auth.uid)).data.onboardingComplete == true &&
         (
-          audience == 'Shared' ||
           (isArtistAccountType(get(/databases/$(database)/documents/clientProfiles/$(request.auth.uid)).data.accountType) &&
             audience == 'Artist') ||
           (isBrandAccountType(get(/databases/$(database)/documents/clientProfiles/$(request.auth.uid)).data.accountType) &&
@@ -1059,6 +1058,8 @@ service cloud.firestore {
         (!data.keys().hasAny(['unlockedByDefault']) || data.unlockedByDefault is bool) &&
         (!data.keys().hasAny(['instantStudioPackEligible']) || data.instantStudioPackEligible is bool) &&
         (data.status != 'Published' || (
+          data.audience in ['Artist', 'Brand', 'Business', 'Brand & Business'] &&
+          !(data.category in ['Shared Utilities', 'Miscellaneous']) &&
           data.summary.size() > 0 &&
           data.description.size() > 0 &&
           data.previewImageUrl.size() > 0 &&
@@ -1107,7 +1108,7 @@ service cloud.firestore {
         data.monthKey is string && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
         data.headline is string && data.headline.size() <= 300 &&
         data.description is string && data.description.size() <= 3000 &&
-        data.audience in ['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'] &&
+        data.audience in ['Artist', 'Brand', 'Business', 'Brand & Business'] &&
         data.accessLevel in ['Free', 'Restricted'] &&
         data.status in ['Draft', 'Scheduled', 'Published', 'Archived'] &&
         data.heroImageUrl is string && data.heroImageUrl.size() <= 2048 &&

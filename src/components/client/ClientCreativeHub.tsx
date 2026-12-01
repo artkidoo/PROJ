@@ -66,7 +66,6 @@ import {
 import {
   ARTIST_PRODUCT_FAMILIES,
   BRAND_BUSINESS_PRODUCT_FAMILIES,
-  SHARED_PRODUCT_FAMILIES,
   formatBytesCompact,
   getApprovedDownloadableFiles,
   getProductDownloadStatusSummary,
@@ -109,11 +108,16 @@ import {
   verifyResourceDownloadAccess,
 } from '../../lib/creativeEcosystem';
 import {
+  generateEditableProductSvgBlob,
   generateStructuredDocumentPdfBlob,
   packageMultipleProductsZip,
   packageProductDeliverablesZip,
   renderCanvasDesignToRasterBlob,
+  renderCanvasDesignToSvgBlob,
+  renderSvgStringToRasterBlob,
+  type SvgArtboardInput,
 } from '../../lib/productPackager';
+import { FLAGSHIP_ARTWORKS_BY_ID, buildFlagshipArtworkSvgString } from '../../data/flagshipPackArtworks';
 import { CheckoutModal, type CheckoutTarget } from '../billing/CheckoutModal';
 import { Modal } from '../common/Modal';
 import { CreativeArtboardPreview } from '../creative/CreativeArtboardPreview';
@@ -131,9 +135,8 @@ export interface ClientCreativeHubProps {
 
 type HubSectionTab = 'explore' | 'drops' | 'saved' | 'history';
 type AccessFilterMode = 'all' | 'downloadable' | 'package' | 'assigned' | 'request-only';
-type AudienceScopeMode = 'all' | 'core' | 'shared';
 type SortMode = 'featured' | 'title' | 'newest';
-type ApprovedExportFormat = 'ZIP' | 'PDF' | 'PNG';
+type ApprovedExportFormat = 'ZIP' | 'PDF' | 'SVG' | 'PNG';
 
 const HUB_PAGE_SIZE = 12;
 
@@ -180,15 +183,12 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
   );
 
   const allowedQueryAudiences = useMemo<CreativeProductAudience[]>(() => {
-    if (clientBucket === 'Artist') return ['Artist', 'Shared'];
-    return ['Brand', 'Business', 'Brand & Business', 'Shared'];
+    if (clientBucket === 'Artist') return ['Artist'];
+    return ['Brand', 'Business', 'Brand & Business'];
   }, [clientBucket]);
 
   const productFamilies = useMemo(
-    () => [
-      ...(experience.isArtist ? ARTIST_PRODUCT_FAMILIES : BRAND_BUSINESS_PRODUCT_FAMILIES),
-      ...SHARED_PRODUCT_FAMILIES,
-    ],
+    () => (experience.isArtist ? ARTIST_PRODUCT_FAMILIES : BRAND_BUSINESS_PRODUCT_FAMILIES),
     [experience.isArtist],
   );
 
@@ -211,7 +211,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
   const [downloadingFileId, setDownloadingFileId] = useState('');
   const [studioExportBusy, setStudioExportBusy] = useState(false);
 
-  const [audienceScope, setAudienceScope] = useState<AudienceScopeMode>('all');
   const [activeFamily, setActiveFamily] = useState<string>('All');
   const [activeSubcategory, setActiveSubcategory] = useState<string>('All');
   const [industryFilter, setIndustryFilter] = useState<string>('All');
@@ -265,7 +264,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     setPlatformFilter('All');
     setExploreAllMode(false);
     setResourceTypeFilter('All');
-    setAudienceScope('all');
     setVisibleLimit(HUB_PAGE_SIZE);
   }, [experience.isArtist]);
 
@@ -287,7 +285,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     accessFilter,
     sortMode,
     searchQuery,
-    audienceScope,
   ]);
 
   // Subscribe to active service packages so deactivated or unknown packages never unlock products
@@ -413,7 +410,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             markSettled(publicKey);
           },
           err => {
-            setError(err?.message || 'Unable to load Creative Hub products.');
+            setError(err?.message || 'Unable to load Creative Department products.');
             markSettled(publicKey);
           },
         ),
@@ -741,11 +738,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     });
   }, [eligibleProducts, experience.isArtist]);
 
-  const hasSharedProducts = useMemo(
-    () => eligibleProducts.some(p => p.audience === 'Shared'),
-    [eligibleProducts],
-  );
-
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = eligibleProducts.filter(product => {
@@ -755,9 +747,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
         ...eligibilityBase,
       });
       const isReady = canProductExportNow(product);
-
-      if (audienceScope === 'shared' && product.audience !== 'Shared') return false;
-      if (audienceScope === 'core' && product.audience === 'Shared') return false;
 
       if (activeFamily === '__assigned__') {
         if (!summary.isAssignedToWorkspace && !isReady) return false;
@@ -875,7 +864,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     return list;
   }, [
     eligibleProducts,
-    audienceScope,
     activeFamily,
     activeSubcategory,
     industryFilter,
@@ -1106,20 +1094,63 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
         return;
       }
 
+      const collectProductSvgArtboards = (targetProduct: CreativeProduct): SvgArtboardInput[] => {
+        const resolvedSlides = resolvePackDesignsForProduct(targetProduct);
+        const list: SvgArtboardInput[] = [];
+        for (const slide of resolvedSlides) {
+          if (slide.artworkId && FLAGSHIP_ARTWORKS_BY_ID[slide.artworkId]) {
+            const spec = FLAGSHIP_ARTWORKS_BY_ID[slide.artworkId];
+            const width = 1200;
+            const height = Math.round((width * spec.ratioHeight) / spec.ratioWidth);
+            list.push({
+              id: spec.artworkId,
+              title: slide.title || spec.title,
+              svgString: buildFlagshipArtworkSvgString(spec),
+              width,
+              height,
+            });
+          }
+        }
+        return list;
+      };
+
       const slug = slugifyProductTitle(product.title);
       const linkedDesign = resolveTemplateDesignForProduct(product);
+      const svgArtboards = collectProductSvgArtboards(product);
       const varSuffix = variation ? `-${slugifyProductTitle(variation.paletteMode || variation.label)}` : '';
 
       if (format === 'PDF') {
-        const pdfBlob = generateStructuredDocumentPdfBlob(product, workspace.name);
+        const pdfBlob = generateStructuredDocumentPdfBlob(product, workspace.name, variation);
         triggerLocalBlobDownload(pdfBlob, `${slug}${varSuffix}-approved-spec-guide.pdf`);
-      } else if (format === 'PNG' && linkedDesign) {
-        const pngBlob = await renderCanvasDesignToRasterBlob(linkedDesign, 'png');
-        triggerLocalBlobDownload(pngBlob, `${slug}${varSuffix}-approved-master.png`);
+      } else if (format === 'SVG') {
+        const primaryArt = svgArtboards[0];
+        const svgBlob = primaryArt
+          ? new Blob([primaryArt.svgString], { type: 'image/svg+xml' })
+          : linkedDesign
+            ? renderCanvasDesignToSvgBlob(linkedDesign)
+            : generateEditableProductSvgBlob(product, variation);
+        triggerLocalBlobDownload(svgBlob, `${slug}${varSuffix}-approved-master.svg`);
+      } else if (format === 'PNG') {
+        const primaryArt = svgArtboards[0];
+        if (primaryArt) {
+          const pngBlob = await renderSvgStringToRasterBlob(
+            primaryArt.svgString,
+            primaryArt.width,
+            primaryArt.height,
+            'png',
+          );
+          triggerLocalBlobDownload(pngBlob, `${slug}${varSuffix}-approved-master.png`);
+        } else if (linkedDesign) {
+          const pngBlob = await renderCanvasDesignToRasterBlob(linkedDesign, 'png');
+          triggerLocalBlobDownload(pngBlob, `${slug}${varSuffix}-approved-master.png`);
+        } else {
+          throw new Error('No vector or canvas artboard could be resolved for PNG export on this pack.');
+        }
       } else {
         const zipBlob = await packageProductDeliverablesZip({
           product,
           designs: linkedDesign ? [linkedDesign] : [],
+          svgArtboards,
           includeDocumentPdf: true,
           workspaceLabel: workspace.name,
           variation,
@@ -1165,11 +1196,29 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
     setBatchZipProgress(`Preparing ${targetProducts.length} resource(s)…`);
     try {
       const designsByTemplateId: Record<string, CanvasDesign> = {};
+      const svgArtboardsByProductId: Record<string, SvgArtboardInput[]> = {};
       for (const p of targetProducts) {
         if (p.linkedTemplateId) {
           const d = resolveTemplateDesignForProduct(p);
           if (d) designsByTemplateId[p.linkedTemplateId] = d;
         }
+        const resolvedSlides = resolvePackDesignsForProduct(p);
+        const list: SvgArtboardInput[] = [];
+        for (const slide of resolvedSlides) {
+          if (slide.artworkId && FLAGSHIP_ARTWORKS_BY_ID[slide.artworkId]) {
+            const spec = FLAGSHIP_ARTWORKS_BY_ID[slide.artworkId];
+            const width = 1200;
+            const height = Math.round((width * spec.ratioHeight) / spec.ratioWidth);
+            list.push({
+              id: spec.artworkId,
+              title: slide.title || spec.title,
+              svgString: buildFlagshipArtworkSvgString(spec),
+              width,
+              height,
+            });
+          }
+        }
+        if (list.length > 0) svgArtboardsByProductId[p.id] = list;
       }
 
       const result = await packageMultipleProductsZip({
@@ -1177,6 +1226,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
         eligibilityContext: eligibilityBase,
         workspaceLabel: workspace.name,
         designsByTemplateId,
+        svgArtboardsByProductId,
         verifyServerAccess: async prod => {
           const check = await verifyResourceDownloadAccess({
             productId: prod.id,
@@ -1334,7 +1384,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             </h2>
             <p className="text-xs sm:text-sm text-neutral-400 max-w-2xl">
               {experience.isArtist
-                ? 'Discover platform-ready packs, monthly creative drops, press & EPK templates, and shared production guides. Export instant ZIP/PDF/SVG kits, organize collections, or commission bespoke assets.'
+                ? 'Discover platform-ready packs, monthly creative drops, press & EPK templates, and release production guides. Export instant ZIP/PDF/SVG kits, organize collections, or commission bespoke assets.'
                 : 'Access Brand Identity kits, hospitality/retail/agency industry templates, executive Business Documents, monthly drops, and instant ZIP/PDF/SVG studio exports tailored to your workspace.'}
             </p>
           </div>
@@ -1392,7 +1442,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
         {/* Ecosystem Navigation Tabs */}
         <div
           role="tablist"
-          aria-label="Creative Hub Sections"
+          aria-label="Creative Department Sections"
           className="flex flex-wrap items-center gap-2 border-t border-[#1A1A1A] pt-4"
         >
           {(
@@ -1436,7 +1486,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
-                  Product Families &amp; Shared Utilities
+                  Creative Product Families
                 </p>
                 <h3 className="text-sm font-bold text-white">Browse by Creative Collection</h3>
               </div>
@@ -1667,26 +1717,9 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           <section className="space-y-3 border-t border-[#181818] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    ['all', 'All Eligible'],
-                    ['core', experience.isArtist ? 'Artist Packs' : 'Brand & Industry Packs'],
-                    ...(hasSharedProducts ? [['shared', 'Shared Utilities'] as const] : []),
-                  ] as const
-                ).map(([scopeId, label]) => (
-                  <button
-                    key={scopeId}
-                    type="button"
-                    onClick={() => setAudienceScope(scopeId)}
-                    className={`border px-2.5 py-1 text-[11px] font-mono ${
-                      audienceScope === scopeId
-                        ? 'border-white bg-white text-black font-semibold'
-                        : 'border-[#252525] bg-[#0F0F0F] text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+                <span className="border border-white bg-white px-2.5 py-1 text-[11px] font-mono font-semibold text-black">
+                  {experience.isArtist ? 'Artist Creative Department' : 'Brand & Industry Creative Department'}
+                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1885,7 +1918,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           {/* Product Catalog Grid */}
           {loading ? (
             <div className="border border-[#1E1E1E] bg-[#0C0C0C] p-12 text-center text-xs text-neutral-400">
-              Loading Creative Hub catalog…
+              Loading Creative Department catalog…
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="border border-dashed border-[#2C2C2C] bg-[#0C0C0C] p-10 text-center space-y-3">
@@ -1899,7 +1932,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setAudienceScope('all');
                   setActiveFamily('All');
                   setActiveSubcategory('All');
                   setIndustryFilter('All');
@@ -2004,11 +2036,6 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                               {isNewDrop && (
                                 <span className="bg-[#FF1E1E] px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
                                   New Drop
-                                </span>
-                              )}
-                              {product.audience === 'Shared' && (
-                                <span className="bg-black/80 border border-white/20 px-2 py-0.5 text-[10px] font-mono uppercase text-neutral-200">
-                                  Shared
                                 </span>
                               )}
                             </div>
@@ -3130,7 +3157,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                           type="button"
                           onClick={() => {
                             setSelectedProduct(null);
-                            onNavigateSection('billing');
+                            onNavigateSection('membership');
                           }}
                           className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#181818] hover:border-white px-3.5 py-2 text-xs font-semibold text-white"
                         >
@@ -3151,7 +3178,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                               Approved Reference &amp; Deliverable Bundle Ready
                             </p>
                             <p className="text-xs text-neutral-300">
-                              Select approved palette style &amp; download verified reference PDF, rendered PNG artboard, or full ZIP specification archive. Need custom copy or photos placed? Use Request Pack Customization below.
+                              Select approved palette style &amp; download verified reference PDF, editable vector SVG, rendered PNG artboard, or full ZIP specification archive. Need custom copy or photos placed? Use Request Pack Customization below.
                             </p>
                           </div>
                         </div>
@@ -3178,7 +3205,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
 
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                           <div className="flex flex-wrap gap-1.5">
-                            {(['ZIP', 'PDF', 'PNG'] as const).map(fmt => (
+                            {(['ZIP', 'PDF', 'SVG', 'PNG'] as const).map(fmt => (
                               <button
                                 key={fmt}
                                 type="button"

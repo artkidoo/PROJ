@@ -82,12 +82,12 @@ async function run() {
     ],
   );
 
-  // 2. Industry Taxonomy Normalization (Artist Gospel/Worship + 14 Brand Verticals)
+  // 2. Industry Taxonomy Normalization (Artist Gospel/Worship + 18 Brand Verticals)
   assert.ok(ARTIST_GENRES.includes('Gospel / Worship'));
   assert.ok(ARTIST_CREATIVE_ROLES.includes('Gospel Minister / Worship Leader'));
   assert.ok(ARTIST_CREATIVE_ROLES.includes('Choir / Ensemble'));
-  assert.equal(BRAND_INDUSTRY_VERTICALS.length, 14, 'Brand OS must include all 14 canonical industry verticals');
-  assert.equal(BRAND_BUSINESS_CATEGORIES.length, 14);
+  assert.equal(BRAND_INDUSTRY_VERTICALS.length, 18, 'Brand OS must include all 18 canonical industry verticals');
+  assert.equal(BRAND_BUSINESS_CATEGORIES.length, 18);
   assert.ok(BRAND_INDUSTRY_VERTICALS.includes('Churches & Ministries'));
   for (const vertical of BRAND_INDUSTRY_VERTICALS) {
     assert.ok(BRAND_VERTICAL_METADATA[vertical], `Missing metadata for vertical "${vertical}"`);

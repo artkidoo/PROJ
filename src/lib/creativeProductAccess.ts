@@ -111,6 +111,7 @@ export const STREAMING_PLATFORM_DIMENSIONS = [
   { platform: 'Spotify Canvas', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical', notes: '3–8 sec visual / Safe center zone' },
   { platform: 'Spotify Release Cover & Header', dimensions: '3000 × 3000 px / 2660 × 1140 px', aspectRatio: '1:1 & Wide Header', notes: '300 DPI sRGB Master + Banner' },
   { platform: 'Apple Music Motion & Cover', dimensions: '3000 × 3000 px / 3840 × 2160 px', aspectRatio: '1:1 & 16:9 / 3:4', notes: 'Clean key art without badges' },
+  { platform: 'SoundCloud Artwork & Banner', dimensions: '3000 × 3000 px / 2480 × 520 px', aspectRatio: '1:1 & Panoramic Header', notes: 'Track art + profile backdrop safe band' },
   { platform: 'YouTube Music Thumbnail & Banner', dimensions: '1280 × 720 px / 2560 × 1440 px', aspectRatio: '16:9 Landscape', notes: 'Safe title area 1546 × 423 px' },
   { platform: 'Audiomack Artwork & Spotlight', dimensions: '3000 × 3000 px / 1500 × 500 px', aspectRatio: '1:1 & 3:1 Header', notes: 'High contrast track badges' },
   { platform: 'Boomplay Release Pack', dimensions: '3000 × 3000 px / 1080 × 1080 px', aspectRatio: '1:1 Square', notes: 'Release announcement & milestone kit' },
@@ -172,10 +173,8 @@ export function matchesProductAudience(
     return false;
   }
   const aud = productAudience.trim();
-  if (aud === 'Shared') {
-    return true;
-  }
-  const bucket = clientBucket === 'Artist' ? 'Artist' : 'Brand';
+  const bucket = clientBucket === 'Artist' ? 'Artist' : clientBucket === 'Brand' || clientBucket === 'Business' ? 'Brand' : '';
+  if (!bucket) return false;
   if (bucket === 'Artist') {
     return aud === 'Artist';
   }
@@ -187,19 +186,55 @@ export function isAmbiguousProductClassification(
 ): boolean {
   if (!product.audience || typeof product.audience !== 'string') return true;
   const aud = product.audience.trim();
-  const validAudiences: CreativeProductAudience[] = ['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'];
-  if (!validAudiences.includes(aud as CreativeProductAudience)) return true;
-  if (!product.productFamily || !product.productFamily.trim()) return true;
-  if (!product.category || !product.category.trim()) return true;
+  const validClientAudiences: CreativeProductAudience[] = ['Artist', 'Brand', 'Business', 'Brand & Business'];
+  if (!validClientAudiences.includes(aud as CreativeProductAudience)) return true;
+
+  const family = (product.productFamily || '').trim();
+  const category = (product.category || '').trim();
+  if (!family || !category) return true;
+  if (category === 'Shared Utilities' || category === 'Miscellaneous' || family === 'Shared Utilities & Studio Guides') {
+    return true;
+  }
+
+  if (aud === 'Artist') {
+    const validArtistFamilies = new Set(ARTIST_PRODUCT_FAMILIES.map(f => f.label));
+    const validArtistCategories = new Set<string>(ARTIST_PRODUCT_CATEGORIES);
+    if (!validArtistFamilies.has(family) || !validArtistCategories.has(category)) return true;
+  } else {
+    const validBrandFamilies = new Set(BRAND_BUSINESS_PRODUCT_FAMILIES.map(f => f.label));
+    const validBrandCategories = new Set<string>(BRAND_BUSINESS_PRODUCT_CATEGORIES);
+    if (!validBrandFamilies.has(family) || !validBrandCategories.has(category)) return true;
+  }
+
   return false;
 }
 
-export function getProductAudienceAuditBadge(product: Partial<Pick<CreativeProduct, 'audience' | 'status' | 'files' | 'packItems'>>): {
+export function getProductAudienceAuditBadge(
+  product: Partial<Pick<CreativeProduct, 'audience' | 'status' | 'files' | 'packItems' | 'category' | 'productFamily'>>,
+): {
   status: 'valid' | 'ambiguous-audience' | 'missing-deliverables';
   label: string;
 } {
-  if (!product.audience || !['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'].includes(product.audience)) {
-    return { status: 'ambiguous-audience', label: 'Ambiguous Audience' };
+  const aud = typeof product.audience === 'string' ? product.audience.trim() : '';
+  const family = (product.productFamily || '').trim();
+  const category = (product.category || '').trim();
+  const validAudiences = new Set(['Artist', 'Brand', 'Business', 'Brand & Business']);
+
+  const hasLegacyTag =
+    category === 'Shared Utilities' ||
+    category === 'Miscellaneous' ||
+    family === 'Shared Utilities & Studio Guides';
+
+  const hasCrossDeptMismatch =
+    Boolean(aud) &&
+    (aud === 'Artist'
+      ? (Boolean(category) && !new Set<string>(ARTIST_PRODUCT_CATEGORIES).has(category)) ||
+        (Boolean(family) && !new Set(ARTIST_PRODUCT_FAMILIES.map(f => f.label)).has(family))
+      : (Boolean(category) && !new Set<string>(BRAND_BUSINESS_PRODUCT_CATEGORIES).has(category)) ||
+        (Boolean(family) && !new Set(BRAND_BUSINESS_PRODUCT_FAMILIES.map(f => f.label)).has(family)));
+
+  if (!aud || !validAudiences.has(aud) || hasLegacyTag || hasCrossDeptMismatch) {
+    return { status: 'ambiguous-audience', label: 'Needs Department Assignment' };
   }
   const filesCount = Array.isArray(product.files) ? product.files.length : 0;
   const packItemsCount = Array.isArray(product.packItems) ? product.packItems.length : 0;
@@ -652,7 +687,7 @@ export function getProductDownloadStatusSummary(
     return {
       state: 'free-catalog',
       badgeLabel: 'Free Resource',
-      explanation: 'Free Creative Hub resource for eligible accounts. Request studio customization or await file release.',
+      explanation: 'Free Creative Department resource for eligible accounts. Download pack deliverables or request studio customization.',
       canDownload: true,
       approvedFilesCount: 0,
       isAssignedToWorkspace: false,

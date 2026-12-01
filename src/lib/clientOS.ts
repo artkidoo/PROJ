@@ -626,7 +626,7 @@ export function formatDynamicRequestBrief(params: {
     `Workspace type: ${params.workspaceType}`,
     params.specializationContext?.trim() ? `Specialization context: ${params.specializationContext.trim()}` : '',
     `Requested service: ${params.category}`,
-    params.linkedProductTitle ? `Referenced Creative Hub product: ${params.linkedProductTitle}` : '',
+    params.linkedProductTitle ? `Referenced Creative Department product: ${params.linkedProductTitle}` : '',
     params.linkedReleaseTitle ? `Linked release: ${params.linkedReleaseTitle}` : '',
     params.intendedUse?.trim() ? `Intended use / campaign goal: ${params.intendedUse.trim()}` : '',
     params.targetPlatforms && params.targetPlatforms.length > 0
@@ -772,7 +772,7 @@ export function evaluateReleaseReadiness(release: {
 
 export interface WorkspaceSearchResult {
   id: string;
-  kind: 'Project' | 'Release' | 'Content' | 'Asset' | 'Document' | 'Invoice' | 'Proposal' | 'Creative Hub';
+  kind: 'Project' | 'Release' | 'Content' | 'Asset' | 'Document' | 'Invoice' | 'Proposal' | 'Creative Department';
   title: string;
   subtitle: string;
   targetTab: ClientTab;
@@ -879,10 +879,10 @@ export function buildWorkspaceSearchResults(params: {
     if (`${prod.title} ${prod.category} ${prod.resourceType || ''}`.toLowerCase().includes(q)) {
       results.push({
         id: `hub:${prod.id}`,
-        kind: 'Creative Hub',
+        kind: 'Creative Department',
         title: prod.title,
         subtitle: `${prod.category}${prod.resourceType ? ` · ${prod.resourceType}` : ''}`,
-        targetTab: 'creative-hub',
+        targetTab: 'creative-department',
       });
     }
   }

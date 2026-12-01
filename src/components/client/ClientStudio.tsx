@@ -1371,7 +1371,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
               >
                 <Sparkles size={13} />
-                <span>Browse Artist Creative Hub</span>
+                <span>Browse Artist Creative Department</span>
               </button>
             )}
             {onNavigateSection && (
@@ -1488,7 +1488,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     Gospel &amp; Worship Artist Specialization
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-400">
-                    Tailors Creative Hub recommendations, release briefs, and AI Concierge planning for worship sessions, choir releases, and ministration nights.
+                    Tailors Creative Department recommendations, release briefs, and AI Concierge planning for worship sessions, choir releases, and ministration nights.
                   </p>
                 </div>
                 <label>
@@ -1928,7 +1928,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
               >
                 <Sparkles size={13} />
-                <span>Browse Brand Creative Hub</span>
+                <span>Browse Brand Creative Department</span>
               </button>
             )}
             {onNavigateSection && (
@@ -3101,7 +3101,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
     return (
       <div className="space-y-5">
-        {/* Creative Hub & Studio Production Launcher */}
+        {/* Creative Department & Studio Production Launcher */}
         <section className={`${panelClass} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-red-400">
@@ -3112,8 +3112,8 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             </h2>
             <p className="mt-1 text-sm text-neutral-400">
               {isArtist
-                ? 'Organize release captions, lyrics, scheduled rollout copy, and linked assets alongside Artist Creative Hub packs.'
-                : 'Coordinate brand messaging, product content, marketing copy, scheduled drops, and visual specifications tied to Creative Hub packs.'}
+                ? 'Organize release captions, lyrics, scheduled rollout copy, and linked assets alongside Artist Creative Department packs.'
+                : 'Coordinate brand messaging, product content, marketing copy, scheduled drops, and visual specifications tied to Creative Department packs.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -3133,7 +3133,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
               >
                 <Sparkles size={14} />
-                <span>Open Creative Hub</span>
+                <span>Open Creative Department</span>
               </button>
             )}
             {(onRequestProduction || onNavigateSection) && (
@@ -4019,16 +4019,16 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           </div>
         )}
 
-        {/* Phase 4 Creative Hub Recent Downloads Strip */}
+        {/* Creative Department Recent Downloads Strip */}
         {resourceHistory.length > 0 && (
           <section className={`${panelClass} space-y-3`}>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E1E1E] pb-3">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">
-                  Phase 4 Creative Hub History
+                  Creative Department History
                 </p>
                 <h3 className="text-base font-bold text-white">
-                  Recent Creative Hub Pack Downloads ({resourceHistory.length})
+                  Recent Creative Department Pack Downloads ({resourceHistory.length})
                 </h3>
               </div>
               {onNavigateSection && (
@@ -4037,7 +4037,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   onClick={() => onNavigateSection('creative-hub')}
                   className="text-xs text-red-300 hover:text-white"
                 >
-                  Open Creative Hub
+                  Open Creative Department
                 </button>
               )}
             </div>

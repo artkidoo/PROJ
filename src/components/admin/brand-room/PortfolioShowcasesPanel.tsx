@@ -75,7 +75,7 @@ export const PortfolioShowcasesPanel: React.FC<PortfolioShowcasesPanelProps> = (
             Portfolio &amp; Project Showcases
           </h3>
           <p className="mt-1 text-xs text-neutral-400">
-            Turn verified opt-in client projects, published Creative Hub packs, and studio visual studies into KeedoHub showcase graphics—with zero fabricated testimonials and strict privacy consent gating.
+            Turn verified opt-in client projects, published Creative Department packs, and studio visual studies into KeedoHub showcase graphics—with zero fabricated testimonials and strict privacy consent gating.
           </p>
         </div>
         <span className="text-xs font-mono text-neutral-400 tabular-nums shrink-0">
@@ -207,11 +207,11 @@ export const PortfolioShowcasesPanel: React.FC<PortfolioShowcasesPanelProps> = (
         )}
       </section>
 
-      {/* Published Creative Hub Products */}
+      {/* Published Creative Department Products */}
       <section className="space-y-3">
         <h4 className="text-sm font-bold text-white flex items-center gap-2">
           <Package size={15} className="text-[#FF1E1E]" />
-          <span>Published Creative Hub Products ({publishedProducts.length})</span>
+          <span>Published Creative Department Products ({publishedProducts.length})</span>
         </h4>
 
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">

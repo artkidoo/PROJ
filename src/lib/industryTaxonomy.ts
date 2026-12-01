@@ -68,6 +68,7 @@ export const ARTIST_PLATFORMS = [
   'Spotify',
   'Apple Music',
   'YouTube & YouTube Music',
+  'SoundCloud',
   'Audiomack',
   'Boomplay',
   'Instagram Reels',
@@ -85,7 +86,7 @@ export const ARTIST_CREATIVE_GOALS = [
 ] as const;
 
 // ============================================================================
-// Brand Specialization Taxonomy (14 Verticals including Churches & Ministries)
+// Brand Specialization Taxonomy (18 Verticals including Churches & Ministries)
 // ============================================================================
 
 export const BRAND_INDUSTRY_VERTICALS = [
@@ -102,6 +103,10 @@ export const BRAND_INDUSTRY_VERTICALS = [
   'Education',
   'Wellness & Lifestyle',
   'NGOs & Community',
+  'Automotive',
+  'Agriculture',
+  'Finance',
+  'Construction',
   'Other',
 ] as const;
 
@@ -306,6 +311,42 @@ export const BRAND_VERTICAL_METADATA: Record<BrandIndustryVertical, VerticalMeta
       'Emphasize annual impact reports, donor/grant proposal decks, outreach & fundraising campaign flyers, volunteer onboarding guides, and storytelling carousels.',
     keywords: ['ngo', 'nonprofit', 'charity', 'community', 'foundation', 'outreach', 'impact', 'volunteer', 'donation', 'civic', 'advocacy'],
   },
+  Automotive: {
+    label: 'Automotive',
+    department: 'Brand',
+    tagline: 'Dealership showroom banners, vehicle spec sheets, service price lists & fleet branding.',
+    recommendedCategories: ['Flyers & Posters', 'Social Media Designs', 'Brand Identity'],
+    conciergeCoachingHint:
+      'Highlight dealership inventory cards, service & maintenance rate cards, showroom signage, vehicle launch banners, and finance offer creatives.',
+    keywords: ['automotive', 'auto', 'car', 'dealership', 'motors', 'vehicle', 'fleet', 'garage', 'mechanic', 'detailing', 'ev'],
+  },
+  Agriculture: {
+    label: 'Agriculture',
+    department: 'Brand',
+    tagline: 'Agribusiness catalogues, harvest packaging labels, farm-to-market branding & export dossiers.',
+    recommendedCategories: ['Packaging Design', 'Other Creative Work', 'Flyers & Posters'],
+    conciergeCoachingHint:
+      'Focus on produce/commodity packaging & labels, agribusiness capability profiles, harvest supply catalogues, export trade sheets, and sustainability branding.',
+    keywords: ['agriculture', 'agribusiness', 'farm', 'harvest', 'produce', 'agro', 'livestock', 'organic', 'grain', 'cocoa', 'export'],
+  },
+  Finance: {
+    label: 'Finance',
+    department: 'Brand',
+    tagline: 'Institutional pitch decks, wealth advisory profiles, fintech product ads & quarterly report layouts.',
+    recommendedCategories: ['Other Creative Work', 'Brand Identity', 'Social Media Designs'],
+    conciergeCoachingHint:
+      'Prioritize trust-led annual/quarterly reports, client onboarding dossiers, fintech app launch cards, investment briefs, and compliance-clean stationery.',
+    keywords: ['finance', 'fintech', 'bank', 'investment', 'wealth', 'insurance', 'capital', 'accounting', 'credit', 'fund', 'advisory'],
+  },
+  Construction: {
+    label: 'Construction',
+    department: 'Brand',
+    tagline: 'Engineering tender dossiers, site hoarding signage, project capability decks & safety collateral.',
+    recommendedCategories: ['Other Creative Work', 'Flyers & Posters', 'Brand Identity'],
+    conciergeCoachingHint:
+      'Focus on bid/tender capability dossiers, construction site signage & hoarding boards, equipment fleet decals, safety manuals, and project milestone updates.',
+    keywords: ['construction', 'engineering', 'contractor', 'civil', 'builder', 'infrastructure', 'site', 'tender', 'architectural', 'industrial'],
+  },
   Other: {
     label: 'Other',
     department: 'Brand',
@@ -345,7 +386,11 @@ const LEGACY_BRAND_INDUSTRY_MAP: Array<[RegExp, BrandIndustryVertical]> = [
   [/retail|e-?commerce|shop|store|merch/i, 'Retail & E-commerce'],
   [/entertainment|media|cinema|film|label|comedy/i, 'Entertainment'],
   [/event|hospitality|hotel|conference|venue|wedding|gala/i, 'Events & Hospitality'],
-  [/corporate|professional|consult|legal|finance|accounting|b2b|agency/i, 'Corporate & Professional Services'],
+  [/finance|wealth|investment|banking|insurance|capital/i, 'Finance'],
+  [/automotive|auto|dealership|motors|vehicle|garage/i, 'Automotive'],
+  [/agricultur|agribusiness|agro|farm|harvest|livestock/i, 'Agriculture'],
+  [/construction|contractor|civil engineering|infrastructure|builder/i, 'Construction'],
+  [/corporate|professional|consult|legal|accounting|b2b|agency/i, 'Corporate & Professional Services'],
   [/tech|saas|software|startup|fintech|ai\b|digital platform/i, 'Technology & Startups'],
   [/education|school|academy|university|edtech|course|training/i, 'Education'],
   [/wellness|lifestyle|health|fitness|pilates|yoga|clinic/i, 'Wellness & Lifestyle'],
@@ -488,7 +533,7 @@ export function getWorkspaceSpecializationSummary(params: {
 }
 
 // ============================================================================
-// Multi-Factor Specialization Scoring for Creative Hub & Concierge
+// Multi-Factor Specialization Scoring for Creative Department & Concierge
 // ============================================================================
 
 export function scoreProductForWorkspaceProfile(params: {
@@ -526,11 +571,8 @@ export function scoreProductForWorkspaceProfile(params: {
 
   const aud = typeof product.audience === 'string' ? product.audience.trim() : '';
   if (!aud) return 0;
-  if (aud !== 'Shared') {
-    if (isArtist && aud !== 'Artist') return 0;
-    if (!isArtist && aud === 'Artist') return 0;
-    if (!isArtist && aud !== 'Brand' && aud !== 'Business' && aud !== 'Brand & Business') return 0;
-  }
+  if (isArtist && aud !== 'Artist') return 0;
+  if (!isArtist && aud !== 'Brand' && aud !== 'Business' && aud !== 'Brand & Business') return 0;
 
   const primary = primarySpecialization.trim().toLowerCase();
   const secondarySet = secondarySpecializations.map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -578,7 +620,6 @@ export function scoreProductForWorkspaceProfile(params: {
     if (
       (primary && productIndustries.some(t => t === primary || t.includes(primary) || primary.includes(t))) ||
       (normalizedPrimary &&
-        normalizedPrimary !== 'other' &&
         productIndustries.some(t => t === normalizedPrimary || t.includes(normalizedPrimary)))
     ) {
       score += 14;
@@ -586,7 +627,7 @@ export function scoreProductForWorkspaceProfile(params: {
     for (const sec of secondarySet) {
       if (productIndustries.some(t => t === sec || t.includes(sec))) score += 6;
     }
-    if (normalizedPrimary && normalizedPrimary !== 'other') {
+    if (normalizedPrimary) {
       const meta = BRAND_VERTICAL_METADATA[normalizeBrandIndustryVertical(primary)];
       if (meta && meta.keywords.some(k => hay.includes(k))) {
         score += 7;
@@ -599,10 +640,6 @@ export function scoreProductForWorkspaceProfile(params: {
     if (productPlatforms.some(pp => pp.includes(plat) || plat.includes(pp))) {
       score += 2;
     }
-  }
-
-  if (product.audience === 'Shared' && score === 0) {
-    score += 1;
   }
 
   return score;
@@ -1013,6 +1050,234 @@ export function getDynamicBriefSchema(params: {
     };
   }
 
+  if (vertical === 'Beauty') {
+    return {
+      schemaId: 'brand-beauty-wellness',
+      title: 'Beauty, Salon & Skincare Campaign Specs',
+      subtitle: 'Treatment menus, retail product packaging, appointment booking links, and skincare launch specs.',
+      suggestedPlatforms: [
+        'A4 / A5 Service & Treatment Menu Card PDF',
+        'Instagram 4:5 Aesthetic Post & 9:16 Routine Reel',
+        'Retail Cosmetic Pouch & Bottle Label (Die-Cut)',
+      ],
+      suggestedDeliverables: [
+        'Salon / Clinic Service Menu Board & Price Sheet',
+        'Cosmetic / Skincare Packaging & Label Master',
+        'Before & After / Treatment Spotlight Social Kit',
+      ],
+      fields: [
+        {
+          id: 'beautyServiceOrProduct',
+          label: 'Service Name or Skincare Line',
+          placeholder: 'e.g. Hydra-Facial Glow Protocol, Botanical Daily Serum',
+          type: 'text',
+        },
+        {
+          id: 'treatmentBenefitsIngredients',
+          label: 'Key Ingredients, Skin Benefits & Pricing',
+          placeholder: 'Hyaluronic acid + Vitamin C, 45-min treatment duration, $120 price point',
+          type: 'textarea',
+        },
+        {
+          id: 'bookingOrStoreUrl',
+          label: 'Booking Link, Clinic Address & Promo Code',
+          placeholder: 'Appointment schedule URL, clinic suite, promotional discount code',
+          type: 'text',
+        },
+      ],
+    };
+  }
+
+  if (vertical === 'Retail & E-commerce') {
+    return {
+      schemaId: 'brand-retail-ecommerce',
+      title: 'Retail & E-Commerce Campaign Specs',
+      subtitle: 'Seasonal promo sales, product catalog cards, ad variations, and packaging collateral.',
+      suggestedPlatforms: [
+        'Instagram & Facebook 4:5 Carousel Ads & 9:16 Stories',
+        'E-Commerce Homepage Hero & Collection Banners',
+        'A4 Wholesale Product Catalogue PDF',
+      ],
+      suggestedDeliverables: [
+        'Flash Sale & Promotional Ad Bundle',
+        'Product Feature & Pricing Line Sheet',
+        'Branded Shipping Box & Packing Insert Card',
+      ],
+      fields: [
+        {
+          id: 'productOrCampaignHeadline',
+          label: 'Product Line or Promo Campaign Name',
+          placeholder: 'e.g. Summer Essentials Drop, Weekend 30% Off Flash Sale',
+          type: 'text',
+        },
+        {
+          id: 'offerDiscountPricing',
+          label: 'Promotional Offer, Discount Code & Terms',
+          placeholder: 'Code FLASH30, Free delivery over $75, Ending Sunday midnight',
+          type: 'textarea',
+        },
+        {
+          id: 'storeChannelUrl',
+          label: 'Online Store Destination & CTA Link',
+          placeholder: 'Store checkout collection URL or retail store location',
+          type: 'text',
+        },
+      ],
+    };
+  }
+
+  if (vertical === 'Automotive') {
+    return {
+      schemaId: 'brand-automotive',
+      title: 'Automotive Dealership & Mobility Specs',
+      subtitle: 'Vehicle inventory cards, showroom banners, service pricing boards, and fleet branding specs.',
+      suggestedPlatforms: [
+        'A4 Vehicle Spec & Finance Sheet (CMYK 300 DPI)',
+        'Instagram 4:5 Car Showcase & 9:16 Walkaround Reel',
+        'Showroom Outdoor & Bay Fascia Banners',
+      ],
+      suggestedDeliverables: [
+        'Vehicle Feature & Price Spec Card',
+        'Service Bay Maintenance Menu Board',
+        'Showroom Launch Campaign Kit',
+      ],
+      fields: [
+        {
+          id: 'vehicleOrServiceFocus',
+          label: 'Vehicle Lineup / Dealership Service Focus',
+          placeholder: 'e.g. Electric SUV fleet launch, Luxury pre-owned showcase, Certified servicing bay',
+          type: 'text',
+        },
+        {
+          id: 'pricingAndSpecs',
+          label: 'Key Specs, Finance Offer & Warranty Copy',
+          placeholder: 'Monthly finance rate, mileage guarantee, service package prices',
+          type: 'textarea',
+        },
+        {
+          id: 'showroomAddressOrCta',
+          label: 'Showroom Location, Test-Drive Booking URL & Contact',
+          placeholder: 'Dealership address, phone number, test-drive booking link',
+          type: 'text',
+        },
+      ],
+    };
+  }
+
+  if (vertical === 'Agriculture') {
+    return {
+      schemaId: 'brand-agriculture',
+      title: 'Agribusiness, Produce & Packaging Specs',
+      subtitle: 'Commodity packaging labels, wholesale export sheets, farm-to-shelf branding, and trade signage.',
+      suggestedPlatforms: [
+        'Print Product Packaging & Pouch Label (3mm bleed)',
+        'A4 Export & Wholesale Commodity Catalogue PDF',
+        'Trade Expo Banner & Instagram Feed',
+      ],
+      suggestedDeliverables: [
+        'Harvest Product Packaging & Label Die-Cut',
+        'Agribusiness Commodity Price & Export Sheet',
+        'Farm-to-Market Brand Campaign Visuals',
+      ],
+      fields: [
+        {
+          id: 'commodityAndPackSize',
+          label: 'Produce / Commodity & Pack Weights',
+          placeholder: 'e.g. Cold-pressed avocado oil 500ml, Export cocoa & sesame 25kg sacks',
+          type: 'text',
+        },
+        {
+          id: 'certificationsAndOrigin',
+          label: 'Certifications, Origin & Distributor Contact',
+          placeholder: 'Organic / ISO badges, harvest region, wholesale inquiry phone/email',
+          type: 'textarea',
+        },
+        {
+          id: 'harvestExportWindow',
+          label: 'Harvest Season, Minimum Order Quantity (MOQ) & Sales Contact',
+          placeholder: 'Q4 export delivery, 1 pallet MOQ, sales desk email/phone',
+          type: 'text',
+        },
+      ],
+    };
+  }
+
+  if (vertical === 'Finance') {
+    return {
+      schemaId: 'brand-finance',
+      title: 'Financial Services, Fintech & Advisory Specs',
+      subtitle: 'Compliance-ready investor presentations, quarterly fact sheets, fintech product cards, and annual reports.',
+      suggestedPlatforms: [
+        '16:9 Institutional Presentation & Earnings Deck',
+        'A4 Fund Fact Sheet & Annual Report PDF',
+        'LinkedIn Executive Insights Carousel',
+      ],
+      suggestedDeliverables: [
+        'Wealth Advisory / Fintech Pitch Deck',
+        'Quarterly Performance & Fact Sheet PDF',
+        'Executive LinkedIn & Product Launch Suite',
+      ],
+      fields: [
+        {
+          id: 'financialAudience',
+          label: 'Target Client Segment & Product Focus',
+          placeholder: 'e.g. Retail treasury app, Private wealth management, SME commercial lending',
+          type: 'text',
+        },
+        {
+          id: 'disclosuresAndMetrics',
+          label: 'Mandatory Regulatory Disclaimers & Key Data Points',
+          placeholder: 'License footnote text, audited AUM/metrics, CTA link',
+          type: 'textarea',
+        },
+        {
+          id: 'consultationBookingContact',
+          label: 'Advisory Contact, Client Portal URL & Consultation Link',
+          placeholder: 'Client desk phone, portal link, or private consultation booking URL',
+          type: 'text',
+        },
+      ],
+    };
+  }
+
+  if (vertical === 'Construction') {
+    return {
+      schemaId: 'brand-construction',
+      title: 'Construction, Engineering & Site Specs',
+      subtitle: 'Tender capability profiles, site safety hoarding signage, equipment sheets, and bid proposals.',
+      suggestedPlatforms: [
+        'A4 Tender Capability Statement & Bid Dossier PDF',
+        'Outdoor Site Hoarding & Safety Signage (Large Format)',
+        'LinkedIn Project Milestone Updates',
+      ],
+      suggestedDeliverables: [
+        'Civil / Engineering Company Capability Statement',
+        'Commercial Tender Bid Proposal Suite',
+        'Construction Site Hoarding & HSE Safety Signage',
+      ],
+      fields: [
+        {
+          id: 'projectScopeType',
+          label: 'Engineering / Construction Discipline & Site Name',
+          placeholder: 'e.g. Commercial high-rise structural fit-out, Civil infrastructure tender',
+          type: 'text',
+        },
+        {
+          id: 'credentialsAndSafety',
+          label: 'Accreditations, HSE Compliance & Project Metrics',
+          placeholder: 'ISO safety certifications, past project tonnage/sq ft, contact desk',
+          type: 'textarea',
+        },
+        {
+          id: 'tenderDeadlinesAndContact',
+          label: 'Tender Submission Deadline, Site Address & Bid Lead',
+          placeholder: 'Submission deadline date, site address, bid director contact email',
+          type: 'text',
+        },
+      ],
+    };
+  }
+
   return {
     schemaId: 'brand-commercial-general',
     title: 'Brand & Campaign Brief Context',
@@ -1041,6 +1306,12 @@ export function getDynamicBriefSchema(params: {
         label: 'Brand Guidelines, Mandatory Copy or Constraints',
         placeholder: 'Specific colors, fonts, legal text, or visual elements to preserve',
         type: 'textarea',
+      },
+      {
+        id: 'targetAudienceAndFormat',
+        label: 'Target Audience, Output Dimensions or File Preference',
+        placeholder: 'e.g. Corporate B2B buyers, 16:9 widescreen presentation + A4 printable PDF',
+        type: 'text',
       },
     ],
   };

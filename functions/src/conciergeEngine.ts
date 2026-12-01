@@ -294,7 +294,6 @@ export function isServerProductEligibleForWorkspace(params: {
   }
   const audience = String(product.audience || '');
   const matchesAud =
-    audience === 'Shared' ||
     (department === 'Artist' && audience === 'Artist') ||
     (department === 'Brand' && ['Brand', 'Business', 'Brand & Business'].includes(audience));
   if (!matchesAud) {
@@ -835,7 +834,7 @@ export function normalizeAndVerifyConciergeOutput(params: {
         .slice(0, 4)
     : [];
 
-  // Anti-hallucination verification: strictly keep ONLY real eligible Creative Hub products for this workspace
+  // Anti-hallucination verification: strictly keep ONLY real eligible Creative Department products for this workspace
   const recommendedResources: Array<{
     productId: string;
     title: string;

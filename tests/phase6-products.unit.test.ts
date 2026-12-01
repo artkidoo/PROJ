@@ -79,8 +79,8 @@ function run() {
   assert.equal(isClientEligibleForProductView({ product: businessOnly, clientBucket: 'Artist', workspaceId: 'ws-a' }), false);
   assert.equal(isClientEligibleForProductView({ product: businessOnly, clientBucket: 'Brand', workspaceId: 'ws-b' }), true);
 
-  assert.equal(isClientEligibleForProductView({ product: universal, clientBucket: 'Artist', workspaceId: 'ws-a' }), true);
-  assert.equal(isClientEligibleForProductView({ product: universal, clientBucket: 'Brand', workspaceId: 'ws-b' }), true);
+  assert.equal(isClientEligibleForProductView({ product: universal, clientBucket: 'Artist', workspaceId: 'ws-a' }), false);
+  assert.equal(isClientEligibleForProductView({ product: universal, clientBucket: 'Brand', workspaceId: 'ws-b' }), false);
 
   // 2. Status visibility (Draft & Archived strictly excluded for clients)
   assert.equal(

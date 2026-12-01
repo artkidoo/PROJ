@@ -153,12 +153,12 @@ async function run() {
     'Artist workspace must see eligible Artist product',
   );
   assert.ok(
-    artistCtx.eligibleProducts.some(p => p.id === 'prod_shared_1'),
-    'Artist workspace must see eligible Shared product',
+    !artistCtx.eligibleProducts.some(p => p.id === 'prod_shared_1'),
+    'Artist workspace must fail closed on legacy Shared products',
   );
   assert.ok(
     !artistCtx.eligibleProducts.some(p => p.id === 'prod_brand_menu_1'),
-    'Artist workspace must NOT receive Brand-only Creative Hub product',
+    'Artist workspace must NOT receive Brand-only Creative Department product',
   );
   assert.ok(
     !artistCtx.eligibleProducts.some(p => p.id === 'prod_draft_hidden'),
@@ -179,6 +179,7 @@ async function run() {
   assert.equal(brandCtx.department, 'Brand');
   assert.equal(brandCtx.releases.length, 0, 'Brand context must strip Artist release entities');
   assert.ok(brandCtx.eligibleProducts.some(p => p.id === 'prod_brand_menu_1'));
+  assert.ok(!brandCtx.eligibleProducts.some(p => p.id === 'prod_shared_1'), 'Brand workspace must fail closed on legacy Shared products');
   assert.ok(!brandCtx.eligibleProducts.some(p => p.id === 'prod_artist_free_1'));
 
   console.log('[CONCIERGE TEST 2] Anti-hallucination filter strips fabricated or cross-department product IDs');
@@ -463,6 +464,7 @@ async function run() {
   assert.match(fnSrc, /executeProductionRequest\(/);
 
   console.log('ALL AI CREATIVE CONCIERGE UNIT TESTS PASSED');
+  process.exit(0);
 }
 
 run().catch(err => {

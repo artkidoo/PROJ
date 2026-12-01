@@ -222,7 +222,7 @@ export const CreativeProjectStarterModal: React.FC<CreativeProjectStarterModalPr
             {[
               { id: 'scratch' as const, label: 'From Scratch', icon: Plus, desc: 'Blank canvas' },
               { id: 'template' as const, label: 'Curated Template', icon: Sparkles, desc: 'Preset layout' },
-              { id: 'resource' as const, label: 'Creative Hub Pack', icon: Package, desc: 'Phase 4 resource' },
+              { id: 'resource' as const, label: 'Creative Dept Pack', icon: Package, desc: 'Curated resource' },
               { id: 'asset' as const, label: 'Existing Asset', icon: ImageIcon, desc: 'From asset library' },
               { id: 'release' as const, label: 'Music Release', icon: Disc3, desc: 'Preload metadata' },
               { id: 'project' as const, label: 'Project Brief', icon: Briefcase, desc: 'Link active project' },
@@ -306,10 +306,10 @@ export const CreativeProjectStarterModal: React.FC<CreativeProjectStarterModalPr
         {selectedSource === 'resource' && (
           <div className="rounded border border-[#222] bg-[#141414] p-3 space-y-2">
             <label className="block text-[10px] font-mono uppercase text-neutral-400">
-              Select Creative Hub Product ({products.length} unlocked)
+              Select Creative Department Product ({products.length} unlocked)
             </label>
             {products.length === 0 ? (
-              <p className="text-xs text-neutral-500">Browse the Creative Hub to discover and unlock packs first.</p>
+              <p className="text-xs text-neutral-500">Browse the Creative Department catalog to discover and unlock packs first.</p>
             ) : (
               <select
                 value={selectedProductId}

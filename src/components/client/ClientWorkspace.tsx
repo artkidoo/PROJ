@@ -588,8 +588,8 @@ export const ClientWorkspace: React.FC = () => {
   const allowedQueryAudiences = useMemo(
     () =>
       clientBucket === 'Artist'
-        ? (['Artist', 'Shared'] as const)
-        : (['Brand', 'Business', 'Brand & Business', 'Shared'] as const),
+        ? (['Artist'] as const)
+        : (['Brand', 'Business', 'Brand & Business'] as const),
     [clientBucket],
   );
 

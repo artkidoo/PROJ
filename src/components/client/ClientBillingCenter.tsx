@@ -490,7 +490,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
                         <AlertTriangle size={14} className="shrink-0 mt-0.5 text-[#FF1E1E]" />
                         <span>
                           {activeSubscription.lastPaymentError ||
-                            `Membership renewal is ${activeSubscription.status}. Settle renewal to restore studio requests & Creative Hub downloads.`}
+                            `Membership renewal is ${activeSubscription.status}. Settle renewal to restore studio requests & Creative Department downloads.`}
                         </span>
                       </div>
                       <button
@@ -566,7 +566,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
               ) : (
                 <div className="space-y-4">
                   <p className="text-xs text-neutral-300 leading-relaxed">
-                    Free Creative Hub assets and any permanently purchased one-time items remain accessible in your workspace. Subscribe to an ongoing {department} Creative Department plan or purchase individual paid production request packs anytime.
+                    Free Creative Department assets and any permanently purchased one-time items remain accessible in your workspace. Subscribe to an ongoing {department} Creative Department plan or purchase individual paid production request packs anytime.
                   </p>
                   <div className="flex flex-wrap gap-2.5">
                     <button
@@ -594,7 +594,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
                       onClick={() => onNavigateTab('creative-hub')}
                       className="border border-[#262626] bg-[#111] px-4 py-2 text-xs font-medium text-neutral-200 hover:text-white whitespace-nowrap shrink-0"
                     >
-                      Open Creative Hub
+                      Open Creative Department
                     </button>
                   </div>
                 </div>
@@ -845,7 +845,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
             <div>
               <h3 className="text-sm font-bold text-white">One-Time Purchases &amp; Permanent Licenses</h3>
               <p className="text-xs text-neutral-400">
-                Individual Creative Hub products &amp; studio packages unlocked permanently for {workspace.name}.
+                Individual Creative Department products &amp; studio packages unlocked permanently for {workspace.name}.
               </p>
             </div>
             <button
@@ -853,7 +853,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
               onClick={() => onNavigateTab('creative-hub')}
               className="border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
             >
-              Browse Creative Hub
+              Browse Creative Department
             </button>
           </div>
 
@@ -885,7 +885,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
                       onClick={() => onNavigateTab('creative-hub')}
                       className="border border-[#2E2E2E] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
                     >
-                      Access in Creative Hub
+                      Access in Creative Department
                     </button>
                   )}
                 </div>

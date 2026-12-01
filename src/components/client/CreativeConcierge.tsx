@@ -503,8 +503,8 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
             </h2>
             <p className="text-xs text-neutral-400 max-w-2xl">
               {isArtist
-                ? 'Release rollout strategy, asset discovery, Creative Hub resource matching, and production-ready creative briefs grounded in your artist profile.'
-                : 'Brand-aware campaign guidance, industry creative planning, eligible Creative Hub resource matching, and production brief drafting.'}
+                ? 'Release rollout strategy, asset discovery, Creative Department resource matching, and production-ready creative briefs grounded in your artist profile.'
+                : 'Brand-aware campaign guidance, industry creative planning, eligible Creative Department resource matching, and production brief drafting.'}
             </p>
           </div>
 
@@ -594,7 +594,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
           <Lock size={15} className="shrink-0 text-amber-400" />
           <span>
             {!settings.enabled
-              ? 'AI Creative Concierge is currently paused by KeedoHub administrators. Existing plans and Creative Hub resources remain accessible.'
+              ? 'AI Creative Concierge is currently paused by KeedoHub administrators. Existing plans and Creative Department resources remain accessible.'
               : `AI Creative Concierge is currently paused for ${isArtist ? 'Artist' : 'Brand'} workspaces.`}
           </span>
         </div>
@@ -606,7 +606,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
           <div className="space-y-1">
             <p className="font-semibold text-white">AI inference service is not configured on this server.</p>
             <p className="text-red-200/80">
-              GEMINI_API_KEY is missing in the Cloud Functions runtime environment. Live AI responses remain disabled until configured, while manual brief editing and Creative Hub remain available.
+              GEMINI_API_KEY is missing in the Cloud Functions runtime environment. Live AI responses remain disabled until configured, while manual brief editing and Creative Department remain available.
             </p>
           </div>
         </div>
@@ -701,8 +701,8 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
                   </p>
                   <p className="text-xs text-neutral-300 leading-relaxed">
                     {isArtist
-                      ? 'Your Concierge sees your artist profile, upcoming releases, planned content, Creative Hub eligibility, and remaining production credits. Tell me what you are releasing or pick a goal below.'
-                      : 'Your Concierge sees your brand identity tokens, business category, active projects, eligible Creative Hub packs, and membership allowance. Tell me what you need to launch or pick a scenario below.'}
+                      ? 'Your Concierge sees your artist profile, upcoming releases, planned content, Creative Department eligibility, and remaining production credits. Tell me what you are releasing or pick a goal below.'
+                      : 'Your Concierge sees your brand identity tokens, business category, active projects, eligible Creative Department packs, and membership allowance. Tell me what you need to launch or pick a scenario below.'}
                   </p>
                 </div>
 
@@ -752,11 +752,11 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
                     {msg.content}
                   </p>
 
-                  {/* Recommended Eligible Creative Hub Resources */}
+                  {/* Recommended Eligible Creative Department Resources */}
                   {msg.recommendedResources && msg.recommendedResources.length > 0 && (
                     <div className="border-t border-[#1E1E1E] pt-3 space-y-2">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
-                        Verified Creative Hub Matches
+                        Verified Creative Department Matches
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {msg.recommendedResources.map(res => {
@@ -789,7 +789,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
                                   onClick={() => onOpenCreativeHubProduct(res.productId)}
                                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF1E1E] hover:text-white pt-0.5"
                                 >
-                                  <span>Open in Creative Hub</span>
+                                  <span>Open in Creative Department</span>
                                   <ExternalLink size={11} />
                                 </button>
                               </div>
@@ -921,7 +921,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
                     <ClipboardList size={22} className="mx-auto text-neutral-600" />
                     <p className="text-xs font-semibold text-white">No Creative Plan Generated Yet</p>
                     <p className="text-xs text-neutral-400">
-                      Ask the Concierge to plan a release, launch, or campaign to generate an editable checklist of deliverables, timelines, and Creative Hub matches.
+                      Ask the Concierge to plan a release, launch, or campaign to generate an editable checklist of deliverables, timelines, and Creative Department matches.
                     </p>
                   </div>
                 ) : (
@@ -1406,7 +1406,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
                     onClick={() => onNavigateSection('creative-hub')}
                     className="border border-[#2B2B2B] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
                   >
-                    Browse Creative Hub
+                    Browse Creative Department
                   </button>
                 </div>
               </div>

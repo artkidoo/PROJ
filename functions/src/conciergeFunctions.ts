@@ -659,7 +659,7 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
         `Workspace: ${String(wsData.name || 'Client Workspace')}`,
         `Workspace type: ${department}`,
         `Requested service: ${category}`,
-        brief.linkedProductTitle ? `Referenced Creative Hub product: ${String(brief.linkedProductTitle).slice(0, 160)}` : '',
+        brief.linkedProductTitle ? `Referenced Creative Department product: ${String(brief.linkedProductTitle).slice(0, 160)}` : '',
         brief.linkedReleaseTitle ? `Linked release: ${String(brief.linkedReleaseTitle).slice(0, 160)}` : '',
         `Intended use / campaign goal: ${objective}`,
         targetPlatforms.length > 0 ? `Target platforms & dimensions: ${targetPlatforms.join(', ')}` : '',

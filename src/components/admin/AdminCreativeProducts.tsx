@@ -52,8 +52,9 @@ import {
   ALL_PRODUCT_CATEGORIES,
   ALL_PRODUCT_FAMILIES,
   ARTIST_PRODUCT_CATEGORIES,
+  ARTIST_PRODUCT_FAMILIES,
   BRAND_BUSINESS_PRODUCT_CATEGORIES,
-  SHARED_PRODUCT_CATEGORIES,
+  BRAND_BUSINESS_PRODUCT_FAMILIES,
   getApprovedDownloadableFiles,
   getProductAudienceAuditBadge,
   isAmbiguousProductClassification,
@@ -66,6 +67,7 @@ import {
   deleteCreativeProductRecord,
   deleteProductDeliverableStorageFile,
   downloadProductStorageFile,
+  normalizeLegacyProductForDepartment,
   saveCreativeDrop,
   saveCreativeProduct,
   saveProductInternalSpec,
@@ -111,7 +113,7 @@ import { CreativeArtboardPreview } from '../creative/CreativeArtboardPreview';
 import { CanvasDesignPreview } from '../creative/CanvasDesignPreview';
 import artistShowcasePortrait from '../../assets/images/artist_showcase_portrait_1792791744296.jpg';
 
-const AUDIENCES: CreativeProductAudience[] = ['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'];
+const AUDIENCES: CreativeProductAudience[] = ['Artist', 'Brand', 'Business', 'Brand & Business'];
 const ACCESS_TYPES: { id: CreativeProductAccessType; label: string; hint: string }[] = [
   { id: 'Free', label: 'Free Studio Resource', hint: 'Available immediately for download by matching audience' },
   { id: 'IncludedInPackage', label: 'Included in Package', hint: 'Unlocked strictly for workspaces with an active linked service package (or explicit workspace assignment)' },
@@ -438,9 +440,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
         : 'Brand & Business'
       : segmentFilter === 'artist'
         ? 'Artist'
-        : segmentFilter === 'shared'
-          ? 'Shared'
-          : 'Brand & Business';
+        : 'Brand & Business';
     const base: CreativeProduct = {
       id,
       title: canvasOverride?.name || '',
@@ -449,15 +449,11 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
       productFamily:
         defaultAudience === 'Artist'
           ? 'Artist Branding & Press'
-          : defaultAudience === 'Shared'
-            ? 'Shared Utilities & Studio Guides'
-            : 'Brand Identity',
+          : 'Brand Identity',
       category:
         defaultAudience === 'Artist'
           ? ARTIST_PRODUCT_CATEGORIES[0]
-          : defaultAudience === 'Shared'
-            ? SHARED_PRODUCT_CATEGORIES[0]
-            : BRAND_BUSINESS_PRODUCT_CATEGORIES[0],
+          : BRAND_BUSINESS_PRODUCT_CATEGORIES[0],
       subcategory: canvasOverride?.category || 'Custom Studio Pack',
       summary: '',
       description: '',
@@ -481,9 +477,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
       previewImageUrl:
         defaultAudience === 'Artist'
           ? artistShowcasePortrait
-          : defaultAudience === 'Shared'
-            ? CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg
-            : CREATIVE_PREVIEW_IMAGES.brandSystemImg,
+          : CREATIVE_PREVIEW_IMAGES.brandSystemImg,
       previewAlt: `${defaultAudience} studio product preview`,
       files: [],
       industryTag: '',
@@ -556,9 +550,10 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
     setNotice('');
     try {
       const existingIds = new Set(products.map(p => p.id));
+      const existingSlugs = new Set(products.map(p => (p.slug || '').toLowerCase()).filter(Boolean));
       let added = 0;
       for (const seed of CREATIVE_CATALOG_SEEDS) {
-        if (existingIds.has(seed.id)) continue;
+        if (existingIds.has(seed.id) || existingSlugs.has(seed.slug.toLowerCase())) continue;
         await saveCreativeProduct({
           ...seed,
           createdBy: firebaseUser.uid,
@@ -568,7 +563,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
       }
       setNotice(
         added > 0
-          ? `Seeded ${added} starter Creative Product(s) for Artist, Brand & Business Creative Hubs.`
+          ? `Seeded ${added} starter Creative Product(s) for Artist & Brand Creative Departments.`
           : 'All starter Creative Products are already present in the catalog.'
       );
     } catch (err) {
@@ -969,12 +964,48 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
   const handleToggleProductStatus = async (product: CreativeProduct) => {
     if (!firebaseUser) return;
     const nextStatus: CreativeProductStatus = product.status === 'Published' ? 'Draft' : 'Published';
+    if (nextStatus === 'Published') {
+      const readiness = validateProductForPublish(product);
+      if (!readiness.valid) {
+        setError(`Cannot publish "${product.title}": ${readiness.missingRequirements.join(' ')}`);
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     setNotice('');
     try {
       await updateCreativeProductStatus(product.id, nextStatus, firebaseUser.uid);
       setNotice(`"${product.title}" marked ${nextStatus}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleQuickReassignAudience = async (
+    product: CreativeProduct,
+    targetAudience: 'Artist' | 'Brand & Business',
+  ) => {
+    if (!firebaseUser) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const { normalized, demotedToDraft, missingRequirements } = normalizeLegacyProductForDepartment(
+        product,
+        targetAudience,
+      );
+      await saveCreativeProduct({
+        ...normalized,
+        updatedBy: firebaseUser.uid,
+      });
+      setNotice(
+        demotedToDraft
+          ? `Migrated "${product.title}" to ${targetAudience} (${normalized.category}) and moved to Draft because required publish fields are missing: ${missingRequirements[0]}`
+          : `Migrated "${product.title}" cleanly to ${targetAudience} (${normalized.category}).`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -1246,25 +1277,27 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
     for (const p of products) {
       const seg = classifyCreativeProductSegment(p.audience);
       if (seg === 'artist') artist += 1;
-      else if (seg === 'shared') shared += 1;
-      else brand += 1;
+      else if (seg === 'brand') brand += 1;
+      if (seg === 'shared' || isAmbiguousProductClassification(p) || getProductAudienceAuditBadge(p).status !== 'valid') {
+        shared += 1;
+      }
     }
     return { all: products.length, artist, brand, shared };
   }, [products]);
 
-  const auditFlaggedCount = useMemo(
-    () =>
-      products.filter(
-        p => isAmbiguousProductClassification(p) || getProductAudienceAuditBadge(p).status !== 'valid',
-      ).length,
-    [products]
-  );
+  const auditFlaggedCount = segmentCounts.shared;
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const specQ = specializationFilter.trim().toLowerCase();
     return products.filter(p => {
-      if (segmentFilter !== 'all' && classifyCreativeProductSegment(p.audience) !== segmentFilter) {
+      if (segmentFilter === 'shared') {
+        const needsMigration =
+          classifyCreativeProductSegment(p.audience) === 'shared' ||
+          isAmbiguousProductClassification(p) ||
+          getProductAudienceAuditBadge(p).status !== 'valid';
+        if (!needsMigration) return false;
+      } else if (segmentFilter !== 'all' && classifyCreativeProductSegment(p.audience) !== segmentFilter) {
         return false;
       }
       if (
@@ -1353,7 +1386,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
             </div>
             <h3 className="text-lg font-bold text-white">Creative Ecosystem Management Studio</h3>
             <p className="text-xs text-neutral-400 max-w-2xl">
-              Manage 50+ Artist, Brand &amp; Shared resources, hydrate Studio ZIP/PDF/SVG bundles, curate scheduled Monthly Drops, and monitor usage analytics.
+              Manage Artist &amp; Brand resources, hydrate Studio ZIP/PDF/SVG bundles, curate scheduled Monthly Drops, and monitor usage analytics.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1422,7 +1455,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
             <div>
               <h4 className="text-sm font-bold text-white">Monthly Creative Resource Drops</h4>
               <p className="text-xs text-neutral-400">
-                Bundle curated resources into scheduled or live monthly drops for Artist, Brand &amp; Shared audiences.
+                Bundle curated resources into scheduled or live monthly drops strictly separated by Artist or Brand audience.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -1670,7 +1703,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
             ['all', 'All Catalog Packs', segmentCounts.all],
             ['artist', 'Artist Packs', segmentCounts.artist],
             ['brand', 'Brand Packs', segmentCounts.brand],
-            ['shared', 'Shared Utilities', segmentCounts.shared],
+            ['shared', 'Audit & Legacy', segmentCounts.shared],
           ] as const
         ).map(([segId, label, count]) => {
           const active = segmentFilter === segId;
@@ -1699,7 +1732,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
         {[
           { label: 'Artist Packs', value: segmentCounts.artist, accent: 'text-amber-300' },
           { label: 'Brand Packs', value: segmentCounts.brand, accent: 'text-blue-300' },
-          { label: 'Shared Utilities', value: segmentCounts.shared, accent: 'text-white' },
+          { label: 'Legacy / Needs Audit', value: segmentCounts.shared, accent: 'text-amber-200' },
           {
             label: 'Published / Files Live',
             value: `${products.filter(p => p.status === 'Published').length} / ${products.reduce((sum, p) => sum + getApprovedDownloadableFiles(p.files).length, 0)}`,
@@ -1843,9 +1876,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
             const fallbackPreviewUrl =
               product.audience === 'Artist'
                 ? artistShowcasePortrait
-                : product.audience === 'Shared'
-                  ? CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg
-                  : CREATIVE_PREVIEW_IMAGES.brandSystemImg;
+                : CREATIVE_PREVIEW_IMAGES.brandSystemImg;
             return (
               <article
                 key={product.id}
@@ -1974,6 +2005,29 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
                       {product.status === 'Published' ? 'Unpublish' : 'Publish'}
                     </button>
                   </div>
+                  {(product.audience === 'Shared' || isAmbiguousProductClassification(product) || auditBadge.status !== 'valid') && (
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-amber-500/25 bg-amber-950/20 px-2 py-1.5 text-[10px] font-mono">
+                      <span className="text-amber-200">Reassign audience:</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleQuickReassignAudience(product, 'Artist')}
+                          className="border border-amber-500/40 bg-black/50 px-2 py-0.5 text-amber-200 hover:border-white hover:text-white disabled:opacity-50"
+                        >
+                          → Artist
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleQuickReassignAudience(product, 'Brand & Business')}
+                          className="border border-amber-500/40 bg-black/50 px-2 py-0.5 text-amber-200 hover:border-white hover:text-white disabled:opacity-50"
+                        >
+                          → Brand
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </article>
             );
@@ -2034,34 +2088,82 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
                   <span className="mb-1 block text-[10px] font-mono uppercase tracking-widest text-neutral-500">Audience Target</span>
                   <select
                     value={editingProduct.audience}
-                    onChange={e => setEditingProduct({ ...editingProduct, audience: e.target.value as CreativeProductAudience })}
+                    onChange={e => {
+                      const nextAudience = e.target.value as CreativeProductAudience;
+                      const targetBucket: 'Artist' | 'Brand & Business' =
+                        nextAudience === 'Artist' ? 'Artist' : 'Brand & Business';
+                      const { normalized } = normalizeLegacyProductForDepartment(editingProduct, targetBucket);
+                      setEditingProduct({
+                        ...editingProduct,
+                        audience: nextAudience,
+                        productFamily: normalized.productFamily,
+                        category: normalized.category,
+                      });
+                    }}
                     className="w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white"
                   >
+                    {editingProduct.audience === 'Shared' && (
+                      <option value="Shared" disabled>
+                        Shared (Legacy — Reassign to Artist or Brand)
+                      </option>
+                    )}
                     {AUDIENCES.map(a => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </label>
 
-                <label className="block">
-                  <span className="mb-1 block text-[10px] font-mono uppercase tracking-widest text-neutral-500">Product Family</span>
-                  <select
-                    value={resolveProductFamily(editingProduct)}
-                    onChange={e => setEditingProduct({ ...editingProduct, productFamily: e.target.value })}
-                    className="w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white"
-                  >
-                    {ALL_PRODUCT_FAMILIES.map(f => <option key={f} value={f}>{f}</option>)}
-                  </select>
-                </label>
+                {(() => {
+                  const isArtistTarget = editingProduct.audience === 'Artist';
+                  const allowedFamilies = (
+                    isArtistTarget ? ARTIST_PRODUCT_FAMILIES : BRAND_BUSINESS_PRODUCT_FAMILIES
+                  ).map(f => f.label);
+                  const allowedCategories: readonly string[] = isArtistTarget
+                    ? ARTIST_PRODUCT_CATEGORIES
+                    : BRAND_BUSINESS_PRODUCT_CATEGORIES;
+                  const currentFamily = resolveProductFamily(editingProduct);
+                  const hasLegacyFamily = Boolean(currentFamily && !allowedFamilies.includes(currentFamily));
+                  const currentCategory = editingProduct.category || '';
+                  const hasLegacyCategory = Boolean(currentCategory && !allowedCategories.includes(currentCategory));
 
-                <label className="block">
-                  <span className="mb-1 block text-[10px] font-mono uppercase tracking-widest text-neutral-500">Hub Category</span>
-                  <select
-                    value={editingProduct.category}
-                    onChange={e => setEditingProduct({ ...editingProduct, category: e.target.value })}
-                    className="w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white"
-                  >
-                    {ALL_PRODUCT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </label>
+                  return (
+                    <>
+                      <label className="block">
+                        <span className="mb-1 block text-[10px] font-mono uppercase tracking-widest text-neutral-500">Product Family</span>
+                        <select
+                          value={currentFamily}
+                          onChange={e => setEditingProduct({ ...editingProduct, productFamily: e.target.value })}
+                          className="w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white"
+                        >
+                          {hasLegacyFamily && (
+                            <option value={currentFamily} disabled>
+                              {currentFamily} (Legacy — Select {isArtistTarget ? 'Artist' : 'Brand'} Family)
+                            </option>
+                          )}
+                          {allowedFamilies.map(f => (
+                            <option key={f} value={f}>{f}</option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block">
+                        <span className="mb-1 block text-[10px] font-mono uppercase tracking-widest text-neutral-500">Hub Category</span>
+                        <select
+                          value={currentCategory}
+                          onChange={e => setEditingProduct({ ...editingProduct, category: e.target.value })}
+                          className="w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white"
+                        >
+                          {hasLegacyCategory && (
+                            <option value={currentCategory} disabled>
+                              {currentCategory} (Legacy — Select {isArtistTarget ? 'Artist' : 'Brand'} Category)
+                            </option>
+                          )}
+                          {allowedCategories.map(c => (
+                            <option key={c} value={c}>{c}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </>
+                  );
+                })()}
 
                 <label className="block">
                   <span className="mb-1 block text-[10px] font-mono uppercase tracking-widest text-neutral-500">Subcategory / Focus</span>
@@ -2658,7 +2760,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
                       Included Designs in This Pack ({editingProduct.packItems?.length || 0})
                     </h4>
                     <p className="text-[11px] text-neutral-400">
-                      Each entry renders a crisp artboard preview inside Client Creative Hub using its linked studio template.
+                      Each entry renders a crisp artboard preview inside the client Creative Department using its linked studio template.
                     </p>
                   </div>
                 </div>

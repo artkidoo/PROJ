@@ -185,6 +185,7 @@ async function run() {
   console.log('------------------------------------------------------------');
   console.log('ALL WEBSITE CMS & JOURNAL UNIT & INTEGRATION TESTS PASSED.');
   console.log('------------------------------------------------------------');
+  process.exit(0);
 }
 
 run().catch(err => {

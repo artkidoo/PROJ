@@ -442,7 +442,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
           'Ongoing creative department for recording artists covering release artwork, Spotify Canvas loops, EPKs, and monthly rollout visuals.',
         serviceBenefitsText: [
           '4 custom creative requests & 80 production credits per cycle',
-          'Unlimited Artist Creative Hub packs, templates & streaming kits',
+          'Unlimited Artist Creative Department packs, templates & streaming kits',
           'Priority turnaround aligned with single/EP release dates',
           'Dedicated monthly release creative planner',
         ].join('\n'),
@@ -467,7 +467,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
           'Ongoing creative department for businesses and brands covering campaign graphics, social packs, investor/sales decks, and brand collateral.',
         serviceBenefitsText: [
           '6 custom creative requests & 120 production credits per cycle',
-          'Unlimited Brand Creative Hub templates, collateral & corporate kits',
+          'Unlimited Brand Creative Department templates, collateral & corporate kits',
           'Priority production queue & strict brand-token governance',
           'Dedicated monthly brand campaign & content planner',
         ].join('\n'),

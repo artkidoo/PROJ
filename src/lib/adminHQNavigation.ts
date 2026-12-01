@@ -136,7 +136,7 @@ export const ADMIN_HQ_SECTIONS: readonly AdminHQSectionConfig[] = [
     label: 'Creative Products',
     shortLabel: 'Products',
     subtitle:
-      'Unified Creative Hub catalog and Canvas-to-product studio partitioned across Artist Packs, Brand Packs, and Shared Utilities.',
+      'Unified Creative Department catalog and Canvas-to-product studio partitioned across Artist Packs, Brand Packs, and Audit & Legacy migration.',
     defaultSubTab: 'all',
     subTabs: ['all', 'artist', 'brand', 'shared'] satisfies CreativeProductsSegment[],
   },

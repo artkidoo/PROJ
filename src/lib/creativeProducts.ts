@@ -10,6 +10,10 @@ import { deleteObject, getBlob, getDownloadURL, ref, uploadBytes } from 'firebas
 import { db, handleFirestoreError, OperationType, storage, stripUndefined } from './firebase';
 import { sanitizeStorageFileName } from './productionPromotion';
 import {
+  ARTIST_PRODUCT_CATEGORIES,
+  ARTIST_PRODUCT_FAMILIES,
+  BRAND_BUSINESS_PRODUCT_CATEGORIES,
+  BRAND_BUSINESS_PRODUCT_FAMILIES,
   formatBytesCompact,
   inferCreativeFileFormat,
   resolveProductFamily,
@@ -327,6 +331,13 @@ export function validateProductForPublish(
 ): ProductPublishValidationResult {
   const missing: string[] = [];
 
+  const validClientAudiences = new Set(['Artist', 'Brand', 'Business', 'Brand & Business']);
+  const aud = typeof product.audience === 'string' ? product.audience.trim() : '';
+  if (!aud || !validClientAudiences.has(aud)) {
+    missing.push(
+      'Valid client department audience (Artist or Brand & Business) is required; Shared or unassigned records cannot be published.',
+    );
+  }
   if (!product.title || !product.title.trim()) {
     missing.push('Product title is required.');
   }
@@ -338,12 +349,23 @@ export function validateProductForPublish(
   }
   if (!product.category || !product.category.trim()) {
     missing.push('Category is required.');
+  } else if (['Shared Utilities', 'Miscellaneous'].includes(product.category.trim())) {
+    missing.push('Shared Utilities and Miscellaneous categories cannot be published to client catalogs.');
+  }
+  if (product.id?.startsWith('prod-industry-') && !(product.industryTag && product.industryTag.trim())) {
+    missing.push('Industry vertical tag is required for industry-specific packs.');
   }
   if (!product.previewImageUrl || !product.previewImageUrl.trim()) {
     missing.push('Valid preview image artwork is required before publishing.');
   }
   if (!Array.isArray(product.deliverablesSummary) || product.deliverablesSummary.filter(Boolean).length === 0) {
     missing.push('At least one included deliverable item must be listed.');
+  }
+  if (!Array.isArray(product.supportedFormats) || product.supportedFormats.filter(Boolean).length === 0) {
+    missing.push('At least one supported output format (e.g. PNG, PDF, SVG, ZIP) is required.');
+  }
+  if (!Array.isArray(product.dimensionSpecs) || product.dimensionSpecs.length === 0) {
+    missing.push('At least one dimension specification entry is required before publishing.');
   }
 
   const includedPkgIds = sanitizeIdList(product.includedPackageIds || []);
@@ -387,6 +409,71 @@ export function validateCuratedPackIntegrity(
     );
   }
   return { valid: missing.length === 0, missingRequirements: missing };
+}
+
+export interface LegacyProductMigrationResult {
+  normalized: CreativeProduct;
+  demotedToDraft: boolean;
+  missingRequirements: string[];
+}
+
+export function normalizeLegacyProductForDepartment(
+  product: CreativeProduct,
+  targetAudience: 'Artist' | 'Brand & Business',
+): LegacyProductMigrationResult {
+  const targetFamilies = targetAudience === 'Artist' ? ARTIST_PRODUCT_FAMILIES : BRAND_BUSINESS_PRODUCT_FAMILIES;
+  const targetCategories: readonly string[] =
+    targetAudience === 'Artist' ? ARTIST_PRODUCT_CATEGORIES : BRAND_BUSINESS_PRODUCT_CATEGORIES;
+
+  const validFamilySet = new Set(targetFamilies.map(f => f.label));
+  const validCategorySet = new Set(targetCategories);
+
+  const rawFamily = (product.productFamily || '').trim();
+  const rawCategory = (product.category || '').trim();
+
+  let nextFamily = validFamilySet.has(rawFamily) ? rawFamily : '';
+  if (!nextFamily) {
+    if (rawFamily === 'Social Content') {
+      nextFamily = 'Social Content';
+    } else if (targetAudience === 'Artist') {
+      nextFamily =
+        rawFamily === 'Brand Identity' || rawCategory === 'Brand Identity'
+          ? 'Artist Branding & Press'
+          : rawFamily === 'Marketing Materials' || rawCategory === 'Marketing & Promotional'
+            ? 'Music Release Packs'
+            : 'Artist Branding & Press';
+    } else {
+      nextFamily =
+        rawFamily === 'Artist Branding & Press' || rawCategory === 'Artist Branding & Press'
+          ? 'Brand Identity'
+          : rawFamily === 'Music Release Packs' || rawCategory === 'Music Release Promo Packs'
+            ? 'Marketing Materials'
+            : 'Brand Identity';
+    }
+  }
+
+  const matchedFamilyDef = targetFamilies.find(f => f.label === nextFamily) || targetFamilies[0];
+  const nextCategory = validCategorySet.has(rawCategory) ? rawCategory : matchedFamilyDef.category;
+
+  const candidate: CreativeProduct = {
+    ...product,
+    audience: targetAudience,
+    productFamily: matchedFamilyDef.label,
+    category: nextCategory,
+  };
+
+  const publishCheck = validateProductForPublish(candidate);
+  const demotedToDraft = candidate.status === 'Published' && !publishCheck.valid;
+  if (demotedToDraft) {
+    candidate.status = 'Draft';
+    candidate.reviewStatus = 'Draft';
+  }
+
+  return {
+    normalized: candidate,
+    demotedToDraft,
+    missingRequirements: publishCheck.missingRequirements,
+  };
 }
 
 export async function updateCreativeProductStatus(
@@ -444,6 +531,10 @@ export async function saveCreativeDrop(
     updatedAt?: string;
   },
 ): Promise<CreativeResourceDrop> {
+  const validDropAudiences = new Set(['Artist', 'Brand', 'Business', 'Brand & Business']);
+  if (!drop.audience || !validDropAudiences.has(drop.audience)) {
+    throw new Error('Creative drop audience must target Artist or Brand & Business (Shared is not permitted).');
+  }
   const trimmedTitle = (drop.title || '').trim();
   if (!trimmedTitle || trimmedTitle.length > 160) {
     throw new Error('Drop title is required and must be 160 characters or fewer.');

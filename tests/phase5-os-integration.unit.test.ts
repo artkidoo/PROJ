@@ -177,7 +177,7 @@ function run() {
   const artistSearch = buildWorkspaceSearchResults({ ...sampleSearchInput, isArtist: true });
   assert.equal(artistSearch.length, 8);
   assert.ok(artistSearch.some(r => r.kind === 'Release' && r.targetTab === 'releases'));
-  assert.ok(artistSearch.some(r => r.kind === 'Creative Hub' && r.targetTab === 'creative-hub'));
+  assert.ok(artistSearch.some(r => r.kind === 'Creative Department' && r.targetTab === 'creative-department'));
 
   const brandSearch = buildWorkspaceSearchResults({ ...sampleSearchInput, isArtist: false });
   assert.equal(brandSearch.length, 7);

@@ -196,9 +196,9 @@ export const STUDIO_TOOL_DIRECTORY: StudioToolDefinition[] = [
   {
     id: 'pack-template-customizer',
     name: 'Creative Pack & Template Customizer',
-    headline: 'Unlocked Creative Hub Pack Customization',
+    headline: 'Unlocked Creative Department Pack Customization',
     description:
-      'Open any eligible Phase 4 Creative Hub resource (Artist Packs, Brand Packs, Shared Utilities), modify design copy, generate multi-format variations, and export deliverable ZIPs.',
+      'Open any eligible Creative Department resource (Artist Packs or Brand Packs), modify design copy, generate multi-format variations, and export deliverable ZIPs.',
     category: 'Social & Marketing',
     audience: 'Shared',
     formats: ['Multi-Format ZIP', 'Vector SVG', 'High-Res PNG', 'Structured PDF'],

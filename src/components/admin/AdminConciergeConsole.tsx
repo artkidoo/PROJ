@@ -276,7 +276,7 @@ export const AdminConciergeConsole: React.FC = () => {
                 ['creativeDiscovery', 'Creative Needs Discovery'],
                 ['campaignPlanning', 'Structured Creative Plan Builder'],
                 ['briefGeneration', 'AI-Assisted Brief Drafting'],
-                ['resourceRecommendations', 'Eligible Creative Hub Recommendations'],
+                ['resourceRecommendations', 'Eligible Creative Department Recommendations'],
                 ['membershipGuidance', 'Membership & Credit Optimization'],
               ] as const
             ).map(([key, label]) => (

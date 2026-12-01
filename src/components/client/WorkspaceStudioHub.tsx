@@ -107,7 +107,12 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
       snapshot => {
         const items = snapshot.docs
           .map(d => d.data() as CreativeProductionItem)
-          .filter(p => !p.audience || p.audience === audience || p.audience === 'Shared')
+          .filter(p => {
+            const aud = p.audience as string;
+            return isArtist
+              ? aud === 'Artist'
+              : aud === 'Brand' || aud === 'Business' || aud === 'Brand & Business';
+          })
           .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
         setStudioProductions(items);
       },
@@ -712,7 +717,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
             onClick={() => onNavigateSection('creative-hub')}
             className="text-xs font-medium text-neutral-300 hover:text-white"
           >
-            Inspect full Creative Hub ({products.length})
+            Inspect full Creative Department ({products.length})
           </button>
         </div>
 
@@ -720,14 +725,14 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
           <div className="rounded border border-dashed border-[#2C2C2C] p-6 text-center space-y-2">
             <Sparkles size={20} className="mx-auto text-neutral-600" />
             <p className="text-xs text-neutral-400">
-              No unlocked download packs yet. Inspect packs inside the Creative Hub or submit a custom studio brief.
+              No unlocked download packs yet. Inspect packs inside the Creative Department or submit a custom studio brief.
             </p>
             <button
               type="button"
               onClick={() => onNavigateSection('creative-hub')}
               className="rounded border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
             >
-              Browse Creative Hub
+              Browse Creative Department
             </button>
           </div>
         ) : (

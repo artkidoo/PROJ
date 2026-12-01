@@ -77,7 +77,7 @@ export function getConciergeStarterPrompts(params: {
           label: 'Plan a worship single or live recording',
           intentHint: 'Gospel / Worship Rollout',
           prompt:
-            'I am preparing a Gospel / Worship release or live ministration session. Review what visual assets are missing in my workspace, recommend eligible Creative Hub resources, and map a pre-release to post-release plan.',
+            'I am preparing a Gospel / Worship release or live ministration session. Review what visual assets are missing in my workspace, recommend eligible Creative Department resources, and map a pre-release to post-release plan.',
         },
         {
           id: 'artist-gospel-night',
@@ -109,7 +109,7 @@ export function getConciergeStarterPrompts(params: {
         id: 'artist-single-2w',
         label: 'Releasing a song in 2 weeks',
         intentHint: 'Release Timeline & Assets',
-        prompt: `I am releasing a new ${genreLabel} single in two weeks. Tell me what creative assets are missing in my workspace, recommend eligible Creative Hub resources, and build a pre-release to post-release plan.`,
+        prompt: `I am releasing a new ${genreLabel} single in two weeks. Tell me what creative assets are missing in my workspace, recommend eligible Creative Department resources, and build a pre-release to post-release plan.`,
       },
       {
         id: 'artist-ep-rollout',
@@ -144,7 +144,7 @@ export function getConciergeStarterPrompts(params: {
       label: 'Plan Sunday sermon series & church flyers',
       hint: 'Church & Ministry Kit',
       prompt:
-        'We are a church / ministry organization. Recommend what sermon series artwork, 16:9 sanctuary screen graphics, Sunday service flyers, and livestream thumbnails we need, and match eligible Creative Hub packs.',
+        'We are a church / ministry organization. Recommend what sermon series artwork, 16:9 sanctuary screen graphics, Sunday service flyers, and livestream thumbnails we need, and match eligible Creative Department packs.',
       secondaryLabel: 'Promote a revival, conference, or outreach',
       secondaryPrompt:
         'Build a creative rollout plan for an upcoming church conference, revival, or community outreach—including main flyers, guest minister cards, countdowns, and digital banners.',
@@ -153,7 +153,7 @@ export function getConciergeStarterPrompts(params: {
       label: 'Refresh our dining menu & promo flyers',
       hint: 'Hospitality & Menus',
       prompt:
-        'We run a food & restaurant brand. What dine-in/QR menus, chef special posters, takeaway packaging, and weekend social visuals should we prioritize, and which Creative Hub packs fit us?',
+        'We run a food & restaurant brand. What dine-in/QR menus, chef special posters, takeaway packaging, and weekend social visuals should we prioritize, and which Creative Department packs fit us?',
       secondaryLabel: 'Plan a seasonal menu or branch promo',
       secondaryPrompt:
         'Plan a promotional campaign for a new menu launch or seasonal dining offer mapped against our Creative Department membership allowance.',
@@ -183,13 +183,13 @@ export function getConciergeStarterPrompts(params: {
         'We want to market real estate listings professionally. Build a creative plan covering property brochures, Just Listed / Open House kits, floorplan sheets, and investor decks.',
       secondaryLabel: 'Upgrade developer pitch deck & site signage',
       secondaryPrompt:
-        'Recommend Creative Hub packs and custom production briefs for architectural pitch decks, neighborhood guides, and site banners.',
+        'Recommend Creative Department packs and custom production briefs for architectural pitch decks, neighborhood guides, and site banners.',
     },
     'Retail & E-commerce': {
       label: 'Launch a product catalogue & flash sale',
       hint: 'Retail & E-Commerce',
       prompt:
-        'We want to refresh our retail product catalogue, unboxing inserts, storefront banners, and paid social ad creatives. Which Creative Hub resources and requests should we prioritize?',
+        'We want to refresh our retail product catalogue, unboxing inserts, storefront banners, and paid social ad creatives. Which Creative Department resources and requests should we prioritize?',
       secondaryLabel: 'Plan a seasonal sale or bundle campaign',
       secondaryPrompt:
         'Build a multi-channel seasonal promo kit with Instagram story frames, web banners, and discount flyers using our membership credits.',
@@ -287,10 +287,10 @@ export function getConciergeStarterPrompts(params: {
     },
     {
       id: 'brand-corporate-docs',
-      label: 'Audit workspace assets & Creative Hub fits',
+      label: 'Audit workspace assets & Creative Department fits',
       intentHint: 'Creative Audit',
       prompt:
-        'Review our brand profile, existing assets, projects, and active Creative Department credits, and recommend the highest-impact Creative Hub packs or custom production requests.',
+        'Review our brand profile, existing assets, projects, and active Creative Department credits, and recommend the highest-impact Creative Department packs or custom production requests.',
     },
   ];
 }

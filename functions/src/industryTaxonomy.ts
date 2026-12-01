@@ -18,6 +18,10 @@ export const BRAND_INDUSTRY_VERTICALS_BACKEND = [
   'Education',
   'Wellness & Lifestyle',
   'NGOs & Community',
+  'Automotive',
+  'Agriculture',
+  'Finance',
+  'Construction',
   'Other',
 ] as const;
 
@@ -50,6 +54,10 @@ const BRAND_VERTICAL_KEYWORDS: Record<string, string[]> = {
   Education: ['education', 'school', 'academy', 'university', 'course', 'workshop'],
   'Wellness & Lifestyle': ['wellness', 'lifestyle', 'fitness', 'health', 'pilates', 'yoga', 'clinic'],
   'NGOs & Community': ['ngo', 'nonprofit', 'charity', 'community', 'foundation', 'outreach', 'impact'],
+  Automotive: ['automotive', 'car', 'dealership', 'motors', 'vehicle', 'fleet', 'garage', 'detailing'],
+  Agriculture: ['agriculture', 'agribusiness', 'farm', 'harvest', 'produce', 'agro', 'livestock', 'export'],
+  Finance: ['finance', 'fintech', 'bank', 'investment', 'wealth', 'insurance', 'capital', 'advisory'],
+  Construction: ['construction', 'engineering', 'contractor', 'civil', 'infrastructure', 'site', 'tender'],
 };
 
 const ARTIST_GENRE_KEYWORDS_BACKEND: Record<string, string[]> = {
@@ -84,6 +92,10 @@ export function normalizeBrandVerticalBackend(raw?: string): string {
   if (/education|school|academy|course|edtech/i.test(val)) return 'Education';
   if (/wellness|lifestyle|health|fitness|clinic/i.test(val)) return 'Wellness & Lifestyle';
   if (/ngo|non-?profit|charity|community|foundation/i.test(val)) return 'NGOs & Community';
+  if (/finance|wealth|investment|banking|insurance|capital/i.test(val)) return 'Finance';
+  if (/automotive|auto|dealership|motors|vehicle|garage/i.test(val)) return 'Automotive';
+  if (/agricultur|agribusiness|agro|farm|harvest|livestock/i.test(val)) return 'Agriculture';
+  if (/construction|contractor|civil engineering|infrastructure|builder/i.test(val)) return 'Construction';
   return val;
 }
 
@@ -139,6 +151,14 @@ export function getVerticalCoachingHintBackend(params: {
       'Wellness & Lifestyle Coaching: Focus on studio timetables, retreat flyers, holistic packaging, and calm editorial templates.',
     'NGOs & Community':
       'NGO & Community Coaching: Focus on annual impact reports, donor pitch decks, outreach flyers, and campaign storytelling kits.',
+    Automotive:
+      'Automotive Coaching: Focus on showroom banners, vehicle spec & price sheets, dealership social promos, and service/detailing signage.',
+    Agriculture:
+      'Agriculture Coaching: Focus on harvest packaging labels, agribusiness product catalogues, export capability sheets, and farm branding.',
+    Finance:
+      'Finance Coaching: Focus on investor & advisory pitch decks, quarterly report layouts, client onboarding dossiers, and trust-first stationery.',
+    Construction:
+      'Construction Coaching: Focus on engineering tender capability decks, site hoarding signage, fleet graphics, and project milestone updates.',
   };
   return hints[normalized] || 'Brand Coaching: Focus on cohesive brand identity tokens, customer-facing flyers, sales/presentation collateral, and campaign templates.';
 }

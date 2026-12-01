@@ -93,14 +93,14 @@ async function run() {
   assert.equal(matchesProductAudience('Brand', 'Artist'), false, 'Artist must never match Brand product');
   assert.equal(matchesProductAudience('Business', 'Artist'), false, 'Artist must never match Business product');
   assert.equal(matchesProductAudience('Brand & Business', 'Artist'), false, 'Artist must never match Brand & Business product');
-  assert.equal(matchesProductAudience('Shared', 'Artist'), true);
+  assert.equal(matchesProductAudience('Shared', 'Artist'), false, 'Legacy Shared product must fail closed for Artist');
 
   // Brand receives Brand, legacy Business, and Brand & Business products, but never Artist products
   assert.equal(matchesProductAudience('Artist', 'Brand'), false, 'Brand must never match Artist product');
   assert.equal(matchesProductAudience('Brand', 'Brand'), true);
   assert.equal(matchesProductAudience('Business', 'Brand'), true);
   assert.equal(matchesProductAudience('Brand & Business', 'Brand'), true);
-  assert.equal(matchesProductAudience('Shared', 'Brand'), true);
+  assert.equal(matchesProductAudience('Shared', 'Brand'), false, 'Legacy Shared product must fail closed for Brand');
 
   // =========================================================================
   // 3. DRAFT & ARCHIVED PRODUCT ISOLATION
@@ -310,7 +310,7 @@ async function run() {
   assert.ok(CREATIVE_CATALOG_SEEDS.length >= 50, `Seed catalog must maintain >= 50 rich creative products (found ${CREATIVE_CATALOG_SEEDS.length})`);
   for (const seed of CREATIVE_CATALOG_SEEDS) {
     assert.equal(seed.status, 'Published');
-    assert.ok(['Artist', 'Brand', 'Business', 'Brand & Business', 'Shared'].includes(seed.audience));
+    assert.ok(['Artist', 'Brand', 'Business', 'Brand & Business'].includes(seed.audience));
     assert.equal(seed.files.length, 0, 'Seeds must not fabricate fake Cloud Storage download URLs');
   }
 

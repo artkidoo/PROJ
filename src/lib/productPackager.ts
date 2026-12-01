@@ -23,6 +23,14 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
+export interface SvgArtboardInput {
+  id?: string;
+  title: string;
+  svgString: string;
+  width: number;
+  height: number;
+}
+
 /**
  * Serializes any CanvasDesign (from Template Families, Master Templates, or Admin Canvas)
  * into a clean, editable SVG vector document.
@@ -324,12 +332,62 @@ export async function renderCanvasDesignToRasterBlob(
 }
 
 /**
+ * Rasterizes an arbitrary SVG artwork string (such as a Flagship Artboard SVG) to PNG/JPEG
+ * in a browser DOM environment. Throws explicitly when Canvas/DOM is unavailable.
+ */
+export async function renderSvgStringToRasterBlob(
+  svgString: string,
+  width = 1080,
+  height = 1080,
+  format: 'png' | 'jpeg' = 'png',
+): Promise<Blob> {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') {
+    throw new Error('SVG-to-PNG raster export requires a browser Canvas environment.');
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(100, Math.round(width));
+  canvas.height = Math.max(100, Math.round(height));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Unable to acquire 2D rendering context.');
+
+  const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('Failed to decode vector SVG into raster image.'));
+      img.src = svgUrl;
+    });
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
+
+  const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const quality = format === 'jpeg' ? 0.94 : 1.0;
+
+  return await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('Failed to encode rendered SVG artwork.'));
+      },
+      mime,
+      quality,
+    );
+  });
+}
+
+/**
  * Builds a real multi-page print/digital PDF pack customized to the Creative Product
  * (Business Document layouts, Brand Guidelines, Artist EPK/Press Kits, or Production Spec Booklets).
  */
 export function generateStructuredDocumentPdfBlob(
   product: CreativeProduct,
   workspaceLabel = 'KEEDOHUB STUDIO',
+  variation?: ProductVariationOption,
 ): Blob {
   const family = resolveProductFamily(product);
   const isWidescreenDeck =
@@ -359,7 +417,8 @@ export function generateStructuredDocumentPdfBlob(
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(8.5);
   pdf.setTextColor(255, 30, 30);
-  pdf.text(`KEEDOHUB CREATIVE HUB  //  ${family.toUpperCase()}`, margin, margin + 10);
+  const editionTag = variation?.label ? `  //  ${variation.label.toUpperCase()}` : '';
+  pdf.text(`KEEDOHUB CREATIVE DEPARTMENT  //  ${family.toUpperCase()}${editionTag}`, margin, margin + 10);
 
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(isWidescreenDeck ? 24 : 22);
@@ -385,7 +444,7 @@ export function generateStructuredDocumentPdfBlob(
   pdf.setTextColor(160, 160, 160);
   pdf.text('AUDIENCE', margin + 5, boxY + 8);
   pdf.text('SUBCATEGORY', margin + contentWidth * 0.28, boxY + 8);
-  pdf.text('VERSION', margin + contentWidth * 0.62, boxY + 8);
+  pdf.text(variation ? 'EDITION' : 'VERSION', margin + contentWidth * 0.62, boxY + 8);
   pdf.text('FORMATS', margin + contentWidth * 0.78, boxY + 8);
 
   pdf.setFont('helvetica', 'bold');
@@ -393,7 +452,7 @@ export function generateStructuredDocumentPdfBlob(
   pdf.setTextColor(255, 255, 255);
   pdf.text(product.audience, margin + 5, boxY + 16);
   pdf.text(product.subcategory || product.category, margin + contentWidth * 0.28, boxY + 16);
-  pdf.text(product.version || 'v1.0', margin + contentWidth * 0.62, boxY + 16);
+  pdf.text((variation?.paletteMode || product.version || 'v1.0').slice(0, 14), margin + contentWidth * 0.62, boxY + 16);
   pdf.text((product.supportedFormats || []).slice(0, 4).join(' / ') || 'PDF', margin + contentWidth * 0.78, boxY + 16);
 
   pdf.setFont('courier', 'normal');
@@ -927,7 +986,7 @@ export function generateEditableProductSvgBlob(
     ${domainZonesMarkup}
   </g>
   <g id="footer-specs">
-    <text x="${Math.round(width * 0.08)}" y="${Math.round(height * 0.90)}" fill="${muted}" font-family="Courier, monospace" font-size="${Math.round(width * 0.016)}">KEEDOHUB CREATIVE HUB  |  VERSION ${escapeXml(product.version || 'v1.0')}  |  ${width}×${height} ARTBOARD</text>
+    <text x="${Math.round(width * 0.08)}" y="${Math.round(height * 0.90)}" fill="${muted}" font-family="Courier, monospace" font-size="${Math.round(width * 0.016)}">KEEDOHUB CREATIVE DEPARTMENT  |  VERSION ${escapeXml(product.version || 'v1.0')}  |  ${width}×${height} ARTBOARD</text>
   </g>
 </svg>`;
 
@@ -941,11 +1000,19 @@ export function generateEditableProductSvgBlob(
 export async function packageProductDeliverablesZip(params: {
   product: CreativeProduct;
   designs?: CanvasDesign[];
+  svgArtboards?: SvgArtboardInput[];
   includeDocumentPdf?: boolean;
   workspaceLabel?: string;
   variation?: ProductVariationOption;
 }): Promise<Blob> {
-  const { product, designs = [], includeDocumentPdf = true, workspaceLabel = 'KeedoHub Studio', variation } = params;
+  const {
+    product,
+    designs = [],
+    svgArtboards = [],
+    includeDocumentPdf = true,
+    workspaceLabel = 'KEEDOHUB STUDIO',
+    variation,
+  } = params;
   const zip = new JSZip();
   const slug = slugifyProductTitle(product.title || 'creative-pack');
 
@@ -975,21 +1042,36 @@ export async function packageProductDeliverablesZip(params: {
   zip.file('00_PACK_SPECIFICATIONS.txt', specText);
 
   if (includeDocumentPdf) {
-    const pdfBlob = generateStructuredDocumentPdfBlob(product, workspaceLabel);
+    const pdfBlob = generateStructuredDocumentPdfBlob(product, workspaceLabel, variation);
     zip.file(`01_${slug}_studio_pack.pdf`, pdfBlob);
   }
 
   const editableSvg = generateEditableProductSvgBlob(product, variation);
   zip.file(`02_${slug}_editable_master.svg`, editableSvg);
 
+  for (let i = 0; i < svgArtboards.length; i++) {
+    const art = svgArtboards[i];
+    const artSlug = slugifyProductTitle(art.title || `artboard-${i + 1}`);
+    const prefix = String(i + 1).padStart(2, '0');
+    zip.file(`03_templates/${prefix}_${artSlug}_${art.width}x${art.height}.svg`, art.svgString);
+    try {
+      const pngBlob = await renderSvgStringToRasterBlob(art.svgString, art.width, art.height, 'png');
+      zip.file(`03_templates/${prefix}_${artSlug}_${art.width}x${art.height}.png`, pngBlob);
+    } catch {
+      // Non-DOM Node runtime cleanly keeps vector SVG artboards
+    }
+  }
+
+  const designOffset = svgArtboards.length;
   for (let i = 0; i < designs.length; i++) {
     const d = designs[i];
     const dSlug = slugifyProductTitle(d.name || `template-${i + 1}`);
+    const prefix = String(designOffset + i + 1).padStart(2, '0');
     const svgBlob = renderCanvasDesignToSvgString(d);
-    zip.file(`03_templates/0${i + 1}_${dSlug}_${d.width}x${d.height}.svg`, svgBlob);
+    zip.file(`03_templates/${prefix}_${dSlug}_${d.width}x${d.height}.svg`, svgBlob);
     try {
       const pngBlob = await renderCanvasDesignToRasterBlob(d, 'png');
-      zip.file(`03_templates/0${i + 1}_${dSlug}_${d.width}x${d.height}.png`, pngBlob);
+      zip.file(`03_templates/${prefix}_${dSlug}_${d.width}x${d.height}.png`, pngBlob);
     } catch {
       // If headless/canvas unavailable in a unit test environment, keep SVG clean
     }
@@ -1013,6 +1095,7 @@ export async function packageMultipleProductsZip(params: {
   eligibilityContext: Omit<ClientProductEligibilityParams, 'product'>;
   workspaceLabel?: string;
   designsByTemplateId?: Record<string, CanvasDesign>;
+  svgArtboardsByProductId?: Record<string, SvgArtboardInput[]>;
   fetchRemoteFile?: (storagePath: string) => Promise<Blob>;
   verifyServerAccess?: (product: CreativeProduct) => Promise<{ allowed: boolean; reason?: string }>;
   onProgress?: (completed: number, total: number, currentTitle: string) => void;
@@ -1022,6 +1105,7 @@ export async function packageMultipleProductsZip(params: {
     eligibilityContext,
     workspaceLabel = 'KeedoHub Workspace',
     designsByTemplateId = {},
+    svgArtboardsByProductId = {},
     fetchRemoteFile,
     verifyServerAccess,
     onProgress,
@@ -1078,9 +1162,11 @@ export async function packageMultipleProductsZip(params: {
     manifestLines.push(`[INCLUDED] ${product.title} — ${product.category} (${product.audience})`);
 
     const linkedDesign = product.linkedTemplateId ? designsByTemplateId[product.linkedTemplateId] : undefined;
+    const svgArtboards = svgArtboardsByProductId[product.id] || [];
     const itemZipBlob = await packageProductDeliverablesZip({
       product,
       designs: linkedDesign ? [linkedDesign] : [],
+      svgArtboards,
       includeDocumentPdf: true,
       workspaceLabel,
     });

@@ -128,7 +128,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     accessType: 'RequestRequired',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Streaming Pack',
-    linkedTemplateId: 'tpl-mp-03',
+    linkedTemplateId: 'fam-um-05',
     version: 'v1.8',
     supportedFormats: ['PNG', 'JPG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -211,6 +211,46 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     previewAlt: 'YouTube Music promotional kit preview',
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+  },
+  {
+    id: 'prod-soundcloud-promo-pack',
+    title: 'SoundCloud Promotional Pack (Headers, Waveforms & Repost Cards)',
+    slug: 'soundcloud-promotional-pack-headers-waveforms-repost-cards',
+    audience: 'Artist',
+    productFamily: 'Streaming & Music Platform Assets',
+    category: 'Streaming Platform Packs',
+    subcategory: 'SoundCloud',
+    resourceType: 'Social Pack',
+    summary: 'Wide 2480×520 SoundCloud profile header, waveform drop banners, 3000×3000 track artwork & repost announcement cards.',
+    description:
+      'Engineered for independent artists, producers, DJs, and SoundCloud premieres with crisp header safe zones, repost spotlight frames, and track-drop promos.',
+    status: 'Published',
+    accessType: 'IncludedInPackage',
+    includedPackageIds: ['pkg-music-promo-deluxe', 'pkg-album-rollout'],
+    membershipTiers: ['starter', 'growth', 'partner', 'artist-starter', 'artist-growth'],
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Streaming Pack',
+    linkedTemplateId: 'tpl-mp-03',
+    version: 'v1.9',
+    supportedFormats: ['PNG', 'JPG', 'SVG', 'PSD'],
+    deliverablesSummary: [
+      'SoundCloud Profile Header Banner (2480 × 520 px)',
+      'SoundCloud Track & Playlist Master Artwork (3000 × 3000 px)',
+      'Waveform Drop Reel & Repost Story Promo (1080 × 1920 px)',
+    ],
+    dimensionSpecs: [
+      { platform: 'SoundCloud Profile Header', dimensions: '2480 × 520 px', aspectRatio: '4.77:1 Banner' },
+      { platform: 'SoundCloud Track Art', dimensions: '3000 × 3000 px', aspectRatio: '1:1 Square' },
+      { platform: 'Repost Promo Story', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.artistStreamingImg,
+    previewAlt: 'SoundCloud promotional pack and waveform artwork preview',
+    packItems: getFlagshipPackItemsForProduct('prod-soundcloud-promo-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-artist-rollout'],
+    featured: true,
   },
   {
     id: 'prod-streaming-milestone-packs',
@@ -807,6 +847,44 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
   },
+  {
+    id: 'prod-artist-merch-apparel-pack',
+    title: 'Artist Merchandise, Tour Tees & Apparel Drop Pack',
+    slug: 'artist-merchandise-tour-tees-apparel-drop-pack',
+    audience: 'Artist',
+    productFamily: 'Artist Branding & Press',
+    category: 'Artist Branding & Press',
+    subcategory: 'Merchandise & Apparel',
+    resourceType: 'Mockup & Print',
+    summary: 'Tour hoodie & heavyweight tee back-print layouts, woven neck label lockups, merch table price card & capsule lookbook frames.',
+    description:
+      'Production-ready merch and tour apparel graphics built for DTG/screen printing, capsule drop lookbooks, and live venue merch tables.',
+    status: 'Published',
+    accessType: 'RequestRequired',
+    isPurchasable: true,
+    priceUsd: 49,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Artist Promotional Graphics',
+    linkedTemplateId: 'tpl-ep-02',
+    version: 'v2.0',
+    supportedFormats: ['SVG', 'PNG', 'PDF', 'PSD', 'ZIP'],
+    deliverablesSummary: [
+      'Front & Back Tour Tee / Hoodie Graphic Print Masters (300 DPI)',
+      'Woven Neck Tag, Sleeve Stamp & Merch Packaging Sticker Lockups',
+      'Capsule Merch Drop Lookbook & Story Showcase Slides (4:5 & 9:16)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Apparel Chest / Back Print', dimensions: '3600 × 4800 px', aspectRatio: '3:4 Print 300 DPI' },
+      { platform: 'Merch Lookbook Feed', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Social' },
+      { platform: 'Drop Story Announcement', dimensions: '1080 × 1920 px', aspectRatio: '9:16 Vertical' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.artistEditorialImg,
+    previewAlt: 'Artist merchandise and tour apparel drop pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-artist-merch-apparel-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    featured: true,
+  },
 
   // =========================================================================
   // ARTIST D — SOCIAL CONTENT (4 PACKS)
@@ -1045,7 +1123,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Business Cards',
-    linkedTemplateId: 'tpl-bp-01',
+    linkedTemplateId: 'fam-cc-01',
     version: 'v2.4',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
@@ -1079,7 +1157,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Business Cards',
-    linkedTemplateId: 'tpl-bp-02',
+    linkedTemplateId: 'tpl-ca-02',
     version: 'v2.0',
     supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
     deliverablesSummary: [
@@ -1114,7 +1192,7 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     instantStudioPackEligible: true,
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Brand Identity',
-    linkedTemplateId: 'tpl-bl-03',
+    linkedTemplateId: 'tpl-ca-04',
     version: 'v2.1',
     supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
     deliverablesSummary: [
@@ -2053,48 +2131,359 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     files: [],
     dropIds: ['drop-2026-11-brand-industry'],
   },
+  {
+    id: 'prod-industry-automotive-pack',
+    title: 'Automotive Dealership, Showroom & Service Rate Pack',
+    slug: 'automotive-dealership-showroom-service-rate-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Marketing Materials',
+    category: 'Marketing & Promotional',
+    subcategory: 'Automotive & Mobility',
+    industryTag: 'Automotive',
+    industryTags: ['Automotive', 'Retail & E-commerce'],
+    platforms: ['Instagram', 'Website', 'Print', 'Showroom LED'],
+    resourceType: 'Mockup & Print',
+    summary: 'Showroom flagship vehicle poster, certified service-bay maintenance price board & corporate fleet leasing widescreen banner.',
+    description:
+      'Built for automotive dealerships, EV showrooms, auto detailing studios, and certified service centers needing sharp vehicle spec flyers and transparent service pricing boards.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Flyers & Posters',
+    linkedTemplateId: 'fam-cc-05',
+    version: 'v1.2',
+    supportedFormats: ['PDF', 'PNG', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'Showroom Vehicle Launch Hero Poster (4:5 & A3 Print)',
+      'Certified Service Bay & Maintenance Price Board (A4 PDF)',
+      'Dealership Fleet & Pre-Owned Widescreen Banner (16:9)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Showroom Launch Poster', dimensions: '1080 × 1350 px', aspectRatio: '4:5 & Print' },
+      { platform: 'Service Rate Board', dimensions: '2480 × 3508 px', aspectRatio: 'A4 PDF' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.studioHeroImg,
+    previewAlt: 'Automotive dealership and service rate pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-automotive-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-industry-agriculture-pack',
+    title: 'Agribusiness Harvest Packaging & Commodity Catalogue Pack',
+    slug: 'agribusiness-harvest-packaging-commodity-catalogue-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Marketing Materials',
+    category: 'Marketing & Promotional',
+    subcategory: 'Agriculture & Agribusiness',
+    industryTag: 'Agriculture',
+    industryTags: ['Agriculture', 'Retail & E-commerce', 'Food & Restaurants'],
+    platforms: ['Print', 'LinkedIn', 'Instagram'],
+    resourceType: 'Mockup & Print',
+    summary: 'Farm-to-shelf pouch & bottle packaging label spec, wholesale export commodity price catalogue & cooperative trade card.',
+    description:
+      'Equips agricultural producers, food processors, and commodity exporters with print-calibrated product packaging die-lines and structured wholesale export price sheets.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Flyers & Posters',
+    linkedTemplateId: 'fam-cc-02',
+    version: 'v1.2',
+    supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
+    deliverablesSummary: [
+      'Harvest Product Pouch & Bottle Label Die-Cut Spec (3mm Bleed)',
+      'Wholesale Commodity & Export Price Schedule (A4 PDF)',
+      'Grower Cooperative & Trade Expo Social Card (4:5)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Packaging Label Spec', dimensions: '2000 × 2500 px', aspectRatio: 'CMYK + 3mm Bleed' },
+      { platform: 'Export Catalogue', dimensions: '2480 × 3508 px', aspectRatio: 'A4 PDF' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.commerceImg,
+    previewAlt: 'Agribusiness packaging and commodity catalogue preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-agriculture-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-industry-finance-fintech-pack',
+    title: 'Financial Advisory, Fintech & Quarterly Fact Sheet Pack',
+    slug: 'financial-advisory-fintech-quarterly-fact-sheet-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Business Documents',
+    category: 'Business Documents',
+    subcategory: 'Finance & Fintech',
+    industryTag: 'Finance',
+    industryTags: ['Finance', 'Corporate & Professional Services', 'Technology & Startups'],
+    platforms: ['LinkedIn', 'Pitch Deck', 'Print'],
+    resourceType: 'Document Suite',
+    summary: 'Institutional wealth advisory cover, multi-currency fintech launch card & audited quarterly AUM performance fact sheet.',
+    description:
+      'Designed for fintech startups, investment funds, treasury platforms, and accounting/advisory firms needing compliance-safe collateral and crisp data presentation.',
+    status: 'Published',
+    accessType: 'IncludedInPackage',
+    includedPackageIds: ['pkg-biz-corporate', 'pkg-exec-retainer'],
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Other Creative Work',
+    linkedTemplateId: 'fam-cc-06',
+    version: 'v1.3',
+    supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
+    deliverablesSummary: [
+      'Institutional Wealth & Advisory Profile Cover (A4 PDF)',
+      'Multi-Currency Fintech Product Launch Card (4:5 LinkedIn)',
+      'Quarterly Fund Fact Sheet & Disclosure Matrix (A4 PDF)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Fact Sheet & Cover', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Institutional PDF' },
+      { platform: 'Fintech LinkedIn Ad', dimensions: '1080 × 1350 px', aspectRatio: '4:5 Social' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.corporateTechImg,
+    previewAlt: 'Financial advisory and fintech fact sheet pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-finance-fintech-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-industry-construction-pack',
+    title: 'Construction, Engineering Tender & Site Signage Pack',
+    slug: 'construction-engineering-tender-site-signage-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Business Documents',
+    category: 'Business Documents',
+    subcategory: 'Construction & Engineering',
+    industryTag: 'Construction',
+    industryTags: ['Construction', 'Real Estate', 'Corporate & Professional Services'],
+    platforms: ['Print', 'LinkedIn', 'Outdoor Signage'],
+    resourceType: 'Document Suite',
+    summary: 'ISO-certified engineering tender capability dossier cover, large-format site safety hoarding board & handover milestone card.',
+    description:
+      'Built for civil contractors, engineering firms, and property developers submitting commercial tenders and outfitting active construction site perimeters.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Other Creative Work',
+    linkedTemplateId: 'tpl-ca-02',
+    version: 'v1.2',
+    supportedFormats: ['PDF', 'SVG', 'PNG', 'ZIP'],
+    deliverablesSummary: [
+      'Civil & Structural Tender Capability Statement Cover (A4 PDF)',
+      'Large-Format Site Perimeter Safety & Hoarding Signage (2:1 CMYK)',
+      'Commercial Project Handover Milestone Card (4:5 LinkedIn)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Tender Dossier PDF', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Bid Document' },
+      { platform: 'Site Hoarding Signage', dimensions: '3600 × 1800 px', aspectRatio: '2:1 Large Format' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.realEstateImg,
+    previewAlt: 'Construction engineering tender and site signage pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-industry-construction-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-brand-industry'],
+  },
+  {
+    id: 'prod-brand-packaging-signage-pack',
+    title: 'Commercial Packaging, Storefront Signage & Price List Pack',
+    slug: 'commercial-packaging-storefront-signage-price-list-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Marketing Materials',
+    category: 'Marketing & Promotional',
+    subcategory: 'Packaging, Signage & Price Lists',
+    industryTag: 'Retail & E-commerce',
+    industryTags: ['Retail & E-commerce', 'Food & Restaurants', 'Beauty', 'Agriculture'],
+    platforms: ['Print', 'Outdoor Signage', 'Website'],
+    resourceType: 'Mockup & Print',
+    summary: 'Complete physical commerce kit: product box & label die-cut spec, exterior storefront fascia signage & multi-tier wholesale price list board.',
+    description:
+      'Unifies shelf packaging, physical shopfront wayfinding, and counter/wholesale price lists with 3mm commercial print bleed and spot-finish guide layers.',
+    status: 'Published',
+    accessType: 'Free',
+    instantStudioPackEligible: true,
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Flyers & Posters',
+    linkedTemplateId: 'fam-cc-02',
+    version: 'v1.5',
+    supportedFormats: ['SVG', 'PDF', 'PNG', 'ZIP'],
+    deliverablesSummary: [
+      'Product Box & Adhesive Label Die-Cut Spec (CMYK + 3mm Bleed)',
+      'Exterior Storefront Fascia & Wayfinding Signage Board (2:1)',
+      'Retail Counter & Wholesale Tiered Price List Board (A4 PDF)',
+    ],
+    dimensionSpecs: [
+      { platform: 'Packaging Sleeve Spec', dimensions: '2400 × 3000 px', aspectRatio: 'CMYK + 3mm Bleed' },
+      { platform: 'Fascia & Price List', dimensions: '3000 × 1500 / 2480 × 3508 px', aspectRatio: '2:1 & A4 Print' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.commerceImg,
+    previewAlt: 'Commercial packaging signage and price list pack preview',
+    packItems: getFlagshipPackItemsForProduct('prod-brand-packaging-signage-pack'),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    featured: true,
+  },
 
   // =========================================================================
-  // SHARED UTILITIES — UNIVERSAL GUIDES & SPEC PACKS (4 PACKS)
+  // DEPARTMENT-SCOPED CALIBRATION, SAFE-ZONE & RELEASE PLANNING PACKS (ARTIST & BRAND)
   // =========================================================================
   {
-    id: 'prod-shared-social-safezone-grids',
-    title: 'Universal Social Safe-Zone Grid Kit (IG, TikTok, YouTube & DSP)',
-    slug: 'universal-social-safe-zone-grid-kit',
-    audience: 'Shared',
-    productFamily: 'Shared Utilities & Studio Guides',
-    category: 'Shared Utilities',
+    id: 'prod-artist-dsp-safezone-grids',
+    title: 'Artist DSP & Vertical Motion Safe-Zone Grid Kit',
+    slug: 'artist-dsp-vertical-motion-safe-zone-grid-kit',
+    audience: 'Artist',
+    productFamily: 'Streaming & Music Platform Assets',
+    category: 'Streaming Platform Packs',
     subcategory: 'Safe-Zone Overlays',
-    resourceType: 'Shared Utility',
+    platforms: ['Spotify', 'Apple Music', 'SoundCloud', 'YouTube', 'TikTok', 'Instagram'],
+    resourceType: 'Template',
     unlockedByDefault: true,
     instantStudioPackEligible: true,
-    summary: 'Precision SVG & PDF safe-margin overlay guides for Instagram Reels, TikTok UI overlays, YouTube Banners & Spotify Canvas.',
+    summary: 'Precision SVG & PDF safe-margin overlay grids for Spotify Canvas, Apple Music headers, SoundCloud banners, YouTube channel art & TikTok reels.',
     description:
-      'Prevents profile icons, captions, and mobile notch crops from hiding headlines across social video and music streaming drops.',
+      'Prevents DSP playback chrome, circular avatars, and mobile captions from clipping release titles across streaming and short-form video placements.',
+    status: 'Published',
+    accessType: 'Free',
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Streaming Pack',
+    linkedTemplateId: 'tpl-cd-01',
+    version: 'v2.2',
+    supportedFormats: ['SVG', 'PNG', 'PDF', 'ZIP'],
+    deliverablesSummary: [
+      'Spotify Canvas & TikTok 9:16 UI Safe-Margin Artboard Guide',
+      'SoundCloud & YouTube Header Multi-Device Crop Grid',
+      '3000×3000 DSP Cover Margin & Explicit Badge Placement Spec',
+    ],
+    dimensionSpecs: [
+      { platform: '9:16 DSP Safe Grid', dimensions: '1080 × 1920 px', aspectRatio: '9:16 UI-Safe' },
+      { platform: 'Channel & Profile Headers', dimensions: '2560 × 1440 / 2480 × 520 px', aspectRatio: '16:9 & Panoramic' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg,
+    previewAlt: 'Artist DSP safe-zone grid kit preview',
+    previewGallery: galleryPair(
+      CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg,
+      'Streaming & social safe-zone grid calibration',
+      CREATIVE_PREVIEW_IMAGES.artistStreamingImg,
+      'Artist DSP layout application',
+    ),
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    featured: true,
+    dropIds: ['drop-2026-11-artist-rollout'],
+  },
+  {
+    id: 'prod-artist-vinyl-print-bleed-guide',
+    title: 'Vinyl Jacket, CD Booklet & Tour Poster Print Bleed Guide',
+    slug: 'vinyl-jacket-cd-booklet-tour-poster-print-bleed-guide',
+    audience: 'Artist',
+    productFamily: 'Music Release Packs',
+    category: 'Music Release Promo Packs',
+    subcategory: 'Physical Release Print Specs',
+    platforms: ['Print', 'Vinyl'],
+    resourceType: 'Mockup & Print',
+    unlockedByDefault: true,
+    instantStudioPackEligible: true,
+    summary: 'Pressing-plant preflight kit covering 12-inch vinyl jacket spine/bleed guides, CD gatefold margins, rich-black formulas & tour poster trim zones.',
+    description:
+      'Standardizes physical vinyl sleeves, merch screenprints, and tour posters so release artwork passes pressing-plant and print-vendor QC without delays.',
+    status: 'Published',
+    accessType: 'Free',
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Music Cover Artwork',
+    linkedTemplateId: 'tpl-cd-02',
+    version: 'v1.8',
+    supportedFormats: ['PDF', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      '12-Inch Vinyl Gatefold & Spine 3mm Bleed Preflight Guide',
+      'Rich Black vs K100 Liner Credit Ink Coverage Chart',
+      'Tour Poster A3/A4 300 DPI Pressing & Print Checklist',
+    ],
+    dimensionSpecs: [
+      { platform: 'Vinyl & Print Preflight', dimensions: '3720 × 3720 px (+ 3mm bleed)', aspectRatio: 'Print 300 DPI' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.vinylPressImg,
+    previewAlt: 'Vinyl and physical release print bleed guide preview',
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+    dropIds: ['drop-2026-11-artist-rollout'],
+  },
+  {
+    id: 'prod-artist-release-checklist-credits',
+    title: 'Music Release Rollout Checklist & Liner Credits Brief Pack',
+    slug: 'music-release-rollout-checklist-liner-credits-brief-pack',
+    audience: 'Artist',
+    productFamily: 'Artist Branding & Press',
+    category: 'Artist Branding & Press',
+    subcategory: 'Release Operations',
+    platforms: ['Spotify', 'Apple Music', 'Instagram', 'Print'],
+    resourceType: 'Press & EPK',
+    unlockedByDefault: true,
+    instantStudioPackEligible: true,
+    summary: 'Structured pre-release visual audit, ISRC/UPC & producer credit organizer, and distribution rollout checklist for upcoming singles and albums.',
+    description:
+      'Keeps artists, managers, and studio teams aligned from teaser photography and split sheets to release-night streaming banners and press mailers.',
+    status: 'Published',
+    accessType: 'Free',
+    assignedWorkspaceIds: [],
+    linkedServiceCategory: 'Artist Promotional Graphics',
+    linkedTemplateId: 'tpl-cd-04',
+    version: 'v1.9',
+    supportedFormats: ['PDF', 'SVG', 'ZIP'],
+    deliverablesSummary: [
+      'Pre-Release / Release-Day / Post-Release Visual Audit Sheet (PDF)',
+      'Editable Tracklist, ISRC & Collaborator Credit Sheet (SVG)',
+      'DSP Visual Deliverable Naming & File Standard',
+    ],
+    dimensionSpecs: [
+      { platform: 'Release Rollout Packet', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Operational PDF' },
+    ],
+    previewImageUrl: CREATIVE_PREVIEW_IMAGES.studioHeroImg,
+    previewAlt: 'Music release rollout checklist pack preview',
+    variationOptions: DEFAULT_VARIATION_OPTIONS,
+    files: [],
+  },
+  {
+    id: 'prod-brand-social-safezone-grids',
+    title: 'Brand Social Safe-Zone & Multi-Channel Ad Grid Kit',
+    slug: 'brand-social-safe-zone-multi-channel-ad-grid-kit',
+    audience: 'Brand & Business',
+    productFamily: 'Social Content',
+    category: 'Social Media & Content',
+    subcategory: 'Safe-Zone Overlays',
+    platforms: ['Instagram', 'LinkedIn', 'TikTok', 'YouTube', 'Website'],
+    resourceType: 'Template',
+    unlockedByDefault: true,
+    instantStudioPackEligible: true,
+    summary: 'Precision SVG & PDF safe-margin overlay guides for LinkedIn banners, Instagram 4:5 carousels, TikTok sponsored ads & YouTube headers.',
+    description:
+      'Prevents ad CTA overlays, profile badges, and mobile feed crops from hiding commercial offers or product headlines across social and web placements.',
     status: 'Published',
     accessType: 'Free',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Social Media Designs',
-    linkedTemplateId: 'tpl-cd-01',
-    version: 'v2.0',
+    linkedTemplateId: 'fam-cc-06',
+    version: 'v2.2',
     supportedFormats: ['SVG', 'PNG', 'PDF', 'ZIP'],
     deliverablesSummary: [
-      '9:16 Reels & TikTok UI Safe-Margin Artboard Guide',
-      '4:5 Instagram Feed Crop Boundary Overlay',
-      'YouTube TV / Desktop / Mobile Channel Art Grid',
-      'Spotify Canvas Safe Center Box Spec',
+      '9:16 Reels & TikTok Sponsored Ad UI Safe-Margin Guide',
+      '4:5 Instagram Carousel & LinkedIn Document Crop Overlay',
+      'Website Hero & YouTube Desktop/Mobile Header Safe Grid',
     ],
     dimensionSpecs: [
-      { platform: '9:16 Safe Grid', dimensions: '1080 × 1920 px', aspectRatio: '9:16 UI-Safe' },
-      { platform: '16:9 Channel Grid', dimensions: '2560 × 1440 px', aspectRatio: '16:9 Multi-Device' },
+      { platform: '9:16 Ad Safe Grid', dimensions: '1080 × 1920 px', aspectRatio: '9:16 UI-Safe' },
+      { platform: 'Corporate Web Header Grid', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Multi-Device' },
     ],
     previewImageUrl: CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg,
-    previewAlt: 'Universal social safe-zone grid kit preview',
+    previewAlt: 'Brand social safe-zone grid kit preview',
     previewGallery: galleryPair(
       CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg,
-      'Universal grid calibration and safe zones',
+      'Commercial safe-zone calibration grid',
       CREATIVE_PREVIEW_IMAGES.brandSystemImg,
-      'Modular alignment grid reference',
+      'Modular brand layout architecture',
     ),
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
@@ -2102,105 +2491,109 @@ const BASE_CREATIVE_SEEDS: CreativeCatalogSeed[] = [
     dropIds: ['drop-2026-10-essentials'],
   },
   {
-    id: 'prod-shared-print-bleed-cmyk-guide',
-    title: 'Print Bleed, Trim & CMYK Preflight Calibration Guide',
-    slug: 'print-bleed-trim-cmyk-preflight-calibration-guide',
-    audience: 'Shared',
-    productFamily: 'Shared Utilities & Studio Guides',
-    category: 'Shared Utilities',
+    id: 'prod-brand-print-bleed-cmyk-guide',
+    title: 'Commercial Print Bleed, Packaging & CMYK Preflight Guide',
+    slug: 'commercial-print-bleed-packaging-cmyk-preflight-guide',
+    audience: 'Brand & Business',
+    productFamily: 'Business Documents',
+    category: 'Business Documents',
     subcategory: 'Print Calibration',
-    resourceType: 'Shared Utility',
+    platforms: ['Print'],
+    resourceType: 'Document Suite',
     unlockedByDefault: true,
     instantStudioPackEligible: true,
-    summary: 'Print house preflight kit covering 3mm bleed allowances, crop marks, safe type inset distances & CMYK rich-black formulas.',
+    summary: 'Commercial print vendor preflight kit covering 3mm bleed allowances, crop marks, safe type inset distances & CMYK rich-black formulas.',
     description:
-      'Standardizes physical vinyl sleeves, business cards, menus, and event posters so files pass commercial offset printing without delays.',
+      'Standardizes corporate stationery, menus, packaging sleeves, and brochures so files pass commercial offset printing without delays.',
     status: 'Published',
     accessType: 'Free',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
-    linkedTemplateId: 'tpl-cd-02',
-    version: 'v1.6',
+    linkedTemplateId: 'fam-ex-03',
+    version: 'v1.8',
     supportedFormats: ['PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
-      '3mm / 0.125" Bleed & Crop-Mark Reference PDF',
+      '3mm / 0.125" Bleed & Packaging Die-Cut Reference PDF',
       'Rich Black vs Pure K100 Ink Coverage Chart',
-      '300 DPI Export Checklist for Print Vendors',
+      '300 DPI Export Checklist for Commercial Printers',
     ],
     dimensionSpecs: [
       { platform: 'A4 Preflight Guide', dimensions: '2480 × 3508 px (+ 3mm bleed)', aspectRatio: 'A4 300 DPI' },
     ],
     previewImageUrl: CREATIVE_PREVIEW_IMAGES.brandStationeryImg,
-    previewAlt: 'Print bleed and CMYK calibration guide preview',
+    previewAlt: 'Commercial print bleed and CMYK calibration guide preview',
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
     dropIds: ['drop-2026-10-essentials'],
   },
   {
-    id: 'prod-shared-typography-pairing-specimens',
-    title: 'Editorial Typography Pairing & Scale Specimen Pack',
-    slug: 'editorial-typography-pairing-scale-specimen-pack',
-    audience: 'Shared',
-    productFamily: 'Shared Utilities & Studio Guides',
-    category: 'Shared Utilities',
+    id: 'prod-brand-typography-pairing-specimens',
+    title: 'Corporate Typography Pairing & Editorial Scale Specimen Pack',
+    slug: 'corporate-typography-pairing-editorial-scale-specimen-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Brand Identity',
+    category: 'Brand Identity',
     subcategory: 'Typography Systems',
-    resourceType: 'Shared Utility',
+    platforms: ['Print', 'Pitch Deck', 'Website', 'LinkedIn'],
+    resourceType: 'Brand Kit',
     unlockedByDefault: true,
     instantStudioPackEligible: true,
-    summary: 'Curated Studio-Dark font hierarchy scales pairing geometric grotesque headlines, editorial serifs & tabular monospace metadata.',
+    summary: 'Curated hierarchy scales pairing geometric grotesque headlines, editorial serifs & tabular monospace metrics for decks and brand collateral.',
     description:
-      'Gives artists and corporate brand teams repeatable heading/body/caption ratios ready for cover credits, pitch decks, and social carousels.',
+      'Gives brand and marketing teams repeatable heading/body/caption ratios ready for executive pitch decks, brochures, price lists, and social carousels.',
     status: 'Published',
     accessType: 'Free',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Brand Identity',
-    linkedTemplateId: 'tpl-cd-03',
-    version: 'v1.5',
+    linkedTemplateId: 'fam-cc-03',
+    version: 'v1.6',
     supportedFormats: ['PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
       '5 Tested Display + Body + Mono Type Pairing Sheets',
       'Social Card vs Print Document Point-Size Ratio Table',
-      'Liner Credits & Tabular Tracklist Lockup Guides',
+      'Financial & Pricing Table Tabular Number Alignment Guide',
     ],
     dimensionSpecs: [
       { platform: 'Type Specimen PDF', dimensions: '1920 × 1080 px', aspectRatio: '16:9 Specimen' },
     ],
     previewImageUrl: CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg,
-    previewAlt: 'Editorial typography pairing specimens preview',
+    previewAlt: 'Corporate typography pairing specimens preview',
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
+    dropIds: ['drop-2026-10-essentials'],
   },
   {
-    id: 'prod-shared-campaign-launch-checklist',
-    title: 'Universal Campaign Launch Checklist & Brief Cover Pack',
-    slug: 'universal-campaign-launch-checklist-brief-cover-pack',
-    audience: 'Shared',
-    productFamily: 'Shared Utilities & Studio Guides',
-    category: 'Shared Utilities',
+    id: 'prod-brand-campaign-launch-checklist',
+    title: 'Brand Campaign Launch Checklist & Production Brief Pack',
+    slug: 'brand-campaign-launch-checklist-production-brief-pack',
+    audience: 'Brand & Business',
+    productFamily: 'Marketing Materials',
+    category: 'Marketing & Promotional',
     subcategory: 'Launch Planning',
-    resourceType: 'Shared Utility',
+    platforms: ['Instagram', 'LinkedIn', 'Website', 'Print'],
+    resourceType: 'Template',
     unlockedByDefault: true,
     instantStudioPackEligible: true,
-    summary: 'Structured pre-launch creative asset audit, timeline milestone tracker, and client brief cover sheets for any release or brand rollout.',
+    summary: 'Structured commercial campaign asset audit, milestone tracker & stakeholder brief cover sheets for product launches and seasonal promos.',
     description:
-      'Coordinates release day, social teasers, print collateral, and press handoffs in one clean downloadable operational briefing packet.',
+      'Coordinates brand rollouts, ad variations, print menus/catalogues, and sales deck handoffs in one clean downloadable briefing packet.',
     status: 'Published',
     accessType: 'Free',
     assignedWorkspaceIds: [],
     linkedServiceCategory: 'Other Creative Work',
-    linkedTemplateId: 'tpl-cd-04',
-    version: 'v1.8',
+    linkedTemplateId: 'fam-ex-01',
+    version: 'v1.9',
     supportedFormats: ['PDF', 'SVG', 'ZIP'],
     deliverablesSummary: [
-      'Pre-Release / Launch-Day / Post-Launch Audit Sheet (PDF)',
+      'Pre-Launch / Launch-Day / Post-Launch Campaign Audit Sheet (PDF)',
       'Editable Project Brief & Stakeholder Cover Artboard (SVG)',
-      'Deliverable Format & Naming Convention Standard',
+      'Commercial Deliverable Format & Naming Convention Standard',
     ],
     dimensionSpecs: [
       { platform: 'Launch Briefing Packet', dimensions: '2480 × 3508 px', aspectRatio: 'A4 Operational PDF' },
     ],
     previewImageUrl: CREATIVE_PREVIEW_IMAGES.studioHeroImg,
-    previewAlt: 'Universal campaign launch checklist pack preview',
+    previewAlt: 'Brand campaign launch checklist pack preview',
     variationOptions: DEFAULT_VARIATION_OPTIONS,
     files: [],
     dropIds: ['drop-2026-10-essentials'],
@@ -2221,16 +2614,12 @@ const BRAND_COMPANION_TEMPLATES: Record<string, string[]> = {
   'Marketing Materials': ['fam-cc-05', 'fam-ex-03', 'mkt-c001-09-detail-difference', 'mkt-c001-05-for-brands'],
 };
 
-const SHARED_COMPANION_TEMPLATES = ['tpl-cd-01', 'tpl-cd-02', 'tpl-cd-03', 'mkt-c001-03-creative-ecosystem'];
-
 function buildPackItemsForSeed(seed: CreativeCatalogSeed): PackDesignItem[] {
   const family = seed.productFamily || '';
   const companions =
     seed.audience === 'Artist'
       ? ARTIST_COMPANION_TEMPLATES[family] || ['fam-ab-01', 'fam-um-01', 'tpl-ld-01']
-      : seed.audience === 'Shared'
-        ? SHARED_COMPANION_TEMPLATES
-        : BRAND_COMPANION_TEMPLATES[family] || ['fam-cc-01', 'fam-cc-04', 'tpl-ca-01'];
+      : BRAND_COMPANION_TEMPLATES[family] || ['fam-cc-01', 'fam-cc-04', 'tpl-ca-01'];
 
   const candidateIds = Array.from(
     new Set([seed.linkedTemplateId, ...companions].filter((v): v is string => Boolean(v))),
@@ -2281,6 +2670,25 @@ function buildPackItemsForSeed(seed: CreativeCatalogSeed): PackDesignItem[] {
   return items;
 }
 
+const UNIVERSAL_OTHER_BRAND_PRODUCT_IDS = new Set<string>([
+  'prod-brand-logo-systems-pack',
+  'prod-brand-guidelines-manual',
+  'prod-brand-business-cards-stationery',
+  'prod-letterheads-email-signatures',
+  'prod-brand-presentations-pack',
+  'prod-company-profile-booklet',
+  'prod-proposals-quotations-suite',
+  'prod-invoices-receipts-suite',
+  'prod-pitch-decks-presentations',
+  'prod-brochures-business-reports',
+  'prod-client-onboarding-documents',
+  'prod-brand-packaging-signage-pack',
+  'prod-brand-social-safezone-grids',
+  'prod-brand-print-bleed-cmyk-guide',
+  'prod-brand-typography-pairing-specimens',
+  'prod-brand-campaign-launch-checklist',
+]);
+
 function deriveSeedSpecializationMetadata(seed: CreativeCatalogSeed): {
   industryTags: string[];
   artistGenres: string[];
@@ -2290,19 +2698,23 @@ function deriveSeedSpecializationMetadata(seed: CreativeCatalogSeed): {
   collectionTags: string[];
 } {
   const existingIndustries = seed.industryTags || (seed.industryTag ? [seed.industryTag] : []);
+  const defaultBrandVerticals =
+    seed.productFamily === 'Business Documents'
+      ? ['Corporate & Professional Services', 'Technology & Startups', 'Finance']
+      : seed.productFamily === 'Brand Identity'
+        ? ['Corporate & Professional Services', 'Fashion', 'Retail & E-commerce', 'Churches & Ministries']
+        : ['Retail & E-commerce', 'Events & Hospitality', 'Beauty', 'Food & Restaurants'];
+  const baseBrandIndustries = existingIndustries.length > 0 ? existingIndustries : defaultBrandVerticals;
+  const shouldIncludeOther =
+    seed.audience !== 'Artist' &&
+    (UNIVERSAL_OTHER_BRAND_PRODUCT_IDS.has(seed.id) || existingIndustries.length === 0);
   const industryTags = Array.from(
     new Set(
       seed.audience === 'Artist'
         ? existingIndustries
-        : existingIndustries.length > 0
-          ? existingIndustries
-          : seed.audience === 'Shared'
-            ? ['Universal Studio']
-            : seed.productFamily === 'Business Documents'
-              ? ['Corporate & Professional Services', 'Technology & Startups']
-              : seed.productFamily === 'Brand Identity'
-                ? ['Corporate & Professional Services', 'Fashion', 'Retail & E-commerce', 'Churches & Ministries']
-                : ['Retail & E-commerce', 'Events & Hospitality', 'Beauty', 'Food & Restaurants'],
+        : shouldIncludeOther
+          ? [...baseBrandIndustries, 'Other']
+          : baseBrandIndustries,
     ),
   );
 
@@ -2338,10 +2750,8 @@ function deriveSeedSpecializationMetadata(seed: CreativeCatalogSeed): {
       seed.platforms && seed.platforms.length > 0
         ? seed.platforms
         : seed.audience === 'Artist'
-          ? ['Spotify', 'Apple Music', 'YouTube', 'Instagram', 'TikTok']
-          : seed.audience === 'Shared'
-            ? ['Instagram', 'YouTube', 'Print', 'Spotify']
-            : ['Instagram', 'LinkedIn', 'Website', 'Print'],
+          ? ['Spotify', 'Apple Music', 'SoundCloud', 'YouTube', 'Instagram', 'TikTok']
+          : ['Instagram', 'LinkedIn', 'Website', 'Print'],
     ),
   );
 
@@ -2359,7 +2769,7 @@ function deriveSeedSpecializationMetadata(seed: CreativeCatalogSeed): {
         ? seed.collectionTags
         : [
             seed.featured ? 'Studio Flagship' : 'Core Library',
-            seed.audience === 'Artist' ? 'Artist OS' : seed.audience === 'Shared' ? 'Universal OS' : 'Brand OS',
+            seed.audience === 'Artist' ? 'Artist Creative Department' : 'Brand Creative Department',
           ],
     ),
   );
@@ -2379,9 +2789,7 @@ function enrichSeed(seed: CreativeCatalogSeed): CreativeCatalogSeed {
     seed.licensingNotes ||
     (seed.audience === 'Artist'
       ? 'Cleared for official DSP streaming, release promotion, social rollout, and press circulation by the entitled Artist workspace. Master source layouts remain managed by KeedoHub Studio.'
-      : seed.audience === 'Shared'
-        ? 'Licensed for internal production planning, print preflight, and presentation across entitled KeedoHub client workspaces.'
-        : 'Licensed for commercial brand identity, client pitching, marketing distribution, and print collateral for the entitled Brand workspace. Master layout systems remain managed by KeedoHub Studio.');
+      : 'Licensed for commercial brand identity, client pitching, marketing distribution, and print collateral for the entitled Brand workspace. Master layout systems remain managed by KeedoHub Studio.');
 
   const requestIntakeHint =
     seed.requestIntakeHint ||
@@ -2390,11 +2798,17 @@ function enrichSeed(seed: CreativeCatalogSeed): CreativeCatalogSeed {
       : 'Share your brand guidelines, target copy/metrics, product photography, and distribution format so KeedoHub Studio prepares production-ready finals.');
 
   const meta = deriveSeedSpecializationMetadata(seed);
+  const flagshipItems = getFlagshipPackItemsForProduct(seed.id);
 
   return {
     ...seed,
     ...meta,
-    packItems: seed.packItems && seed.packItems.length > 0 ? seed.packItems : buildPackItemsForSeed(seed),
+    packItems:
+      seed.packItems && seed.packItems.length > 0
+        ? seed.packItems
+        : flagshipItems.length > 0
+          ? flagshipItems
+          : buildPackItemsForSeed(seed),
     licensingNotes,
     requestIntakeHint,
   };
@@ -2408,22 +2822,25 @@ export const STARTER_CREATIVE_DROPS: CreativeDropSeed[] = [
     title: 'November Studio Drop: Flagship Release, Gospel & DSP Kit',
     slug: 'november-studio-drop-flagship-release-dsp-kit',
     monthKey: '2026-11',
-    headline: 'Fresh streaming visual systems, Gospel & Worship live packs, EPK spreads & rollout kits.',
+    headline: 'Fresh streaming visual systems, SoundCloud & DSP safe-zone packs, Gospel & Worship live kits & EPKs.',
     description:
-      'Monthly curated artist bundle engineered for seamless Spotify Canvas framing, Gospel & Worship live ministrations, milestone social cards, pre-save teasers, and press-ready EPKs.',
+      'Monthly curated artist bundle engineered for seamless Spotify Canvas framing, SoundCloud headers, Gospel & Worship live ministrations, vinyl bleed preflight, and press-ready EPKs.',
     audience: 'Artist',
     accessLevel: 'Free',
     status: 'Published',
     heroImageUrl: CREATIVE_PREVIEW_IMAGES.monthlyDropHeroImg,
     productIds: [
       'prod-spotify-release-visual-pack',
+      'prod-soundcloud-promo-pack',
       'prod-streaming-milestone-packs',
       'prod-presave-preadd-campaign-pack',
       'prod-single-release-pack',
       'prod-gospel-worship-release-pack',
       'prod-artist-epk-press-kit',
+      'prod-artist-dsp-safezone-grids',
+      'prod-artist-vinyl-print-bleed-guide',
     ],
-    highlightTags: ['Spotify Canvas', 'Gospel & Worship', 'EPK Deck', 'Release Rollout'],
+    highlightTags: ['Spotify Canvas', 'SoundCloud', 'Gospel & Worship', 'EPK Deck', 'Release Rollout'],
     publishDate: '2026-11-01T09:00:00.000Z',
   },
   {
@@ -2431,9 +2848,9 @@ export const STARTER_CREATIVE_DROPS: CreativeDropSeed[] = [
     title: 'November Studio Drop: Multi-Industry Brand & Ministry Systems',
     slug: 'november-studio-drop-industry-brand-document-systems',
     monthKey: '2026-11',
-    headline: 'Hospitality, Churches & Ministries, Fashion, Real Estate, Tech/SaaS, Events & Education systems.',
+    headline: 'All-vertical Brand systems: Churches, Hospitality, Fashion, Real Estate, Finance, Automotive, Agriculture, Construction & Tech/SaaS.',
     description:
-      'Expanded industry-ready creative packs tailored for churches & ministries, hospitality venues, fashion houses, e-commerce, real estate, tech/SaaS teams, and community foundations.',
+      'Expanded industry-ready creative packs tailored for churches & ministries, hospitality venues, fashion houses, e-commerce, real estate, finance, automotive, agribusiness, construction, and tech/SaaS teams.',
     audience: 'Brand & Business',
     accessLevel: 'Restricted',
     status: 'Published',
@@ -2447,31 +2864,35 @@ export const STARTER_CREATIVE_DROPS: CreativeDropSeed[] = [
       'prod-industry-tech-saas-pack',
       'prod-industry-events-entertainment-pack',
       'prod-industry-education-wellness-pack',
+      'prod-industry-automotive-pack',
+      'prod-industry-agriculture-pack',
+      'prod-industry-finance-fintech-pack',
+      'prod-industry-construction-pack',
       'prod-brand-logo-systems-pack',
       'prod-company-profile-booklet',
     ],
-    highlightTags: ['Churches & Ministries', 'Tech & SaaS', 'Hospitality', 'Fashion', 'Corporate Docs'],
+    highlightTags: ['Churches & Ministries', 'Finance & SaaS', 'Hospitality & Retail', 'Automotive & Build', 'Corporate Docs'],
     publishDate: '2026-11-01T09:00:00.000Z',
   },
   {
     id: 'drop-2026-10-essentials',
-    title: 'October Archive Drop: Universal Grids & Print Calibration',
-    slug: 'october-archive-drop-universal-grids-print-calibration',
+    title: 'October Archive Drop: Commercial Grids, Print Preflight & Launch Kits',
+    slug: 'october-archive-drop-commercial-grids-print-preflight',
     monthKey: '2026-10',
-    headline: 'Evergreen studio safe-zone overlays, CMYK bleed specs & launch checklists.',
+    headline: 'Evergreen Brand safe-zone overlays, CMYK bleed specs, typography specimens & launch checklists.',
     description:
-      'Archived universal studio essentials unlocked for every active Artist and Brand workspace.',
-    audience: 'Shared',
+      'Archived commercial studio calibration and preflight essentials unlocked for active Brand & Business workspaces.',
+    audience: 'Brand & Business',
     accessLevel: 'Free',
     status: 'Published',
     heroImageUrl: CREATIVE_PREVIEW_IMAGES.sharedUtilitiesImg,
     productIds: [
-      'prod-shared-social-safezone-grids',
-      'prod-shared-print-bleed-cmyk-guide',
-      'prod-shared-typography-pairing-specimens',
-      'prod-shared-campaign-launch-checklist',
+      'prod-brand-social-safezone-grids',
+      'prod-brand-print-bleed-cmyk-guide',
+      'prod-brand-typography-pairing-specimens',
+      'prod-brand-campaign-launch-checklist',
     ],
-    highlightTags: ['Safe Zones', 'CMYK Print', 'Launch Checklist'],
+    highlightTags: ['Safe Zones', 'CMYK Print', 'Type Specimens', 'Launch Checklist'],
     publishDate: '2026-10-01T09:00:00.000Z',
   },
 ];
