@@ -21,6 +21,12 @@ import {
   ProductionRequestExecutionResult,
 } from './conciergeFunctions';
 import { createScaleProductionFunctions } from './scaleProductionFunctions';
+import {
+  allocateUniqueMemberId,
+  buildSanitizedPublicVerificationResponse,
+  isValidMemberIdFormat,
+  normalizeDepartmentFromAccountType,
+} from './memberIdEngine';
 
 const DATABASE_ID = 'ai-studio-lyricalentbrandl-85ee0d5d-6fc2-41f3-a410-3e059e509c38';
 
@@ -176,6 +182,24 @@ export const adminUpdateClientProfile = functions.https.onCall(async (data, cont
         updatedAt: now,
       });
     }
+  }
+  const existingMemberId = profile.get('memberId');
+  if ((updates.status || updates.accountType) && isValidMemberIdFormat(existingMemberId)) {
+    const cleanMemberId = String(existingMemberId).trim().toUpperCase();
+    const nextDepartment = updates.accountType
+      ? normalizeDepartmentFromAccountType(updates.accountType)
+      : normalizeDepartmentFromAccountType(profile.get('accountType'));
+    batch.set(
+      db.collection('memberCredentials').doc(cleanMemberId),
+      {
+        memberId: cleanMemberId,
+        uid,
+        department: nextDepartment,
+        status: updates.status || (isSuspendedProfileStatus(profile.get('status')) ? 'Suspended' : 'Active'),
+        updatedAt: now,
+      },
+      { merge: true },
+    );
   }
   batch.create(db.collection('adminAuditLogs').doc(), {
     actorUid: context.auth.uid,
@@ -2603,6 +2627,157 @@ export const adminUpdateProjectAssignment = scaleProductionFns.adminUpdateProjec
 export const adminRecordProjectQC = scaleProductionFns.adminRecordProjectQC;
 export const clientSubmitProjectRevision = scaleProductionFns.clientSubmitProjectRevision;
 export const adminUpdateCapacitySettings = scaleProductionFns.adminUpdateCapacitySettings;
+
+// ============================================================================
+// PHASE 3: COLLISION-SAFE MEMBER ID REGISTRY & ZERO-PII PUBLIC VERIFICATION
+// ============================================================================
+
+export const ensureClientMemberId = functions.https.onCall(async (data, context) => {
+  if (!context.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
+  }
+
+  const requestedUid = typeof data?.uid === 'string' && data.uid.trim() ? data.uid.trim() : context.auth.uid;
+  if (requestedUid !== context.auth.uid) {
+    await assertActiveAdmin(context.auth.uid);
+  }
+  const targetUid = requireSafeDocId(requestedUid, 'Client UID');
+  const hintedAccountType = typeof data?.accountType === 'string' ? data.accountType : '';
+  const profileRef = db.collection('clientProfiles').doc(targetUid);
+  const now = new Date().toISOString();
+
+  return db.runTransaction(async transaction => {
+    const profileSnap = await transaction.get(profileRef);
+    const workspaceId = profileSnap.exists && typeof profileSnap.get('workspaceId') === 'string'
+      ? profileSnap.get('workspaceId')
+      : '';
+    const workspaceSnap = workspaceId
+      ? await transaction.get(db.collection('workspaces').doc(workspaceId))
+      : null;
+
+    const rawAccountType =
+      (profileSnap.exists ? profileSnap.get('accountType') : undefined) ||
+      (workspaceSnap?.exists ? workspaceSnap.get('type') : undefined) ||
+      hintedAccountType ||
+      'Artist';
+    const department = normalizeDepartmentFromAccountType(rawAccountType);
+    const status: 'Active' | 'Suspended' =
+      profileSnap.exists && isSuspendedProfileStatus(profileSnap.get('status')) ? 'Suspended' : 'Active';
+
+    const workspacePlanId = workspaceSnap?.exists ? workspaceSnap.get('activeSubscriptionPlanId') : undefined;
+    const workspaceSubStatus = workspaceSnap?.exists ? workspaceSnap.get('activeSubscriptionStatus') : undefined;
+    const derivedTier =
+      (profileSnap.exists && typeof profileSnap.get('membershipTier') === 'string' && profileSnap.get('membershipTier').trim()) ||
+      (typeof workspacePlanId === 'string' && workspacePlanId.trim() && workspaceSubStatus !== 'Cancelled'
+        ? workspacePlanId.replace(/[-_]/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())
+        : `${department} Workspace Member`);
+
+    const memberSince =
+      (profileSnap.exists && typeof profileSnap.get('memberSince') === 'string' && profileSnap.get('memberSince')) ||
+      (profileSnap.exists && typeof profileSnap.get('createdAt') === 'string' && profileSnap.get('createdAt')) ||
+      now;
+
+    const preferredExistingId = profileSnap.exists ? profileSnap.get('memberId') : undefined;
+    const memberId = await allocateUniqueMemberId({
+      uid: targetUid,
+      accountType: department,
+      preferredExistingId,
+      checkCandidateOwner: async candidateId => {
+        const credSnap = await transaction.get(db.collection('memberCredentials').doc(candidateId));
+        return {
+          exists: credSnap.exists,
+          ownerUid: credSnap.exists ? (credSnap.get('uid') as string | undefined) : undefined,
+        };
+      },
+    });
+
+    const credRef = db.collection('memberCredentials').doc(memberId);
+    const existingCredSnap = await transaction.get(credRef);
+    const createdAt =
+      (existingCredSnap.exists && typeof existingCredSnap.get('createdAt') === 'string' && existingCredSnap.get('createdAt')) ||
+      now;
+
+    transaction.set(
+      credRef,
+      {
+        memberId,
+        uid: targetUid,
+        department,
+        status,
+        membershipTier: derivedTier,
+        memberSince,
+        createdAt,
+        updatedAt: now,
+      },
+      { merge: true },
+    );
+
+    if (profileSnap.exists) {
+      transaction.set(
+        profileRef,
+        {
+          memberId,
+          memberSince,
+          membershipTier: derivedTier,
+          updatedAt: now,
+        },
+        { merge: true },
+      );
+    }
+
+    return {
+      memberId,
+      memberSince,
+      department,
+      status,
+      membershipTier: derivedTier,
+    };
+  });
+});
+
+export const verifyPublicMemberId = functions.https.onCall(async data => {
+  const rawMemberId = typeof data?.memberId === 'string' ? data.memberId.trim().toUpperCase() : '';
+  if (!isValidMemberIdFormat(rawMemberId)) {
+    return buildSanitizedPublicVerificationResponse({ rawMemberId, credential: null });
+  }
+
+  const credSnap = await db.collection('memberCredentials').doc(rawMemberId).get();
+  if (!credSnap.exists) {
+    return buildSanitizedPublicVerificationResponse({ rawMemberId, credential: null });
+  }
+
+  const credData = credSnap.data() || {};
+  const ownerUid = typeof credData.uid === 'string' ? credData.uid : '';
+  const profileSnap = ownerUid ? await db.collection('clientProfiles').doc(ownerUid).get() : null;
+  const workspaceId = profileSnap?.exists && typeof profileSnap.get('workspaceId') === 'string'
+    ? profileSnap.get('workspaceId')
+    : '';
+  const workspaceSnap = workspaceId ? await db.collection('workspaces').doc(workspaceId).get() : null;
+
+  const livePlanId = workspaceSnap?.exists ? workspaceSnap.get('activeSubscriptionPlanId') : undefined;
+  const liveSubStatus = workspaceSnap?.exists ? workspaceSnap.get('activeSubscriptionStatus') : undefined;
+  const liveTier =
+    (profileSnap?.exists ? profileSnap.get('membershipTier') : undefined) ||
+    (typeof livePlanId === 'string' && livePlanId.trim() && liveSubStatus !== 'Cancelled'
+      ? livePlanId.replace(/[-_]/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())
+      : undefined);
+
+  return buildSanitizedPublicVerificationResponse({
+    rawMemberId,
+    credential: {
+      memberId: rawMemberId,
+      department: credData.department,
+      status: credData.status,
+      membershipTier: credData.membershipTier,
+      memberSince: credData.memberSince,
+      createdAt: credData.createdAt,
+    },
+    liveStatus: profileSnap?.exists ? profileSnap.get('status') : credData.status,
+    liveDepartment: profileSnap?.exists ? profileSnap.get('accountType') : credData.department,
+    liveMembershipTier: liveTier,
+  });
+});
+
 
 
 

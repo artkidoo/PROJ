@@ -4,6 +4,11 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { ensureClientWorkspace } from '../../lib/clientWorkspace';
 import {
+  deriveDeterministicMemberId,
+  ensureClientMemberIdRemote,
+  isValidMemberId,
+} from '../../lib/memberIdService';
+import {
   ARTIST_CREATIVE_ROLES,
   ARTIST_GENRES,
   BRAND_BUSINESS_TYPES,
@@ -18,6 +23,8 @@ export interface ClientProfile {
   accountType: 'Artist' | 'Brand';
   organizationName: string;
   onboardingComplete: boolean;
+  memberId?: string;
+  memberSince?: string;
   status?: 'Active' | 'Suspended';
   createdAt: string;
   updatedAt: string;
@@ -61,12 +68,24 @@ export const ClientOnboarding: React.FC<ClientOnboardingProps> = ({ onComplete }
         updatedAt: now,
       };
       if (existingProfile.exists()) {
-        await setDoc(profileRef, profile, { merge: true });
+        const existingData = existingProfile.data() || {};
+        const needsMemberId = !isValidMemberId(existingData.memberId);
+        await setDoc(
+          profileRef,
+          {
+            ...profile,
+            ...(needsMemberId ? { memberId: deriveDeterministicMemberId(accountType, firebaseUser.uid) } : {}),
+            ...(!existingData.memberSince ? { memberSince: existingData.createdAt || now } : {}),
+          },
+          { merge: true },
+        );
       } else {
         await setDoc(profileRef, {
           ...profile,
           uid: firebaseUser.uid,
           email: firebaseUser.email || '',
+          memberId: deriveDeterministicMemberId(accountType, firebaseUser.uid),
+          memberSince: now,
           createdAt: now,
         });
       }
@@ -75,6 +94,7 @@ export const ClientOnboarding: React.FC<ClientOnboardingProps> = ({ onComplete }
           ? { primaryGenre, primaryRole }
           : { industryVertical, businessType: businessType || undefined }),
       });
+      void ensureClientMemberIdRemote(accountType, firebaseUser.uid).catch(() => null);
 
       const userRef = doc(db, 'users', firebaseUser.uid);
       const existingUser = await getDoc(userRef);

@@ -606,6 +606,7 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly([
           'uid', 'displayName', 'email', 'photoURL', 'accountType',
           'organizationName', 'onboardingComplete', 'workspaceId',
+          'memberId', 'memberSince',
           'createdAt', 'updatedAt'
         ]) &&
         request.resource.data.uid == profileId &&
@@ -621,6 +622,10 @@ service cloud.firestore {
         request.resource.data.organizationName.size() > 0 &&
         request.resource.data.organizationName.size() <= 100 &&
         request.resource.data.onboardingComplete == true &&
+        (!request.resource.data.keys().hasAny(['memberId']) ||
+          (request.resource.data.memberId is string && request.resource.data.memberId.matches('^KH-(ART|BRD)-[A-Z0-9]{6}$'))) &&
+        (!request.resource.data.keys().hasAny(['memberSince']) ||
+          (request.resource.data.memberSince is string && request.resource.data.memberSince.size() <= 64)) &&
         (!request.resource.data.keys().hasAny(['workspaceId']) ||
           (request.resource.data.workspaceId is string && ownsWorkspaceAfter(request.resource.data.workspaceId))) &&
         (!request.resource.data.keys().hasAny(['createdAt']) ||
@@ -636,7 +641,8 @@ service cloud.firestore {
         (!resource.data.keys().hasAny(['email']) || request.resource.data.email == resource.data.email) &&
         (!resource.data.keys().hasAny(['createdAt']) || request.resource.data.createdAt == resource.data.createdAt) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny([
-          'role', 'isAdmin', 'isPlatformAdmin', 'status', 'suspended', 'revoked', 'active', 'uid', 'email', 'createdAt'
+          'role', 'isAdmin', 'isPlatformAdmin', 'status', 'suspended', 'revoked', 'active', 'uid', 'email', 'createdAt',
+          'memberId', 'memberSince', 'membershipTier'
         ])) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'accountType', 'organizationName', 'photoURL',
@@ -672,7 +678,7 @@ service cloud.firestore {
         ])) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'accountType', 'organizationName', 'photoURL',
-          'onboardingComplete', 'workspaceId', 'status', 'updatedAt'
+          'onboardingComplete', 'workspaceId', 'status', 'memberId', 'memberSince', 'membershipTier', 'updatedAt'
         ]) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['displayName']) ||
           (request.resource.data.displayName is string &&
@@ -692,6 +698,12 @@ service cloud.firestore {
           (request.resource.data.workspaceId is string && isValidId(request.resource.data.workspaceId))) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) ||
           request.resource.data.status in ['Active', 'Suspended']) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberId']) ||
+          (request.resource.data.memberId is string && request.resource.data.memberId.matches('^KH-(ART|BRD)-[A-Z0-9]{6}$'))) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['memberSince']) ||
+          (request.resource.data.memberSince is string && request.resource.data.memberSince.size() <= 64)) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['membershipTier']) ||
+          (request.resource.data.membershipTier is string && request.resource.data.membershipTier.size() <= 120)) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt']) ||
           (request.resource.data.updatedAt is string && request.resource.data.updatedAt.size() <= 64))
       );
@@ -1281,7 +1293,7 @@ service cloud.firestore {
         (
           !resource.data.keys().hasAny(['visibility']) ||
           resource.data.visibility == 'Public' ||
-          (isWorkspaceAccountActive() && resource.data.visibility == 'Workspace Only')
+          (isWorkspaceAccountActive() && resource.data.visibility in ['Public', 'Workspace Only'])
         )
       );
       allow create, update, delete: if false;
@@ -1458,6 +1470,41 @@ service cloud.firestore {
       allow delete: if isPlatformAdmin() && isValidId(feedbackId);
     }
 
+    // Phase 3 Document Template Governance (Platform Admin Managed, Client Read-Only for Published Matching Dept)
+    function validDocumentTemplate(templateId, data) {
+      return isValidId(templateId) &&
+        data.id == templateId &&
+        data.docType is string && data.docType.size() > 0 && data.docType.size() <= 64 &&
+        data.department in ['Artist', 'Brand', 'Shared'] &&
+        data.category is string && data.category.size() > 0 && data.category.size() <= 100 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        data.status in ['Draft', 'Published', 'Retired'] &&
+        data.visibility in ['AllClients', 'WorkspaceOnly', 'AdminOnly'] &&
+        data.version is string && data.version.size() > 0 && data.version.size() <= 24 &&
+        data.createdAt is string && data.updatedAt is string;
+    }
+
+    match /documentTemplates/{templateId} {
+      allow get, list: if isPlatformAdmin() || (
+        isWorkspaceAccountActive() &&
+        clientHasOpenWorkspace() &&
+        resource.data.status == 'Published' &&
+        resource.data.visibility != 'AdminOnly' &&
+        (
+          resource.data.visibility == 'AllClients' ||
+          (resource.data.visibility == 'WorkspaceOnly' &&
+            resource.data.keys().hasAny(['allowedWorkspaceIds']) &&
+            get(/databases/$(database)/documents/clientProfiles/$(request.auth.uid)).data.workspaceId in resource.data.allowedWorkspaceIds)
+        ) &&
+        (
+          resource.data.department == 'Shared' ||
+          clientMatchesProductAudience(resource.data.department)
+        )
+      );
+      allow create, update: if isPlatformAdmin() && validDocumentTemplate(templateId, request.resource.data);
+      allow delete: if isPlatformAdmin() && isValidId(templateId);
+    }
+
     // AI Creative Concierge Operational Telemetry & Rate Limits (Trusted Cloud Functions Writes Only)
     match /conciergeUsageLogs/{logId} {
       allow get, list: if isPlatformAdmin();
@@ -1466,6 +1513,13 @@ service cloud.firestore {
 
     match /conciergeRateLimits/{workspaceId} {
       allow read, write: if false;
+    }
+
+    // Phase 3 Authoritative Digital Member ID Registry (Trusted Cloud Functions Writes Only, Zero Public Read)
+    match /memberCredentials/{memberId} {
+      allow get: if isPlatformAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isPlatformAdmin();
+      allow write: if false;
     }
   }
 }

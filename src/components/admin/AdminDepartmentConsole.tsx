@@ -339,15 +339,15 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
                 <FileText size={13} className={assetsView === 'documents' ? 'text-[#FF1E1E]' : ''} />
                 <span>
                   {department === 'Artist'
-                    ? 'Artist Documents & Release Letters'
-                    : 'Corporate Documents & Collateral'}
+                    ? 'Artist Documents & Templates'
+                    : 'Brand Documents, Templates & Collateral'}
                 </span>
               </button>
             </div>
             <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
               {department === 'Artist'
-                ? 'Release graphics, artwork templates & non-commercial artist letters'
-                : 'Brand identity templates, stationery, business cards, IDs & signatures'}
+                ? 'Release graphics, artwork templates, document templates & issued artist dossiers'
+                : 'Brand identity templates, document templates, stationery, business cards & IDs'}
             </span>
           </div>
 
@@ -367,6 +367,7 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
           ) : (
             <CorporateDocuments
               lockedDepartment={department}
+              departmentScope={department}
               defaultSection="documents"
             />
           )}

@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import React, { useEffect, useMemo, useState } from 'react';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
 import {
+  AlertTriangle,
   ArrowDownToLine,
   CheckCircle2,
   Eye,
@@ -21,15 +22,31 @@ import {
   ARTIST_DOCUMENT_TYPE_OPTIONS,
   isCommercialDocumentType,
   isLegacyCommercialWorkspaceDoc,
+  requiresLegalDisclaimer,
 } from '../../lib/financeDocuments';
 import type { ProductionRequestPrefill } from '../../lib/clientOS';
 import { buildDocumentRequestPrefill } from '../../lib/clientOS';
 import {
   CURATED_ARTIST_DOCUMENTS,
+  STANDARD_LEGAL_DISCLAIMER,
+  assembleCuratedDocumentBody,
   buildDocumentSpreadSvgDataUrl,
+  validateCuratedSuiteIntake,
   type CuratedDocumentSuite,
 } from '../../data/curatedDocumentCatalog';
-import type { ClientProfile, CorporateDocument, DocumentType, Workspace } from '../../types';
+import {
+  DEFAULT_DOCUMENT_TEMPLATES,
+  filterTemplatesForClient,
+  mergeTemplatesWithDefaults,
+} from '../../lib/documentTemplateService';
+import type {
+  BrandAsset,
+  ClientProfile,
+  CorporateDocument,
+  DocumentTemplateRecord,
+  DocumentType,
+  Workspace,
+} from '../../types';
 import { generateCorporateDocumentPdf } from '../../utils/pdfGenerator';
 
 export interface ArtistReleaseInput {
@@ -106,6 +123,45 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
   const [selectedSuite, setSelectedSuite] = useState<CuratedDocumentSuite | null>(null);
   const [intakeAnswers, setIntakeAnswers] = useState<Record<string, string>>({});
   const [linkedReleaseId, setLinkedReleaseId] = useState<string>('');
+  const [selectedAssetIds, setSelectedAssetIds] = useState<string[]>([]);
+  const [showFormattedDraftPreview, setShowFormattedDraftPreview] = useState(false);
+
+  // Live published Firestore templates + workspace visual assets
+  const [remoteTemplates, setRemoteTemplates] = useState<DocumentTemplateRecord[]>([]);
+  const [workspaceAssets, setWorkspaceAssets] = useState<BrandAsset[]>([]);
+
+  useEffect(() => {
+    const q = query(collection(db, 'documentTemplates'), where('status', '==', 'Published'));
+    const unsub = onSnapshot(
+      q,
+      snap => {
+        setRemoteTemplates(
+          snap.docs.map(d => ({ ...(d.data() as DocumentTemplateRecord), id: d.id })),
+        );
+      },
+      () => {
+        // Fallback smoothly to canonical built-in suites if offline/restricted
+        setRemoteTemplates([]);
+      },
+    );
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!workspace?.id) return;
+    const q = query(
+      collection(db, 'workspaces', workspace.id, 'brandAssets'),
+      where('isInternal', '==', false),
+    );
+    const unsub = onSnapshot(
+      q,
+      snap => {
+        setWorkspaceAssets(snap.docs.map(d => ({ ...(d.data() as BrandAsset), id: d.id })));
+      },
+      () => setWorkspaceAssets([]),
+    );
+    return () => unsub();
+  }, [workspace?.id]);
 
   // Working client brief notes form (Draft / Under Review / Archived only)
   const [editingId, setEditingId] = useState('');
@@ -143,14 +199,24 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
     [artistSafeDocs],
   );
 
+  const availableSuites = useMemo(() => {
+    const merged = mergeTemplatesWithDefaults(remoteTemplates, DEFAULT_DOCUMENT_TEMPLATES);
+    const filtered = filterTemplatesForClient({
+      templates: merged,
+      accountType: 'Artist',
+      workspaceId: workspace.id,
+    });
+    return filtered.length > 0 ? filtered : CURATED_ARTIST_DOCUMENTS;
+  }, [remoteTemplates, workspace.id]);
+
   const suiteCategories = useMemo(
-    () => ['All', ...Array.from(new Set(CURATED_ARTIST_DOCUMENTS.map(s => s.category)))],
-    [],
+    () => ['All', ...Array.from(new Set(availableSuites.map(s => s.category)))],
+    [availableSuites],
   );
 
   const filteredSuites = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return CURATED_ARTIST_DOCUMENTS.filter(suite => {
+    return availableSuites.filter(suite => {
       if (categoryFilter !== 'All' && suite.category !== categoryFilter) return false;
       if (!q) return true;
       return (
@@ -160,7 +226,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
         suite.includedSections.some(sec => sec.toLowerCase().includes(q))
       );
     });
-  }, [categoryFilter, searchQuery]);
+  }, [availableSuites, categoryFilter, searchQuery]);
 
   const filterVaultList = (list: CorporateDocument[]) => {
     const q = searchQuery.trim().toLowerCase();
@@ -192,25 +258,104 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
     });
     setIntakeAnswers(initialAnswers);
     setLinkedReleaseId(releases[0]?.id || '');
+    setSelectedAssetIds([]);
+    setShowFormattedDraftPreview(false);
     setSelectedSuite(suite);
+  };
+
+  const buildStructuredBodyForSelectedSuite = () => {
+    if (!selectedSuite) return '';
+    const linkedRelease = releases.find(r => r.id === linkedReleaseId) || null;
+    const selectedAssetsList = workspaceAssets
+      .filter(a => selectedAssetIds.includes(a.id))
+      .map(a => `${a.name} (${a.category})`);
+    const enrichedAnswers: Record<string, string> = { ...intakeAnswers };
+    if (linkedRelease) {
+      enrichedAnswers['linkedRelease'] = `${linkedRelease.title} (${linkedRelease.type}${linkedRelease.releaseDate ? ` · ${linkedRelease.releaseDate}` : ''})`;
+    }
+    if (selectedAssetsList.length > 0) {
+      enrichedAnswers['attachedWorkspaceAssets'] = selectedAssetsList.join(', ');
+    }
+    return assembleCuratedDocumentBody({
+      suite: selectedSuite,
+      workspaceName: workspace.name,
+      answers: enrichedAnswers,
+    });
+  };
+
+  const handleSaveDraftFromSuite = async () => {
+    if (!selectedSuite) return;
+    const validation = validateCuratedSuiteIntake(selectedSuite, intakeAnswers);
+    if (!validation.valid) {
+      setError(validation.error || `Please complete "${validation.missingFieldLabel || 'required fields'}" before saving draft.`);
+      return;
+    }
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const now = new Date().toISOString();
+      const bodyContent = buildStructuredBodyForSelectedSuite();
+      const linkedRelease = releases.find(r => r.id === linkedReleaseId) || null;
+      const wsPrefix = (workspace.name || 'ART').replace(/[^a-zA-Z0-9]/g, '').slice(0, 3).toUpperCase() || 'ART';
+      const refNo = `${wsPrefix}-DRF-${now.slice(0, 4)}-${Math.floor(100 + Math.random() * 900)}`;
+      const needsLegal = Boolean(selectedSuite.requiresLegalReview || requiresLegalDisclaimer(selectedSuite.docType));
+      const disclaimer = selectedSuite.legalDisclaimer || (needsLegal ? STANDARD_LEGAL_DISCLAIMER : undefined);
+
+      const docData: Omit<CorporateDocument, 'id'> = {
+        workspaceId: workspace.id,
+        library: 'artist',
+        department: 'Artist',
+        type: (isCommercialDocumentType(selectedSuite.docType) ? 'official_letter' : selectedSuite.docType) as DocumentType,
+        title: `${selectedSuite.title}${linkedRelease ? ` — ${linkedRelease.title}` : ''}`.slice(0, 155),
+        referenceNo: refNo,
+        date: now.slice(0, 10),
+        recipientName: workspace.name,
+        recipientOrg: workspace.name,
+        recipientEmail: clientProfile?.email || workspace.contactEmail || '',
+        ...(linkedRelease ? { releaseId: linkedRelease.id } : {}),
+        authorName: accountName,
+        authorRole: 'Artist Workspace Owner',
+        status: 'Draft',
+        subject: selectedSuite.subtitle,
+        bodyContent,
+        templateId: selectedSuite.id,
+        templateVersion: selectedSuite.version || 'v1.0',
+        ...(disclaimer ? { disclaimer } : {}),
+        createdAt: now,
+        updatedAt: now,
+      };
+      const created = await addDoc(collection(db, 'workspaces', workspace.id, 'documents'), docData);
+      setSelectedSuite(null);
+      setSubTab('vault');
+      setPreviewDoc({ ...docData, id: created.id });
+      showNotice(`Saved structured draft "${docData.title}" to your Workspace Vault. Submit to Studio or await Admin approval for official PDF issuance.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSubmitCuratedRequest = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSuite) return;
 
-    for (const field of selectedSuite.intakeFields) {
-      if (field.required && !(intakeAnswers[field.key] || '').trim()) {
-        setError(`Please complete "${field.label}" before submitting your document request.`);
-        return;
-      }
+    const validation = validateCuratedSuiteIntake(selectedSuite, intakeAnswers);
+    if (!validation.valid) {
+      setError(validation.error || `Please complete "${validation.missingFieldLabel || 'required fields'}" before submitting your document request.`);
+      return;
     }
 
     const linkedRelease = releases.find(r => r.id === linkedReleaseId) || null;
+    const attachedAssets = workspaceAssets.filter(a => selectedAssetIds.includes(a.id)).map(a => a.name);
     const prefill = buildDocumentRequestPrefill({
       suite: selectedSuite,
       workspaceName: workspace.name,
-      answers: intakeAnswers,
+      answers: {
+        ...intakeAnswers,
+        ...(attachedAssets.length > 0 ? { selectedWorkspaceAssets: attachedAssets.join(', ') } : {}),
+      },
       linkedRelease: linkedRelease ? { id: linkedRelease.id, title: linkedRelease.title } : null,
     });
 
@@ -336,7 +481,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { id: 'catalog' as const, label: `Curated Artist Suites (${CURATED_ARTIST_DOCUMENTS.length})` },
+            { id: 'catalog' as const, label: `Curated Artist Suites (${availableSuites.length})` },
             { id: 'vault' as const, label: `Approved Vault & Briefs (${artistSafeDocs.length})` },
           ].map(tab => (
             <button
@@ -974,6 +1119,12 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                   </p>
                 </div>
 
+                {error && (
+                  <div role="alert" className="rounded border border-red-500/35 bg-red-950/35 p-2.5 text-xs text-red-200">
+                    {error}
+                  </div>
+                )}
+
                 {releases.length > 0 && (
                   <label className="block">
                     <span className={labelClass}>Link to Release (Optional)</span>
@@ -1037,21 +1188,81 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                   </label>
                 ))}
 
-                <div className="pt-2 flex flex-wrap justify-end gap-2 border-t border-[#1E1E1E]">
+                {workspaceAssets.length > 0 && (
+                  <div className="space-y-1.5 pt-1">
+                    <span className={labelClass}>Attach Workspace Assets (Optional)</span>
+                    <div className="max-h-28 overflow-y-auto rounded border border-[#242429] bg-[#141418] p-2 space-y-1">
+                      {workspaceAssets.slice(0, 12).map(asset => {
+                        const checked = selectedAssetIds.includes(asset.id);
+                        return (
+                          <label key={asset.id} className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setSelectedAssetIds(prev =>
+                                  prev.includes(asset.id)
+                                    ? prev.filter(id => id !== asset.id)
+                                    : [...prev, asset.id],
+                                )
+                              }
+                            />
+                            <span className="truncate">{asset.name}</span>
+                            <span className="ml-auto text-[10px] font-mono text-neutral-500">{asset.category}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {(selectedSuite.requiresLegalReview || requiresLegalDisclaimer(selectedSuite.docType) || selectedSuite.legalDisclaimer) && (
+                  <div className="rounded border border-amber-500/35 bg-amber-950/20 p-3 text-[11px] text-amber-200 flex items-start gap-2">
+                    <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-400" />
+                    <div>
+                      <p className="font-semibold uppercase tracking-wider text-[10px] text-amber-300">
+                        Legal Review Disclaimer
+                      </p>
+                      <p className="mt-0.5 leading-relaxed text-amber-100/90">
+                        {selectedSuite.legalDisclaimer || STANDARD_LEGAL_DISCLAIMER}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {showFormattedDraftPreview && (
+                  <div className="rounded border border-[#2C2C34] bg-[#0B0B0E] p-3 text-xs text-neutral-200 max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed font-mono">
+                    {buildStructuredBodyForSelectedSuite()}
+                  </div>
+                )}
+
+                <div className="pt-2 flex flex-wrap justify-between gap-2 border-t border-[#1E1E1E]">
                   <button
                     type="button"
-                    onClick={() => setSelectedSuite(null)}
-                    className="rounded border border-[#333] px-3 py-2 text-xs text-neutral-300 hover:text-white"
+                    onClick={() => setShowFormattedDraftPreview(v => !v)}
+                    className="inline-flex items-center gap-1.5 rounded border border-[#333] px-3 py-2 text-xs text-neutral-200 hover:text-white"
                   >
-                    Cancel
+                    <Eye size={13} />
+                    <span>{showFormattedDraftPreview ? 'Hide Brief Preview' : 'Preview Structured Brief'}</span>
                   </button>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
-                  >
-                    <Send size={13} />
-                    <span>Submit Document Request to Studio</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => void handleSaveDraftFromSuite()}
+                      className="inline-flex items-center gap-1.5 rounded border border-[#3B3B44] bg-[#16161B] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF1E1E] disabled:opacity-50"
+                    >
+                      <FilePlus2 size={13} />
+                      <span>{saving ? 'Saving…' : 'Save Draft to Vault'}</span>
+                    </button>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                    >
+                      <Send size={13} />
+                      <span>Submit to Studio</span>
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>
@@ -1067,6 +1278,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                   {previewDoc.type.replaceAll('_', ' ')} · {previewDoc.referenceNo} · {previewDoc.status}
+                  {previewDoc.templateVersion ? ` · ${previewDoc.templateVersion}` : ''}
                 </p>
                 <h3 className="mt-1 text-lg font-bold text-white">{previewDoc.title}</h3>
                 <p className="mt-1 text-xs text-neutral-400">
@@ -1085,6 +1297,14 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
               {previewDoc.bodyContent}
             </div>
+            {(previewDoc.disclaimer || requiresLegalDisclaimer(previewDoc.type)) && (
+              <div className="rounded border border-amber-500/35 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
+                <span className="block font-mono text-[10px] uppercase tracking-wider text-amber-300 mb-1">
+                  Legal Review Notice
+                </span>
+                {previewDoc.disclaimer || STANDARD_LEGAL_DISCLAIMER}
+              </div>
+            )}
             <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[#1E1E1E]">
               {isAdminApprovedDocument(previewDoc) ? (
                 <button

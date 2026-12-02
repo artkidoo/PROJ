@@ -4,11 +4,12 @@
  * KEEDOHUB — Admin HQ Shared Operations Console
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Clapperboard,
   FileCheck2,
   Inbox,
+  Layers,
   Package,
 } from 'lucide-react';
 import type { SharedOpsTab } from '../../lib/adminHQNavigation';
@@ -18,6 +19,7 @@ import {
   type AdminProductionSection,
 } from './AdminProduction';
 import { ServicesPackagesManagement } from './ServicesPackagesManagement';
+import { CorporateDocuments } from '../modules/CorporateDocuments';
 
 interface AdminSharedOperationsProps {
   subTab: SharedOpsTab;
@@ -72,6 +74,7 @@ export const AdminSharedOperations: React.FC<AdminSharedOperationsProps> = ({
   selectedServicePackageId,
   onSelectedServicePackageChange,
 }) => {
+  const [masterStudioView, setMasterStudioView] = useState<'pipeline' | 'shared-templates'>('pipeline');
   const activeTab: SharedOpsTab = SHARED_OPS_TABS.some(t => t.id === subTab)
     ? subTab
     : 'requests-enquiries';
@@ -121,21 +124,59 @@ export const AdminSharedOperations: React.FC<AdminSharedOperationsProps> = ({
       )}
 
       {activeTab === 'master-studio' && (
-        <AdminProduction
-          section="projects"
-          embeddedMode
-          initialProjectId={selectedProjectId}
-          initialTab={selectedProjectTab}
-          filterClientUid={projectClientFilter}
-          filterWorkspaceId={projectWorkspaceFilter}
-          initialStageFilter={projectStageFilter}
-          initialOverdueOnly={projectOverdueOnly}
-          onClearFilter={onClearProjectFilters}
-          onNavigateSection={onNavigateProduction}
-          onOpenClient={onOpenClient}
-          onOpenWorkspace={onOpenWorkspace}
-          onOpenDesignLibrary={onOpenDesignLibrary}
-        />
+        <div className="space-y-4">
+          <div className="border border-[#1E1E1E] bg-[#0C0C0C] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMasterStudioView('pipeline')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                  masterStudioView === 'pipeline'
+                    ? 'border-[#FF1E1E] bg-[#181818] text-white'
+                    : 'border-[#262626] bg-[#101010] text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Clapperboard size={13} className={masterStudioView === 'pipeline' ? 'text-[#FF1E1E]' : ''} />
+                <span>Master Studio Pipeline &amp; SLA</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMasterStudioView('shared-templates')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                  masterStudioView === 'shared-templates'
+                    ? 'border-[#FF1E1E] bg-[#181818] text-white'
+                    : 'border-[#262626] bg-[#101010] text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Layers size={13} className={masterStudioView === 'shared-templates' ? 'text-[#FF1E1E]' : ''} />
+                <span>Shared Document Templates &amp; Archive</span>
+              </button>
+            </div>
+            <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
+              Cross-Department Operational Templates &amp; Studio Queue
+            </span>
+          </div>
+
+          {masterStudioView === 'pipeline' ? (
+            <AdminProduction
+              section="projects"
+              embeddedMode
+              initialProjectId={selectedProjectId}
+              initialTab={selectedProjectTab}
+              filterClientUid={projectClientFilter}
+              filterWorkspaceId={projectWorkspaceFilter}
+              initialStageFilter={projectStageFilter}
+              initialOverdueOnly={projectOverdueOnly}
+              onClearFilter={onClearProjectFilters}
+              onNavigateSection={onNavigateProduction}
+              onOpenClient={onOpenClient}
+              onOpenWorkspace={onOpenWorkspace}
+              onOpenDesignLibrary={onOpenDesignLibrary}
+            />
+          ) : (
+            <CorporateDocuments departmentScope="Shared" defaultSection="templates" />
+          )}
+        </div>
       )}
 
       {activeTab === 'qa-reviews' && (

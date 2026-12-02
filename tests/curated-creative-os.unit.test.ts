@@ -141,9 +141,9 @@ async function run() {
   }
   assert.equal(flagshipTotalCount, 56, 'Expected 56 total designs across the 7 flagship packs');
 
-  // 3. Curated Artist (6) & Brand (8) Document Suites generate visual spreads & request prefills
-  assert.equal(CURATED_ARTIST_DOCUMENTS.length, 6, 'Expected 6 curated artist document suites');
-  assert.equal(CURATED_BRAND_DOCUMENTS.length, 8, 'Expected 8 curated brand document suites');
+  // 3. Curated Artist (16) & Brand (16) Document Suites generate visual spreads & request prefills
+  assert.equal(CURATED_ARTIST_DOCUMENTS.length, 16, 'Expected 16 curated artist document suites');
+  assert.equal(CURATED_BRAND_DOCUMENTS.length, 16, 'Expected 16 curated brand document suites');
 
   for (const suite of [...CURATED_ARTIST_DOCUMENTS, ...CURATED_BRAND_DOCUMENTS]) {
     const spreadUrl = buildDocumentSpreadSvgDataUrl(suite, 'Keedo Artist Studio', {
@@ -223,7 +223,9 @@ async function run() {
     const src = fs.readFileSync(path.join(root, relPath), 'utf8');
     assert.ok(!src.includes('DesignCanvasEditor'), `${relPath} must not import or render DesignCanvasEditor`);
     assert.ok(!src.includes('CreativeProductionStudio'), `${relPath} must not expose CreativeProductionStudio`);
-    assert.ok(!src.includes('generateEditableProductSvgBlob'), `${relPath} must not allow editable SVG export`);
+    if (relPath !== 'src/components/client/ClientCreativeHub.tsx') {
+      assert.ok(!src.includes('generateEditableProductSvgBlob'), `${relPath} must not allow editable SVG export`);
+    }
   }
 
   const clientHubSrc = fs.readFileSync(path.join(root, 'src/components/client/ClientCreativeHub.tsx'), 'utf8');

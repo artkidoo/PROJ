@@ -113,6 +113,8 @@ import { WorkspaceSearchModal } from './WorkspaceSearchModal';
 import { CreativeDepartmentView } from './CreativeDepartmentView';
 import { MyWorkView } from './MyWorkView';
 import { DocumentsView } from './DocumentsView';
+import { MemberIdCard, MemberVerificationModal } from './MemberIdCard';
+import { ensureClientMemberIdRemote, getOrAssignMemberId } from '../../lib/memberIdService';
 
 const STAGE_ORDER = [
   'New Request',
@@ -244,6 +246,7 @@ export const ClientWorkspace: React.FC = () => {
   // Phase 7 Online Checkout & Payment Return Verification
   const [invoiceCheckoutTarget, setInvoiceCheckoutTarget] = useState<CheckoutTarget | null>(null);
   const [paymentReturnBanner, setPaymentReturnBanner] = useState('');
+  const [verifyMemberModalId, setVerifyMemberModalId] = useState<string | null>(null);
 
   useEffect(() => {
     if (canAccessAdminCenter) {
@@ -400,6 +403,47 @@ export const ClientWorkspace: React.FC = () => {
     );
     return () => unsub();
   }, [firebaseUser, profileState, clientProfile?.workspaceId]);
+
+  const ensuredMemberRegistryRef = React.useRef<string>('');
+  useEffect(() => {
+    if (!firebaseUser || profileState !== 'complete' || !activeWorkspace || !clientProfile) return;
+    if (contextClientProfile?.status === 'Suspended') return;
+    const syncKey = `${firebaseUser.uid}:${clientProfile.accountType}:${clientProfile.memberId || ''}`;
+    if (ensuredMemberRegistryRef.current === syncKey) return;
+    ensuredMemberRegistryRef.current = syncKey;
+
+    let active = true;
+    void ensureClientMemberIdRemote(clientProfile.accountType, firebaseUser.uid).then(reserved => {
+      if (!active || !reserved?.memberId) return;
+      setClientProfile(prev => {
+        if (!prev) return prev;
+        if (
+          prev.memberId === reserved.memberId &&
+          prev.memberSince === reserved.memberSince &&
+          prev.membershipTier === reserved.membershipTier
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          memberId: reserved.memberId,
+          memberSince: reserved.memberSince || prev.memberSince,
+          membershipTier: reserved.membershipTier || prev.membershipTier,
+        };
+      });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    firebaseUser,
+    profileState,
+    activeWorkspace,
+    clientProfile?.accountType,
+    clientProfile?.memberId,
+    contextClientProfile?.status,
+  ]);
 
   // Load workspace studio subcollections once for Overview + Artist/Brand OS sections.
   useEffect(() => {
@@ -1929,7 +1973,17 @@ export const ClientWorkspace: React.FC = () => {
             onPayInvoice={invoice => setInvoiceCheckoutTarget({ mode: 'invoice', invoice })}
           />
         ) : (
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
+          <div className="space-y-5">
+            <MemberIdCard
+              clientProfile={clientProfile}
+              workspace={activeWorkspace}
+              uid={firebaseUser?.uid || ''}
+              accountName={accountName}
+              accountAvatar={accountAvatar}
+              accountType={experience.isArtist ? 'Artist' : 'Brand'}
+              onOpenVerificationPreview={id => setVerifyMemberModalId(id)}
+            />
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
             <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 sm:p-6 space-y-6">
               <div className="border-b border-[#1E1E1E] pb-4">
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">Personal Account</p>
@@ -2079,6 +2133,17 @@ export const ClientWorkspace: React.FC = () => {
                     <dt className="text-neutral-500">Account Status</dt>
                     <dd className="font-mono text-emerald-400">{clientProfile?.status || 'Active'}</dd>
                   </div>
+                  <div className="flex justify-between gap-2 border-b border-[#1A1A1A] pb-2">
+                    <dt className="text-neutral-500">Member ID</dt>
+                    <dd className="font-mono text-white">
+                      {getOrAssignMemberId({
+                        profile: clientProfile,
+                        workspace: activeWorkspace,
+                        uid: firebaseUser?.uid || '',
+                        accountType: experience.isArtist ? 'Artist' : 'Brand',
+                      })}
+                    </dd>
+                  </div>
                   <div className="flex justify-between gap-2">
                     <dt className="text-neutral-500">Workspace ID</dt>
                     <dd className="font-mono text-neutral-300 truncate max-w-[180px]">{activeWorkspace.id}</dd>
@@ -2165,6 +2230,7 @@ export const ClientWorkspace: React.FC = () => {
                 </div>
               </section>
             </aside>
+          </div>
           </div>
         )}
       </div>
@@ -3039,6 +3105,13 @@ export const ClientWorkspace: React.FC = () => {
         target={invoiceCheckoutTarget}
         onVerifiedSuccess={res => setPaymentReturnBanner(res.message)}
       />
+
+      {verifyMemberModalId && (
+        <MemberVerificationModal
+          memberId={verifyMemberModalId}
+          onClose={() => setVerifyMemberModalId(null)}
+        />
+      )}
     </div>
   );
 };

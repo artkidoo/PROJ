@@ -24,13 +24,26 @@ export const ARTIST_DOCUMENT_TYPE_OPTIONS: Array<{
   label: string;
   shortDesc: string;
 }> = [
-  { type: 'split_sheet', label: 'Songwriter Split Sheet', shortDesc: '100% publishing & composer allocation' },
+  { type: 'epk', label: 'Artist EPK (Press Kit)', shortDesc: 'Biography, highlights, streaming links & releases' },
+  { type: 'artist_biography', label: 'Artist Biography (Short/Med/Long)', shortDesc: 'Calibrated press, DSP & feature story versions' },
+  { type: 'artist_profile', label: 'Artist Profile & Brand Deck', shortDesc: 'Artist positioning, visual identity & intro deck' },
+  { type: 'discography', label: 'Discography & Catalogue Dossier', shortDesc: 'Chronological albums, EPs, singles & ISRCs' },
+  { type: 'press_release', label: 'Editorial Press Release & Media Kit', shortDesc: 'Announcement copy, quotes & media pitch pack' },
+  { type: 'booking_performance_profile', label: 'Booking & Performance Profile', shortDesc: 'Live formats, touring availability & promoter desk' },
+  { type: 'stage_plot_rider', label: 'Stage Plot & Technical Rider', shortDesc: 'FOH input list, stage diagram & hospitality rider' },
+  { type: 'release_checklist', label: 'Release Rollout & Promo Plan', shortDesc: 'Pre-save, release week & marketing milestones' },
+  { type: 'song_info_sheet', label: 'Song & Music Release Info Sheet', shortDesc: 'BPM, key, DSP pitch synopsis & release IDs' },
+  { type: 'tracklist_credits', label: 'Tracklist & Credit Sheet', shortDesc: 'Track sequence, ISRC, producer & writers' },
+  { type: 'music_production_brief', label: 'Music Production & Recording Brief', shortDesc: 'Sonic references, stem specs & studio plan' },
+  { type: 'distribution_info_sheet', label: 'Distribution Information Sheet', shortDesc: 'DSP ingestion specs, territory & P/C check' },
+  { type: 'split_sheet', label: 'Songwriter & Producer Split Sheet', shortDesc: '100% publishing & composer allocation memo' },
+  { type: 'collaboration_agreement_memo', label: 'Collaboration Agreement Memo', shortDesc: 'Feature billing, master points & deal summary' },
   { type: 'producer_agreement_memo', label: 'Producer Engagement Memo', shortDesc: 'Beat fee & master points record' },
+  { type: 'music_licensing_memo', label: 'Music Sync & Licensing Memo', shortDesc: 'Sync usage scope, territory & term summary' },
   { type: 'video_release_memo', label: 'Video Likeness & Location Release', shortDesc: 'Broadcast & music video clearance' },
   { type: 'master_authorization', label: 'Master Release Authorization', shortDesc: 'DSP distribution & release sign-off' },
-  { type: 'epk', label: 'Artist EPK (Press Kit)', shortDesc: 'Biography, highlights, streaming links & releases' },
-  { type: 'tracklist_credits', label: 'Tracklist & Credit Sheet', shortDesc: 'Track sequence, ISRC, producer & writers' },
   { type: 'artist_onboarding', label: 'Artist Legal & PRO Intake', shortDesc: 'Legal entity, PRO/IPI & SoundExchange dossier' },
+  { type: 'client_project_brief', label: 'Artist Creative Production Brief', shortDesc: 'Artwork, video & campaign scope brief' },
   { type: 'album_budget', label: 'Release Budget Sheet', shortDesc: 'Recording, mixing, artwork & promo cost plan' },
   { type: 'asset_handover', label: 'Master & Stem Handover', shortDesc: 'Custody log for WAV stems and master files' },
   { type: 'official_letter', label: 'Official Artist Correspondence', shortDesc: 'General representation & press correspondence' },
@@ -41,17 +54,45 @@ export const BRAND_DOCUMENT_TYPE_OPTIONS: Array<{
   label: string;
   shortDesc: string;
 }> = [
-  { type: 'company_profile', label: 'Company Profile', shortDesc: 'Brand overview, capability brief & mission' },
+  { type: 'brand_guideline', label: 'Brand Guidelines & Visual Book', shortDesc: 'Logo clear-space, color & typography standards' },
+  { type: 'logo_usage_guide', label: 'Logo Usage & Co-Branding Guide', shortDesc: 'Mark placement, sizing & contrast rules' },
+  { type: 'typography_guide', label: 'Typography & Color System Spec', shortDesc: 'Type scale, HEX/RGB/CMYK & visual standards' },
+  { type: 'company_profile', label: 'Executive Company Profile', shortDesc: 'Brand overview, capability brief & mission' },
+  { type: 'pitch_deck', label: 'Investor & Partnership Pitch Deck', shortDesc: '16:9 presentation storytelling & traction slides' },
+  { type: 'client_onboarding_kit', label: 'Client Welcome & Onboarding Packet', shortDesc: 'Kickoff roadmap, SLA windows & portal guide' },
+  { type: 'nda_template', label: 'Mutual NDA Memorandum Template', shortDesc: 'Confidentiality brief with legal review notice' },
   { type: 'official_letter', label: 'Official Business Letter', shortDesc: 'Formal partner & executive correspondence' },
   { type: 'letterhead', label: 'Brand Letterhead Template', shortDesc: 'Stationery copy & formal dispatch layout' },
-  { type: 'business_report', label: 'Campaign / Brand Report', shortDesc: 'Executive performance & creative summary' },
+  { type: 'business_report', label: 'Marketing & Campaign Report', shortDesc: 'Executive performance & creative summary' },
+  { type: 'campaign_brief', label: 'Multi-Channel Campaign Brief', shortDesc: 'Target persona, messaging & channel deliverables' },
+  { type: 'brochure_catalogue', label: 'Brochure & Product Catalogue', shortDesc: 'Tri-fold brochure, SKU sheet & lookbook spreads' },
+  { type: 'price_list', label: 'Price List, Menu & Rate Card', shortDesc: 'Hospitality menu, service menu or commercial rates' },
+  { type: 'staff_id_accreditation', label: 'Staff ID Cards & Event Credentials', shortDesc: 'Creative product badges & VIP passes for Brands' },
+  { type: 'packaging_spec', label: 'Packaging, Signage & Print Preflight', shortDesc: 'Dielines, substrates, CMYK & signage specs' },
   { type: 'asset_handover', label: 'Asset Handover Certificate', shortDesc: 'Delivery sign-off for files & brand kits' },
   { type: 'meeting_agenda', label: 'Meeting Agenda', shortDesc: 'Structured stakeholder or creative call agenda' },
   { type: 'meeting_minutes', label: 'Meeting Minutes', shortDesc: 'Decisions & action items log' },
   { type: 'internal_memo', label: 'Internal Brand Memo', shortDesc: 'Team alignment & operational note' },
   { type: 'business_card', label: 'Business Card Record', shortDesc: 'Saved executive print/digital card brief' },
+  { type: 'business_card_stationery', label: 'Stationery & Card Bundle', shortDesc: 'Full business card, letterhead & signature brief' },
   { type: 'email_signature', label: 'Email Signature Spec', shortDesc: 'Saved HTML signature specification' },
 ];
+
+export const LEGAL_REVIEW_DOCUMENT_TYPES = new Set<string>([
+  'split_sheet',
+  'collaboration_agreement_memo',
+  'producer_agreement_memo',
+  'music_licensing_memo',
+  'video_release_memo',
+  'master_authorization',
+  'nda_template',
+  'service_agreement_memo',
+]);
+
+export function requiresLegalDisclaimer(docType: unknown): boolean {
+  if (typeof docType !== 'string') return false;
+  return LEGAL_REVIEW_DOCUMENT_TYPES.has(docType.trim().toLowerCase());
+}
 
 export function isCommercialDocumentType(rawType: unknown): boolean {
   if (typeof rawType !== 'string') return false;

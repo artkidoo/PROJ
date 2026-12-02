@@ -79,7 +79,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
   onNavigateTab,
   onOpenRequestModal,
 }) => {
-  const { firebaseUser } = useApp();
+  const { firebaseUser, clientProfile } = useApp();
   const [sectionTab, setSectionTab] = useState<BillingSectionTab>('overview');
   const [billingFrequency, setBillingFrequency] = useState<BillingFrequency>('Monthly');
 
@@ -102,7 +102,17 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
   const clientUid = firebaseUser?.uid || '';
 
   useEffect(() => {
-    if (!workspace.id || !clientUid) {
+    const accountStatus = String(clientProfile?.status || 'Active').trim().toLowerCase();
+    const isAccountBlocked = ['suspended', 'revoked', 'disabled'].includes(accountStatus);
+    const isWorkspaceClosed = workspace.status === 'Paused' || workspace.status === 'Archived';
+    const isWorkspaceOwned = !workspace.ownerId || workspace.ownerId === clientUid;
+
+    if (!workspace.id || !clientUid || isAccountBlocked) {
+      setPlans([]);
+      setSubscriptions([]);
+      setPurchases([]);
+      setTransactions([]);
+      setEvents([]);
       setLoading(false);
       return;
     }
@@ -139,6 +149,20 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
           setLoading(false);
         },
       ),
+    ];
+
+    if (isWorkspaceClosed || !isWorkspaceOwned) {
+      setSubscriptions([]);
+      setPurchases([]);
+      setTransactions([]);
+      setEvents([]);
+      if (isWorkspaceClosed) {
+        setError(`This workspace is ${(workspace.status || 'paused').toLowerCase()} and billing records are temporarily unavailable.`);
+      }
+      return () => unsubs.forEach(u => u());
+    }
+
+    unsubs.push(
       onSnapshot(
         query(
           collection(db, 'subscriptions'),
@@ -207,10 +231,10 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
           setEvents([]);
         },
       ),
-    ];
+    );
 
     return () => unsubs.forEach(u => u());
-  }, [workspace.id, clientUid]);
+  }, [workspace.id, workspace.status, workspace.ownerId, clientUid, clientProfile?.status]);
 
   const eligiblePlans = useMemo(
     () =>

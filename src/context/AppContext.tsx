@@ -64,6 +64,7 @@ import {
 import { doc, DocumentReference, DocumentSnapshot, getDoc, getDocFromServer, onSnapshot, setDoc, Unsubscribe } from 'firebase/firestore';
 import { ensureClientWorkspace } from '../lib/clientWorkspace';
 import { normalizeClientCategory } from '../lib/accountNormalization';
+import { deriveDeterministicMemberId, ensureClientMemberIdRemote } from '../lib/memberIdService';
 import {
   friendlyFirebaseAuthError,
   isAdminRecordActive,
@@ -880,6 +881,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         accountType,
         organizationName: trimmedOrg,
         onboardingComplete: true,
+        memberId: deriveDeterministicMemberId(accountType, user.uid),
+        memberSince: now,
         createdAt: now,
         updatedAt: now,
       };
@@ -891,6 +894,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         industryVertical,
         businessType,
       });
+      void ensureClientMemberIdRemote(accountType, user.uid).catch(() => null);
 
       const userRef = doc(db, 'users', user.uid);
       const existingUser = await getDoc(userRef);

@@ -235,6 +235,9 @@ export interface ClientProfile {
   workspaceId?: string;
   onboardingComplete: boolean;
   status?: 'Active' | 'Suspended';
+  memberId?: string;
+  memberSince?: string;
+  membershipTier?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -782,13 +785,18 @@ export interface CreativeCampaign {
 export type DocumentType = 
   | 'letterhead'
   | 'business_card'
+  | 'business_card_stationery'
   | 'company_profile'
   | 'official_letter'
   | 'invoice'
   | 'receipt'
   | 'quotation'
+  | 'proposal'
+  | 'business_proposal'
   | 'partnership_proposal'
   | 'sponsorship_proposal'
+  | 'pitch_deck'
+  | 'presentation_deck'
   | 'internal_memo'
   | 'meeting_agenda'
   | 'meeting_minutes'
@@ -799,12 +807,111 @@ export type DocumentType =
   | 'producer_agreement_memo'
   | 'video_release_memo'
   | 'epk'
+  | 'artist_biography'
+  | 'artist_profile'
+  | 'press_media_kit'
+  | 'artist_introduction'
+  | 'music_release_sheet'
+  | 'discography'
+  | 'artist_brand_presentation'
+  | 'booking_performance_profile'
+  | 'event_performance_sheet'
+  | 'music_production_brief'
+  | 'song_info_sheet'
+  | 'release_planning'
+  | 'collaboration_agreement_memo'
+  | 'music_licensing_memo'
+  | 'recording_service_brief'
+  | 'release_checklist'
+  | 'distribution_info_sheet'
+  | 'promotional_plan'
+  | 'stage_plot_rider'
+  | 'press_release'
+  | 'service_agreement_memo'
+  | 'client_project_brief'
+  | 'payment_record'
   | 'tracklist_credits'
   | 'master_authorization'
   | 'album_budget'
-  | 'artist_onboarding';
+  | 'artist_onboarding'
+  | 'brand_guideline'
+  | 'brand_identity_presentation'
+  | 'logo_usage_guide'
+  | 'typography_guide'
+  | 'color_system_guide'
+  | 'visual_identity_standards'
+  | 'client_onboarding_kit'
+  | 'nda_template'
+  | 'brochure_catalogue'
+  | 'product_catalogue'
+  | 'campaign_brief'
+  | 'product_info_sheet'
+  | 'menu_design'
+  | 'price_list'
+  | 'promotional_document'
+  | 'staff_id_accreditation'
+  | 'event_credentials'
+  | 'stationery_suite'
+  | 'packaging_spec'
+  | 'signage_spec'
+  | 'print_preflight';
 
 export type DocumentLibraryKind = 'artist' | 'brand';
+
+export type DocumentTemplateDepartment = 'Artist' | 'Brand' | 'Shared';
+export type DocumentTemplateStatus = 'Draft' | 'Published' | 'Retired';
+export type DocumentTemplateVisibility = 'AllClients' | 'WorkspaceOnly' | 'AdminOnly';
+
+export interface DocumentTemplateFieldConfig {
+  key: string;
+  label: string;
+  placeholder?: string;
+  type: 'text' | 'textarea' | 'select';
+  options?: string[];
+  required?: boolean;
+}
+
+export interface DocumentTemplateRecord {
+  id: string;
+  docType: DocumentType;
+  department: DocumentTemplateDepartment;
+  category: string;
+  title: string;
+  subtitle: string;
+  purpose: string;
+  pageCountLabel: string;
+  formats: string[];
+  includedSections: string[];
+  spreadArchetype:
+    | 'epk'
+    | 'credits'
+    | 'split'
+    | 'rider'
+    | 'profile'
+    | 'guidelines'
+    | 'proposal'
+    | 'stationery'
+    | 'deck';
+  intakeFields: DocumentTemplateFieldConfig[];
+  bodySkeleton?: string;
+  legalDisclaimer?: string;
+  requiresLegalReview?: boolean;
+  outputConfig?: {
+    orientation?: 'portrait' | 'landscape';
+    pageSize?: 'a4' | 'letter';
+    showCoverPage?: boolean;
+    showPageNumbers?: boolean;
+  };
+  status: DocumentTemplateStatus;
+  version: string;
+  visibility: DocumentTemplateVisibility;
+  allowedWorkspaceIds?: string[];
+  usageCount?: number;
+  createdAt: string;
+  updatedAt: string;
+  createdByUid?: string;
+  updatedByUid?: string;
+}
 
 export type CommercialCurrency = 'USD' | 'GBP' | 'EUR' | 'NGN' | 'CAD';
 
@@ -967,6 +1074,10 @@ export interface CorporateDocument {
   balanceDue?: number;
   issuedByAdmin?: boolean;
   issuedByUid?: string;
+  templateId?: string;
+  templateVersion?: string;
+  department?: 'Artist' | 'Brand' | 'Shared';
+  disclaimer?: string;
   metadata?: Record<string, any>;
   createdAt: string;
   updatedAt: string;

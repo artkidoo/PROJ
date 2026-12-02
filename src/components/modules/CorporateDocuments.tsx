@@ -22,14 +22,17 @@ import {
   BRAND_DOCUMENT_TYPE_OPTIONS,
   isCommercialDocumentType,
   isLegacyCommercialWorkspaceDoc,
+  requiresLegalDisclaimer,
 } from '../../lib/financeDocuments';
-import type { CorporateDocument, DocumentType, Workspace } from '../../types';
+import { STANDARD_LEGAL_DISCLAIMER } from '../../data/curatedDocumentCatalog';
+import type { CorporateDocument, DocumentTemplateDepartment, DocumentType, Workspace } from '../../types';
 import { EmptyState } from '../common/EmptyState';
 import { WorkspaceLogo } from '../brand/LogoSystem';
 import { generateCorporateDocumentPdf } from '../../utils/pdfGenerator';
 import { BusinessCardDesigner, CollateralSavePayload } from './BusinessCardDesigner';
 import { StaffIdCardDesigner } from './StaffIdCardDesigner';
 import { EmailSignatureDesigner } from './EmailSignatureDesigner';
+import { DocumentTemplateManager } from './DocumentTemplateManager';
 import {
   AtSign,
   Building2,
@@ -38,6 +41,7 @@ import {
   Edit3,
   FileText,
   Info,
+  Layers,
   Plus,
   Printer,
   Trash2,
@@ -49,11 +53,13 @@ import { normalizeWorkspaceType } from '../../lib/accountNormalization';
 
 interface CorporateDocumentsProps {
   lockedDepartment?: 'Artist' | 'Brand';
-  defaultSection?: 'documents' | 'business_cards' | 'staff_id' | 'email_signatures';
+  departmentScope?: DocumentTemplateDepartment;
+  defaultSection?: 'documents' | 'templates' | 'business_cards' | 'staff_id' | 'email_signatures';
 }
 
 export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
   lockedDepartment,
+  departmentScope,
   defaultSection = 'documents',
 }) => {
   const { firebaseUser, canAccessAdminCenter } = useApp();
@@ -61,7 +67,7 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [workspaceDocuments, setWorkspaceDocuments] = useState<CorporateDocument[]>([]);
   const [activeSection, setActiveSection] = useState<
-    'documents' | 'business_cards' | 'staff_id' | 'email_signatures'
+    'documents' | 'templates' | 'business_cards' | 'staff_id' | 'email_signatures'
   >(defaultSection);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [activeTabFilter, setActiveTabFilter] = useState<'all' | 'music' | 'administrative' | 'legacy'>('all');
@@ -158,19 +164,24 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
     return Array.from(map.entries()).map(([type, label]) => ({ type, label }));
   }, [lockedDepartment]);
 
+  const artistTypeSet = useMemo(
+    () => new Set<string>(ARTIST_DOCUMENT_TYPE_OPTIONS.map(o => o.type)),
+    [],
+  );
+
   const filteredDocs = useMemo(() => {
     return workspaceDocuments.filter(d => {
       const legacyCommercial = isLegacyCommercialWorkspaceDoc(d);
       if (activeTabFilter === 'legacy') return legacyCommercial;
       if (activeTabFilter === 'music') {
-        return !legacyCommercial && ['split_sheet', 'producer_agreement_memo', 'video_release_memo', 'master_authorization', 'epk', 'tracklist_credits', 'artist_onboarding', 'album_budget'].includes(d.type);
+        return !legacyCommercial && artistTypeSet.has(d.type);
       }
       if (activeTabFilter === 'administrative') {
-        return !legacyCommercial && !['split_sheet', 'producer_agreement_memo', 'video_release_memo', 'master_authorization', 'epk', 'tracklist_credits', 'artist_onboarding', 'album_budget'].includes(d.type);
+        return !legacyCommercial && !artistTypeSet.has(d.type);
       }
       return true;
     });
-  }, [workspaceDocuments, activeTabFilter]);
+  }, [workspaceDocuments, activeTabFilter, artistTypeSet]);
 
   const selectedDoc = useMemo(
     () => workspaceDocuments.find(d => d.id === selectedDocId) || filteredDocs[0] || null,
@@ -184,6 +195,7 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
     const created = await addDoc(collection(db, 'workspaces', activeWorkspace.id, 'documents'), {
       workspaceId: activeWorkspace.id,
       library: activeWorkspace.type === 'Artist' ? 'artist' : 'brand',
+      department: departmentScope || lockedDepartment || (activeWorkspace.type === 'Artist' ? 'Artist' : 'Brand'),
       type: payload.type,
       title: payload.title,
       referenceNo: payload.referenceNo,
@@ -193,6 +205,8 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
       authorName: 'Platform Admin',
       authorRole: 'Brand Operations',
       status: 'Approved',
+      issuedByAdmin: true,
+      issuedByUid: firebaseUser?.uid || 'admin',
       subject: payload.subject || payload.title,
       bodyContent: payload.bodyContent,
       createdAt: now,
@@ -277,9 +291,11 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
     setStatusError('');
     const now = new Date().toISOString();
     try {
+      const needsDisclaimer = requiresLegalDisclaimer(docType);
       const payload = {
         workspaceId: activeWorkspace.id,
         library: activeWorkspace.type === 'Artist' ? 'artist' : 'brand',
+        department: departmentScope || lockedDepartment || (activeWorkspace.type === 'Artist' ? 'Artist' : 'Brand'),
         type: docType,
         title: title.trim(),
         referenceNo: referenceNo.trim(),
@@ -291,8 +307,11 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
         authorName: 'Platform Admin',
         authorRole: 'Workspace Document Control',
         status: 'Approved' as const,
+        issuedByAdmin: true,
+        issuedByUid: firebaseUser?.uid || 'admin',
         subject: subject.trim(),
         bodyContent,
+        ...(needsDisclaimer ? { disclaimer: STANDARD_LEGAL_DISCLAIMER } : {}),
         notes: notes.trim(),
         updatedAt: now,
       };
@@ -410,6 +429,19 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
           <span>Workspace Documents ({workspaceDocuments.length})</span>
         </button>
 
+        <button
+          type="button"
+          onClick={() => setActiveSection('templates')}
+          className={`flex items-center gap-2 px-3 py-1.5 text-xs font-mono rounded transition-colors whitespace-nowrap ${
+            activeSection === 'templates'
+              ? 'bg-white text-black font-semibold'
+              : 'text-neutral-400 hover:text-white hover:bg-[#141414]'
+          }`}
+        >
+          <Layers size={13} />
+          <span>Document Templates</span>
+        </button>
+
         {lockedDepartment !== 'Artist' && (
           <>
             <button
@@ -454,6 +486,20 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
         )}
       </div>
 
+      {activeSection === 'templates' && (
+        <DocumentTemplateManager
+          department={departmentScope || lockedDepartment || 'Shared'}
+          workspaces={visibleWorkspaces}
+          activeWorkspace={activeWorkspace}
+          onIssuedDocument={(docId, targetWsId) => {
+            if (targetWsId && targetWsId !== selectedWorkspaceId) {
+              setSelectedWorkspaceId(targetWsId);
+            }
+            setSelectedDocId(docId);
+            setActiveSection('documents');
+          }}
+        />
+      )}
       {activeSection === 'business_cards' && (
         <BusinessCardDesigner workspace={activeWorkspace} onSaveRecord={handleSaveCollateralSpec} />
       )}
@@ -639,6 +685,17 @@ export const CorporateDocuments: React.FC<CorporateDocumentsProps> = ({
                         <div className="py-6 text-sm text-neutral-900 leading-relaxed whitespace-pre-line">
                           {selectedDoc.bodyContent}
                         </div>
+
+                        {(selectedDoc.disclaimer || requiresLegalDisclaimer(selectedDoc.type)) && (
+                          <div className="mb-6 rounded border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+                            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-900 mb-1">
+                              Legal &amp; Governance Notice
+                            </p>
+                            <p className="leading-relaxed">
+                              {selectedDoc.disclaimer || STANDARD_LEGAL_DISCLAIMER}
+                            </p>
+                          </div>
+                        )}
 
                         {selectedDoc.notes && (
                           <div className="text-xs text-neutral-600 italic mb-6">{selectedDoc.notes}</div>

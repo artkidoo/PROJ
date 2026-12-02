@@ -1,17 +1,44 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * LYRICAL ENT — Brand & Label Studio
+ * KEEDOHUB — Root Application Shell
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { PublicSite } from './components/public/PublicSite';
 import { ClientWorkspace } from './components/client/ClientWorkspace';
 import { AdminHQ } from './components/admin/AdminHQ';
+import { MemberVerificationModal } from './components/client/MemberIdCard';
 
 const AppContent: React.FC = () => {
   const { appMode, firebaseUser, isAuthLoading, canAccessAdminCenter } = useApp();
+  const [verifyMemberId, setVerifyMemberId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const param = new URLSearchParams(window.location.search).get('verifyMember');
+    return param ? param.trim() : null;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = () => {
+      const param = new URLSearchParams(window.location.search).get('verifyMember');
+      setVerifyMemberId(param ? param.trim() : null);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const closeVerificationModal = () => {
+    setVerifyMemberId(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('verifyMember')) {
+        url.searchParams.delete('verifyMember');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    }
+  };
 
   if (isAuthLoading) {
     return (
@@ -21,21 +48,29 @@ const AppContent: React.FC = () => {
     );
   }
 
+  let screen: React.ReactNode;
   if (appMode === 'public' || !firebaseUser) {
-    return <PublicSite />;
-  }
-  // Verified PlatformAdmin enters Admin HQ directly
-  if (canAccessAdminCenter) {
-    return <AdminHQ key={firebaseUser.uid} />;
-  }
-  if ((appMode === 'workspace' || appMode === 'admin') && canAccessAdminCenter) {
-    return <AdminHQ key={firebaseUser.uid} />;
-  }
-  if (appMode === 'client' || appMode === 'workspace' || appMode === 'admin') {
-    return <ClientWorkspace key={firebaseUser.uid} />;
+    screen = <PublicSite />;
+  } else if (canAccessAdminCenter) {
+    // Verified PlatformAdmin enters Admin HQ directly
+    screen = <AdminHQ key={firebaseUser.uid} />;
+  } else if (appMode === 'client' || appMode === 'workspace' || appMode === 'admin') {
+    screen = <ClientWorkspace key={firebaseUser.uid} />;
+  } else {
+    screen = <PublicSite />;
   }
 
-  return <PublicSite />;
+  return (
+    <>
+      {screen}
+      {verifyMemberId && (
+        <MemberVerificationModal
+          memberId={verifyMemberId}
+          onClose={closeVerificationModal}
+        />
+      )}
+    </>
+  );
 };
 
 export default function App() {

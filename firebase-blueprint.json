@@ -748,6 +748,22 @@
         "updatedAt": { "type": "string" },
         "updatedByUid": { "type": "string" }
       }
+    },
+    "MemberCredential": {
+      "title": "Digital Member ID Credential Registry",
+      "description": "Server-reserved unique KeedoHub Digital Member ID registry backing collision-free allocation and zero-PII public verification",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "pattern": "^KH-(ART|BRD)-[A-Z0-9]{6}$" },
+        "uid": { "type": "string" },
+        "department": { "type": "string", "enum": ["Artist", "Brand"] },
+        "status": { "type": "string", "enum": ["Active", "Suspended"] },
+        "membershipTier": { "type": "string" },
+        "memberSince": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["memberId", "uid", "department", "status", "memberSince", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -926,6 +942,10 @@
     "/conciergeRateLimits/{workspaceId}": {
       "schema": { "$ref": "#/entities/ConciergeRateLimit" },
       "description": "Server-only transactional minute/day AI Concierge quota counters"
+    },
+    "/memberCredentials/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberCredential" },
+      "description": "Server-reserved Digital Member ID registry enforcing global uniqueness and zero-PII verification"
     }
   }
 }

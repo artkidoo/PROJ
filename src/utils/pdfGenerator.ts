@@ -6,7 +6,8 @@ import type {
   ProposalRecord,
   Workspace,
 } from '../types';
-import { formatMoney } from '../lib/financeDocuments';
+import { formatMoney, requiresLegalDisclaimer } from '../lib/financeDocuments';
+import { STANDARD_LEGAL_DISCLAIMER } from '../data/curatedDocumentCatalog';
 
 export interface BusinessCardData {
   fullName: string;
@@ -127,7 +128,60 @@ function ensurePageSpace(pdf: jsPDF, currentY: number, neededMm: number, pageHei
 /**
  * Generates an A4 workspace document PDF with dynamic workspace branding
  */
-export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: Workspace): void => {
+function hexToRgbTuple(hex?: string | null, fallback: [number, number, number] = [255, 30, 30]): [number, number, number] {
+  if (!hex || typeof hex !== 'string') return fallback;
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback;
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function addEditorialHeaderBanner(
+  pdf: jsPDF,
+  brand: ReturnType<typeof deriveWorkspaceBrandMeta>,
+  accentRgb: [number, number, number],
+  docTitle: string,
+  pageWidth: number,
+  margin: number,
+) {
+  pdf.setFillColor(255, 255, 255);
+  pdf.rect(0, 0, pageWidth, 297, 'F');
+  pdf.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+  pdf.rect(0, 0, pageWidth, 3.2, 'F');
+
+  pdf.setFont('courier', 'bold');
+  pdf.setFontSize(7);
+  pdf.setTextColor(110, 110, 110);
+  pdf.text(`${brand.name.toUpperCase()}  ·  ${docTitle.slice(0, 48).toUpperCase()}`, margin, 13);
+
+  pdf.setDrawColor(230, 230, 235);
+  pdf.setLineWidth(0.3);
+  pdf.line(margin, 15.5, pageWidth - margin, 15.5);
+}
+
+const DOSSIER_COVER_TYPES = new Set<string>([
+  'epk',
+  'company_profile',
+  'brand_guideline',
+  'brand_identity_presentation',
+  'pitch_deck',
+  'presentation_deck',
+  'artist_profile',
+  'artist_brand_presentation',
+  'discography',
+  'brochure_catalogue',
+  'product_catalogue',
+  'business_report',
+]);
+
+/**
+ * Builds an editorial A4 workspace document jsPDF instance with dynamic workspace branding,
+ * structured section headings, legal/use disclaimers, PDF metadata, and multi-page numbering.
+ */
+export function buildCorporateDocumentPdfInstance(doc: CorporateDocument, workspace: Workspace): jsPDF {
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -135,50 +189,140 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
   });
 
   const brand = deriveWorkspaceBrandMeta(workspace);
+  const accentRgb = hexToRgbTuple(workspace?.brand?.primaryColor, [255, 30, 30]);
+  const secondaryRgb = hexToRgbTuple(workspace?.brand?.secondaryColor, [16, 16, 20]);
   const pageWidth = 210;
   const pageHeight = 297;
   const margin = 20;
   const contentWidth = pageWidth - margin * 2;
   const currency = doc.currency || 'USD';
+  const fallbackRef = `KH-DOC-${(doc.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '')}`;
+  const isArtist =
+    doc.library === 'artist' ||
+    doc.department === 'Artist' ||
+    workspace?.type === 'Artist';
 
-  // Background
+  pdf.setProperties({
+    title: doc.title || 'KeedoHub Document',
+    subject: doc.subject || doc.type.replace(/_/g, ' '),
+    author: doc.authorName || brand.name,
+    creator: 'KeedoHub Creative Infrastructure Studio',
+    keywords: `KeedoHub, ${isArtist ? 'Artist' : 'Brand'}, ${doc.type}, ${doc.referenceNo || fallbackRef}`,
+  });
+
+  // Optional clean editorial cover strip / dark dossier cover for long presentation formats
+  if (DOSSIER_COVER_TYPES.has(doc.type)) {
+    pdf.setFillColor(secondaryRgb[0], secondaryRgb[1], secondaryRgb[2]);
+    pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+
+    pdf.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+    pdf.rect(0, 0, pageWidth, 6, 'F');
+    pdf.rect(margin, 44, 24, 2, 'F');
+
+    pdf.setFont('courier', 'bold');
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+    pdf.text(
+      `${isArtist ? 'ARTIST DEPARTMENT' : 'BRAND OPERATIONS'}  ·  ${doc.type.replace(/_/g, ' ').toUpperCase()}`,
+      margin,
+      38,
+    );
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(26);
+    pdf.setTextColor(255, 255, 255);
+    const coverTitleLines = pdf.splitTextToSize(doc.title || brand.name, contentWidth);
+    pdf.text(coverTitleLines, margin, 62);
+
+    const afterTitleY = 62 + coverTitleLines.length * 11;
+    if (doc.subject && doc.subject !== doc.title) {
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(12);
+      pdf.setTextColor(180, 180, 190);
+      const subLines = pdf.splitTextToSize(doc.subject, contentWidth);
+      pdf.text(subLines, margin, afterTitleY + 4);
+    }
+
+    // Dossier badge block near bottom of cover
+    pdf.setFillColor(24, 24, 30);
+    pdf.rect(margin, 210, contentWidth, 46, 'F');
+    pdf.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+    pdf.rect(margin, 210, 2.5, 46, 'F');
+
+    pdf.setFont('courier', 'bold');
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(150, 150, 160);
+    pdf.text('PREPARED FOR WORKSPACE', margin + 8, 222);
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(14);
+    pdf.setTextColor(255, 255, 255);
+    pdf.text(brand.name, margin + 8, 232);
+
+    pdf.setFont('courier', 'normal');
+    pdf.setFontSize(8);
+    pdf.setTextColor(180, 180, 190);
+    pdf.text(
+      `REF: ${doc.referenceNo || fallbackRef}   ·   DATE: ${doc.date || new Date().toISOString().slice(0, 10)}   ·   STATUS: ${(doc.status || 'Draft').toUpperCase()}`,
+      margin + 8,
+      244,
+    );
+    if (doc.templateId) {
+      pdf.setFontSize(7);
+      pdf.setTextColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+      pdf.text(`TEMPLATE: ${doc.templateId} (${doc.templateVersion || 'v1.0'})`, margin + 8, 251);
+    }
+
+    pdf.addPage('a4', 'portrait');
+  }
+
+  // Main Interior / Primary Document Page
   pdf.setFillColor(255, 255, 255);
   pdf.rect(0, 0, pageWidth, pageHeight, 'F');
 
+  // Top brand spine bar
+  pdf.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+  pdf.rect(0, 0, pageWidth, 3.2, 'F');
+
   // Top header rule
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(1.2);
+  pdf.setDrawColor(secondaryRgb[0], secondaryRgb[1], secondaryRgb[2]);
+  pdf.setLineWidth(0.9);
   pdf.line(margin, margin + 22, pageWidth - margin, margin + 22);
 
   // Workspace Name & Tagline
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(18);
-  pdf.setTextColor(0, 0, 0);
+  pdf.setFontSize(17);
+  pdf.setTextColor(12, 12, 16);
   pdf.text(brand.name, margin, margin + 10);
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(7.5);
-  pdf.setTextColor(100, 100, 100);
+  pdf.setTextColor(100, 100, 108);
   pdf.text(brand.tagline.toUpperCase().slice(0, 68), margin, margin + 15);
 
   // Issuer contact on right
   pdf.setFontSize(8);
-  pdf.setTextColor(40, 40, 40);
+  pdf.setTextColor(40, 40, 48);
   pdf.text(brand.name, pageWidth - margin, margin + 8, { align: 'right' });
-  pdf.text('KeedoHub Workspace Document', pageWidth - margin, margin + 12, { align: 'right' });
+  pdf.text(
+    isArtist ? 'KeedoHub Artist Department Record' : 'KeedoHub Brand Workspace Document',
+    pageWidth - margin,
+    margin + 12,
+    { align: 'right' },
+  );
   pdf.text(brand.email, pageWidth - margin, margin + 16, { align: 'right' });
 
   // Metadata Strip
   let currentY = margin + 30;
-  pdf.setFillColor(245, 245, 245);
+  pdf.setFillColor(246, 246, 249);
   pdf.rect(margin, currentY, contentWidth, 14, 'F');
-  pdf.setDrawColor(220, 220, 220);
+  pdf.setDrawColor(220, 220, 226);
   pdf.setLineWidth(0.3);
   pdf.rect(margin, currentY, contentWidth, 14, 'S');
 
   pdf.setFontSize(7);
   pdf.setFont('courier', 'normal');
-  pdf.setTextColor(100, 100, 100);
+  pdf.setTextColor(100, 100, 110);
 
   const colWidth = contentWidth / 4;
   pdf.text('DOCUMENT REF', margin + 4, currentY + 5);
@@ -186,10 +330,9 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
   pdf.text('DOCUMENT TYPE', margin + colWidth * 2 + 4, currentY + 5);
   pdf.text('STATUS', margin + colWidth * 3 + 4, currentY + 5);
 
-  const fallbackRef = `KH-DOC-${(doc.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '')}`;
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(8);
-  pdf.setTextColor(0, 0, 0);
+  pdf.setTextColor(12, 12, 16);
   pdf.text(doc.referenceNo || fallbackRef, margin + 4, currentY + 10);
   pdf.text(doc.date || new Date().toISOString().slice(0, 10), margin + colWidth + 4, currentY + 10);
   pdf.text(doc.type.toUpperCase().replace(/_/g, ' ').slice(0, 18), margin + colWidth * 2 + 4, currentY + 10);
@@ -201,14 +344,14 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
   if (doc.recipientName || doc.recipientOrg || doc.recipientEmail || doc.recipientAddress) {
     pdf.setFont('courier', 'normal');
     pdf.setFontSize(7);
-    pdf.setTextColor(110, 110, 110);
+    pdf.setTextColor(110, 110, 120);
     pdf.text('PREPARED FOR / ADDRESSEE:', margin, currentY);
 
     if (doc.recipientName) {
       currentY += 5;
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(11);
-      pdf.setTextColor(0, 0, 0);
+      pdf.setTextColor(12, 12, 16);
       pdf.text(doc.recipientName, margin, currentY);
     }
 
@@ -216,7 +359,7 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
       currentY += 5;
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(9);
-      pdf.setTextColor(50, 50, 50);
+      pdf.setTextColor(50, 50, 58);
       pdf.text(doc.recipientOrg, margin, currentY);
     }
 
@@ -224,7 +367,7 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
       currentY += 4;
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(8);
-      pdf.setTextColor(70, 70, 70);
+      pdf.setTextColor(70, 70, 78);
       const splitAddr = pdf.splitTextToSize(doc.recipientAddress, contentWidth / 2);
       pdf.text(splitAddr, margin, currentY);
       currentY += (splitAddr.length - 1) * 3.5;
@@ -234,7 +377,7 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
       currentY += 4;
       pdf.setFont('courier', 'normal');
       pdf.setFontSize(8);
-      pdf.setTextColor(80, 80, 80);
+      pdf.setTextColor(80, 80, 88);
       pdf.text(`Email: ${doc.recipientEmail}`, margin, currentY);
     }
 
@@ -243,43 +386,80 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
 
   // Subject line
   if (doc.subject || doc.title) {
-    pdf.setDrawColor(200, 200, 200);
+    pdf.setDrawColor(210, 210, 218);
     pdf.setLineWidth(0.4);
     pdf.line(margin, currentY, pageWidth - margin, currentY);
-    currentY += 5;
+    currentY += 5.5;
 
     pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(10);
-    pdf.setTextColor(0, 0, 0);
-    const subjectText = `RE: ${doc.subject || doc.title}`;
+    pdf.setFontSize(10.5);
+    pdf.setTextColor(12, 12, 16);
+    const subjectText = doc.subject ? `RE: ${doc.subject}` : doc.title;
     const splitSubject = pdf.splitTextToSize(subjectText, contentWidth);
     pdf.text(splitSubject, margin, currentY);
     currentY += splitSubject.length * 5;
 
     pdf.line(margin, currentY, pageWidth - margin, currentY);
-    currentY += 6;
+    currentY += 7;
   }
 
-  // Body content with multi-page wrapping
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(9.5);
-  pdf.setTextColor(20, 20, 20);
-  const splitBody: string[] = pdf.splitTextToSize(doc.bodyContent || '', contentWidth);
-  for (const line of splitBody) {
-    currentY = ensurePageSpace(pdf, currentY, 6, pageHeight, margin + 15);
-    pdf.text(line, margin, currentY);
-    currentY += 4.7;
+  // Helper to paginate with clean header banner
+  const ensureEditorialSpace = (neededMm: number): number => {
+    if (currentY + neededMm <= pageHeight - 24) {
+      return currentY;
+    }
+    pdf.addPage('a4', 'portrait');
+    addEditorialHeaderBanner(pdf, brand, accentRgb, doc.title || brand.name, pageWidth, margin);
+    return 24;
+  };
+
+  // Structured editorial body content parser (supports "## SECTION HEADING" without raw markdown clutter)
+  const rawLines = (doc.bodyContent || '').split(/\r?\n/);
+  for (const rawLine of rawLines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      currentY += 3;
+      continue;
+    }
+
+    if (trimmed.startsWith('## ')) {
+      const headingText = trimmed.replace(/^##\s+/, '').trim();
+      currentY = ensureEditorialSpace(14);
+      currentY += 2;
+      pdf.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+      pdf.rect(margin, currentY - 3.2, 2.2, 4.5, 'F');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(16, 16, 20);
+      pdf.text(headingText, margin + 5, currentY);
+      currentY += 2.5;
+      pdf.setDrawColor(230, 230, 236);
+      pdf.setLineWidth(0.25);
+      pdf.line(margin, currentY, pageWidth - margin, currentY);
+      currentY += 4.5;
+      continue;
+    }
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(28, 28, 34);
+    const wrapped = pdf.splitTextToSize(rawLine, contentWidth);
+    for (const line of wrapped) {
+      currentY = ensureEditorialSpace(6);
+      pdf.text(line, margin, currentY);
+      currentY += 4.7;
+    }
   }
   currentY += 4;
 
   // Legacy items table support (kept for reading archived legacy docs)
   if (doc.items && doc.items.length > 0) {
-    currentY = ensurePageSpace(pdf, currentY, 30, pageHeight, margin + 15);
+    currentY = ensureEditorialSpace(30);
     pdf.setDrawColor(0, 0, 0);
     pdf.setLineWidth(0.6);
     pdf.line(margin, currentY, pageWidth - margin, currentY);
 
-    pdf.setFillColor(248, 248, 248);
+    pdf.setFillColor(246, 246, 249);
     pdf.rect(margin, currentY, contentWidth, 7, 'F');
 
     pdf.setFont('courier', 'bold');
@@ -298,7 +478,7 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
     doc.items.forEach(item => {
       const lineTotal = (item.quantity || 1) * (item.unitPrice || 0);
       grandTotal += lineTotal;
-      currentY = ensurePageSpace(pdf, currentY, 10, pageHeight, margin + 15);
+      currentY = ensureEditorialSpace(10);
       pdf.line(margin, currentY, pageWidth - margin, currentY);
 
       pdf.setFont('helvetica', 'normal');
@@ -321,7 +501,7 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
     pdf.setDrawColor(0, 0, 0);
     pdf.setLineWidth(0.8);
     pdf.line(margin, currentY, pageWidth - margin, currentY);
-    pdf.setFillColor(242, 242, 242);
+    pdf.setFillColor(242, 242, 245);
     pdf.rect(margin, currentY, contentWidth, 8, 'F');
 
     pdf.setFont('helvetica', 'bold');
@@ -339,7 +519,7 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
 
   // Terms and notes
   if (doc.paymentTerms) {
-    currentY = ensurePageSpace(pdf, currentY, 10, pageHeight, margin + 15);
+    currentY = ensureEditorialSpace(12);
     pdf.setFont('courier', 'bold');
     pdf.setFontSize(7.5);
     pdf.setTextColor(0, 0, 0);
@@ -350,19 +530,41 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
   }
 
   if (doc.notes) {
-    currentY = ensurePageSpace(pdf, currentY, 12, pageHeight, margin + 15);
+    currentY = ensureEditorialSpace(12);
     pdf.setFont('helvetica', 'italic');
     pdf.setFontSize(8);
-    pdf.setTextColor(90, 90, 90);
+    pdf.setTextColor(90, 90, 98);
     const splitNotes = pdf.splitTextToSize(doc.notes, contentWidth);
     pdf.text(splitNotes, margin, currentY);
     currentY += splitNotes.length * 4 + 4;
   }
 
+  // Legal / Operational Use Disclaimer Notice when applicable
+  const disclaimerText =
+    doc.disclaimer?.trim() ||
+    (requiresLegalDisclaimer(doc.type) ? STANDARD_LEGAL_DISCLAIMER : '');
+  if (disclaimerText) {
+    const disclaimerLines = pdf.splitTextToSize(disclaimerText, contentWidth - 10);
+    const boxHeight = disclaimerLines.length * 3.8 + 8;
+    currentY = ensureEditorialSpace(boxHeight + 6);
+
+    pdf.setFillColor(250, 247, 247);
+    pdf.rect(margin, currentY, contentWidth, boxHeight, 'F');
+    pdf.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+    pdf.setLineWidth(0.4);
+    pdf.rect(margin, currentY, contentWidth, boxHeight, 'S');
+
+    pdf.setFont('helvetica', 'italic');
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(65, 45, 45);
+    pdf.text(disclaimerLines, margin + 5, currentY + 5.5);
+    currentY += boxHeight + 6;
+  }
+
   // Signature Block at Bottom
-  currentY = ensurePageSpace(pdf, currentY, 38, pageHeight, margin);
-  const footerY = Math.max(currentY + 6, pageHeight - 45);
-  pdf.setDrawColor(200, 200, 200);
+  currentY = ensureEditorialSpace(42);
+  const footerY = Math.max(currentY + 6, pageHeight - 48);
+  pdf.setDrawColor(205, 205, 212);
   pdf.setLineWidth(0.5);
   pdf.line(margin, footerY, pageWidth - margin, footerY);
 
@@ -371,12 +573,12 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
 
   pdf.setFont('courier', 'normal');
   pdf.setFontSize(7);
-  pdf.setTextColor(110, 110, 110);
+  pdf.setTextColor(110, 110, 120);
   pdf.text('AUTHORIZED WORKSPACE SIGNATORY:', margin, footerY + 6);
 
   pdf.setFont('times', 'italic');
   pdf.setFontSize(12);
-  pdf.setTextColor(0, 0, 0);
+  pdf.setTextColor(12, 12, 16);
   pdf.text(signatoryName, margin, footerY + 13);
 
   pdf.setFont('helvetica', 'bold');
@@ -385,32 +587,71 @@ export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: 
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8);
-  pdf.setTextColor(90, 90, 90);
+  pdf.setTextColor(90, 90, 98);
   pdf.text(`${signatoryRole} · ${brand.name}`, margin, footerY + 22);
 
   // Official Seal box on right
-  pdf.setDrawColor(0, 0, 0);
+  pdf.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
   pdf.setLineWidth(0.8);
-  pdf.rect(pageWidth - margin - 32, footerY + 4, 32, 20);
+  pdf.rect(pageWidth - margin - 34, footerY + 4, 34, 20);
 
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(10);
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(brand.monogram, pageWidth - margin - 16, footerY + 12, { align: 'center' });
+  pdf.setTextColor(12, 12, 16);
+  pdf.text(brand.monogram, pageWidth - margin - 17, footerY + 12, { align: 'center' });
 
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(5.5);
-  pdf.text('WORKSPACE SEAL', pageWidth - margin - 16, footerY + 16, { align: 'center' });
+  pdf.text('WORKSPACE SEAL', pageWidth - margin - 17, footerY + 16, { align: 'center' });
   pdf.setFontSize(4.5);
-  pdf.setTextColor(100, 100, 100);
-  pdf.text('KEEDOHUB VERIFIED', pageWidth - margin - 16, footerY + 19, { align: 'center' });
+  pdf.setTextColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+  pdf.text('KEEDOHUB VERIFIED', pageWidth - margin - 17, footerY + 19, { align: 'center' });
 
-  // Footer strip
-  pdf.setFont('courier', 'normal');
-  pdf.setFontSize(6.5);
-  pdf.setTextColor(130, 130, 130);
-  pdf.text(`${brand.name} · CONFIDENTIAL WORKSPACE RECORD · SECURED VIA KEEDOHUB`, margin, pageHeight - 8);
+  // Apply consistent Page X of Y numbering & footer strip across all pages
+  const totalPages = pdf.getNumberOfPages();
+  for (let pageIndex = 1; pageIndex <= totalPages; pageIndex += 1) {
+    pdf.setPage(pageIndex);
+    const isCoverPage = DOSSIER_COVER_TYPES.has(doc.type) && pageIndex === 1;
+    pdf.setFont('courier', 'normal');
+    pdf.setFontSize(6.5);
+    pdf.setTextColor(isCoverPage ? 140 : 130, isCoverPage ? 140 : 130, isCoverPage ? 150 : 138);
 
+    const templateNote = doc.templateId
+      ? ` · TEMPLATE ${doc.templateId} ${doc.templateVersion || 'v1.0'}`
+      : '';
+    pdf.text(
+      `${brand.name} · ${doc.referenceNo || fallbackRef}${templateNote}`,
+      margin,
+      pageHeight - 8,
+    );
+    pdf.text(
+      `PAGE ${pageIndex} OF ${totalPages}`,
+      pageWidth - margin,
+      pageHeight - 8,
+      { align: 'right' },
+    );
+  }
+
+  return pdf;
+}
+
+/**
+ * Generates an A4 workspace document PDF Blob for programmatic inspection or custom streaming.
+ */
+export const generateCorporateDocumentPdfBlob = (
+  doc: CorporateDocument,
+  workspace: Workspace,
+): Blob => {
+  const pdf = buildCorporateDocumentPdfInstance(doc, workspace);
+  return pdf.output('blob');
+};
+
+/**
+ * Generates and downloads an A4 workspace document PDF with dynamic workspace branding
+ */
+export const generateCorporateDocumentPdf = (doc: CorporateDocument, workspace: Workspace): void => {
+  const pdf = buildCorporateDocumentPdfInstance(doc, workspace);
+  const brand = deriveWorkspaceBrandMeta(workspace);
   const filename = `${(doc.referenceNo || brand.slug).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
   pdf.save(filename);
 };
