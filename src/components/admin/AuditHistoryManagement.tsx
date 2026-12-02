@@ -73,16 +73,16 @@ export const AuditHistoryManagement: React.FC = () => {
         </div>
       </div>
 
-      {error && <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
+      {error && <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
 
-      <section className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+      <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="text-base font-bold text-white">Audit Records ({filteredLogs.length})</h3>
             <select
               value={actionFilter}
               onChange={e => setActionFilter(e.target.value)}
-              className="rounded border border-[#303030] bg-[#141414] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+              className="border border-[#303030] bg-[#141414] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
             >
               {actionTypes.map(act => (
                 <option key={act} value={act}>{act === 'All' ? 'All Action Types' : act}</option>
@@ -96,7 +96,7 @@ export const AuditHistoryManagement: React.FC = () => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search audit trail..."
-              className="w-full rounded border border-[#303030] bg-[#141414] py-2 pl-9 pr-3 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#FF1E1E]"
+              className="w-full border border-[#303030] bg-[#141414] py-2 pl-9 pr-3 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#FF1E1E]"
             />
           </div>
         </div>
@@ -106,9 +106,9 @@ export const AuditHistoryManagement: React.FC = () => {
         ) : filteredLogs.length === 0 ? (
           <p className="py-12 text-center text-sm text-neutral-500">No audit records match your search.</p>
         ) : (
-          <div className="overflow-x-auto border border-[#1A1A1A] rounded-lg">
+          <div className="overflow-x-auto border border-[#1E1E1E]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#141414] text-neutral-500 uppercase tracking-widest text-[10px]">
+              <thead className="bg-[#111111] text-neutral-500 uppercase tracking-widest text-[10px] border-b border-[#1E1E1E]">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Actor</th>
@@ -120,13 +120,13 @@ export const AuditHistoryManagement: React.FC = () => {
               <tbody className="divide-y divide-[#1A1A1A]">
                 {filteredLogs.map(log => (
                   <tr key={log.id} className="hover:bg-[#121212] transition-colors">
-                    <td className="px-4 py-3 text-neutral-400 whitespace-nowrap">{log.createdAt ? new Date(log.createdAt).toLocaleString() : '—'}</td>
+                    <td className="px-4 py-3 text-neutral-400 font-mono tabular-nums whitespace-nowrap">{log.createdAt ? new Date(log.createdAt).toLocaleString() : '—'}</td>
                     <td className="px-4 py-3 text-white font-semibold">
                       {log.actorName || log.actorUid || 'System'}
                       {log.actorUid && <span className="block text-[10px] font-mono text-neutral-500">{log.actorUid}</span>}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="rounded bg-neutral-900 border border-neutral-800 px-2 py-0.5 text-[10px] font-mono text-neutral-300">
+                      <span className="bg-neutral-900 border border-neutral-800 px-2 py-0.5 text-[10px] font-mono text-neutral-300">
                         {log.action}
                       </span>
                     </td>

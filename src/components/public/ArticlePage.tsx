@@ -211,7 +211,7 @@ export const ArticlePage: React.FC<Props> = ({ navigate, param }) => {
               {/* Author & Social Sharing Bar */}
               <div className="border-t border-b border-[#1E1E1E] py-4 my-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-[#181818] border border-[#2A2A2A] flex items-center justify-center font-mono text-xs font-bold text-[#FF1E1E]">
+                  <div className="h-9 w-9 bg-[#141414] border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] flex items-center justify-center font-mono text-xs font-bold text-white">
                     {article.authorName.slice(0, 2).toUpperCase()}
                   </div>
                   <div>
@@ -307,7 +307,8 @@ export const ArticlePage: React.FC<Props> = ({ navigate, param }) => {
                       return (
                         <blockquote
                           key={idx}
-                          className="border-l-2 border-[#FF1E1E] bg-[#0E0E0E] pl-6 pr-4 py-4 my-6 text-base sm:text-lg italic text-neutral-200"
+                          className="border-l-2 border-[#FF1E1E] bg-[#0D0D0D] pl-5 sm:pl-6 pr-4 py-4 my-6 text-base sm:text-lg italic text-neutral-100"
+                          style={{ fontFamily: 'var(--font-editorial)' }}
                         >
                           “{block.text}”
                         </blockquote>
@@ -454,22 +455,24 @@ export const ArticlePage: React.FC<Props> = ({ navigate, param }) => {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6">
                 {relatedArticles.map(item => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => navigate('article', item.slug || item.id)}
-                    className="group border border-[#202020] bg-[#0D0D0D] p-6 text-left hover:border-[#3A3A3A] transition-colors space-y-3"
+                    className="group min-w-0 border border-[#202020] bg-[#0D0D0D] p-3.5 sm:p-6 text-left hover:border-[#FF1E1E]/60 transition-colors space-y-2 sm:space-y-3 flex flex-col justify-between"
                   >
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF1E1E]">
-                      {item.category} · {item.readingTimeMinutes || 5} min read
-                    </p>
-                    <h2 className="text-base sm:text-lg font-bold text-white group-hover:text-[#FF1E1E] transition-colors leading-snug">
-                      {item.title}
-                    </h2>
-                    <p className="text-xs leading-6 text-neutral-400 line-clamp-2">{item.excerpt}</p>
-                    <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold uppercase tracking-wider text-white">
+                    <div className="space-y-2 min-w-0">
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#FF1E1E] truncate">
+                        {item.category} · {item.readingTimeMinutes || 5} min
+                      </p>
+                      <h2 className="text-xs sm:text-lg font-bold text-white group-hover:text-[#FF1E1E] transition-colors leading-snug break-words">
+                        {item.title}
+                      </h2>
+                      <p className="hidden sm:block text-xs leading-6 text-neutral-400 line-clamp-2">{item.excerpt}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 pt-2 border-t border-[#181818] text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white">
                       <span>Read Essay</span>
                       <MoveUpRight size={13} />
                     </span>

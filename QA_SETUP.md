@@ -1,10 +1,19 @@
 # KeedoHub QA Infrastructure - Setup & Test Guide
 
-This document provides exact Windows PowerShell commands for setting up and running the local Firebase emulator test suite for KeedoHub.
+This document provides exact commands for setting up and running local unit tests and the Firebase emulator test suite for KeedoHub.
 
 ## Prerequisites
 
-### Checking Tool Availability
+### Running Unit Tests (No Emulator Required)
+
+```bash
+# Run any TypeScript unit test directly via tsx
+npx tsx tests/phase1-workspace-consolidation.unit.test.ts
+npx tsx tests/phase2-creative-ecosystem.unit.test.ts
+npx tsx tests/phase3-documents-memberid.unit.test.ts
+```
+
+### Checking Tool Availability for Emulator Suites
 
 ```powershell
 # Check Java availability (JRE 11+ required for Firebase Emulator)
@@ -36,7 +45,7 @@ firebase login --no-localhost
 ## Starting the Local Firebase Emulators
 
 ```powershell
-# From the project root (C:\artkidoo\PROJ)
+# From the repository root
 npm run emulators:start
 ```
 

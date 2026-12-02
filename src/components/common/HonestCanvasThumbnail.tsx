@@ -24,7 +24,7 @@ export const HonestCanvasThumbnail: React.FC<HonestCanvasThumbnailProps> = ({
 }) => {
   return (
     <div 
-      className={`w-full ${aspectClass} border border-[#222222] rounded overflow-hidden relative select-none shadow-md group-hover:border-[#555] transition-colors ${className}`}
+      className={`w-full ${aspectClass} border border-[#222222] overflow-hidden relative select-none group-hover:border-[#555] transition-colors ${className}`}
       style={{ backgroundColor: design.backgroundColor || '#080808' }}
     >
       {/* Real Canvas Elements Render Loop */}
@@ -68,7 +68,7 @@ export const HonestCanvasThumbnail: React.FC<HonestCanvasThumbnailProps> = ({
 
               {/* Image Element */}
               {el.type === 'image' && (
-                <div className="w-full h-full relative overflow-hidden rounded-[1px]">
+                <div className="w-full h-full relative overflow-hidden">
                   <img 
                     src={el.src || artistShowcasePortrait} 
                     alt={el.name}
@@ -139,7 +139,7 @@ export const HonestCanvasThumbnail: React.FC<HonestCanvasThumbnailProps> = ({
       )}
 
       {/* Bottom Subtle Aspect & Elements Stamp */}
-      <div className="absolute bottom-1 right-1.5 z-10 px-1 py-0.5 bg-black/60 rounded text-[7.5px] font-mono text-neutral-400 backdrop-blur-xs">
+      <div className="absolute bottom-1 right-1.5 z-10 px-1 py-0.5 bg-black/60 text-[7.5px] font-mono text-neutral-400 backdrop-blur-xs">
         {design.elements.length} ELEMS
       </div>
     </div>

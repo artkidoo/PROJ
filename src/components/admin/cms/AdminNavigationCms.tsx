@@ -75,7 +75,7 @@ export const AdminNavigationCms: React.FC = () => {
       )}
 
       {/* Header Navigation Safeguards */}
-      <div className="border border-[#1E1E1E] bg-[#0E0E0E] p-6 space-y-4">
+      <div className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-[#1E1E1E] pb-3">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">Header Primary Navigation Items</h3>
@@ -107,7 +107,7 @@ export const AdminNavigationCms: React.FC = () => {
                   type="checkbox"
                   checked={item.visible !== false}
                   onChange={() => handleToggleHeaderItem(item.id)}
-                  className="rounded border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0"
+                  className="border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0 accent-[#FF1E1E]"
                 />
                 <span className="font-mono text-[11px] text-neutral-300 uppercase">
                   {item.visible !== false ? 'Visible' : 'Hidden'}
@@ -137,7 +137,7 @@ export const AdminNavigationCms: React.FC = () => {
                   type="checkbox"
                   checked={item.visible !== false}
                   onChange={() => handleToggleMobileItem(item.id)}
-                  className="rounded border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0"
+                  className="border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0 accent-[#FF1E1E]"
                 />
                 <span className="font-mono text-[10px] text-neutral-300 uppercase">
                   {item.visible !== false ? 'Show' : 'Hide'}

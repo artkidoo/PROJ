@@ -106,7 +106,7 @@ export const AdminPagesCms: React.FC = () => {
       )}
 
       {/* Editor Form */}
-      <form onSubmit={handleSave} className="border border-[#1E1E1E] bg-[#0E0E0E] p-6 space-y-6">
+      <form onSubmit={handleSave} className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-6 space-y-6">
         <div className="flex items-center justify-between border-b border-[#1E1E1E] pb-4">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-wider text-[#FF1E1E]">
@@ -122,7 +122,7 @@ export const AdminPagesCms: React.FC = () => {
               type="checkbox"
               checked={Boolean(form.isVisible)}
               onChange={e => handleChange('isVisible', e.target.checked)}
-              className="rounded border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0"
+              className="border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0 accent-[#FF1E1E]"
             />
             <span className="font-mono text-xs uppercase text-neutral-300">
               {form.isVisible ? 'Page Published & Visible' : 'Page Hidden'}

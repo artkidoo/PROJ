@@ -890,7 +890,7 @@ export const ClientsDirectory: React.FC<Props> = ({
         {selectedClient && (
           <aside
             aria-label="Client account details"
-            className="border border-[#242424] bg-[#0C0C0C] divide-y divide-[#1A1A1A]"
+            className="border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] divide-y divide-[#1A1A1A]"
           >
             {/* Header & Quick Actions */}
             <div className="p-5 space-y-4">
@@ -900,7 +900,7 @@ export const ClientsDirectory: React.FC<Props> = ({
                     <img
                       src={selectedClient.photoURL}
                       alt={selectedClient.displayName || 'Client avatar'}
-                      className="h-11 w-11 rounded object-cover border border-[#2A2A2A] shrink-0"
+                      className="h-11 w-11 object-cover border border-[#2A2A2A] shrink-0"
                     />
                   ) : (
                     <div className="h-11 w-11 border border-[#2A2A2A] bg-[#141414] flex items-center justify-center font-mono text-sm font-bold text-white shrink-0">
@@ -1213,12 +1213,12 @@ export const ClientsDirectory: React.FC<Props> = ({
           {editModalError && (
             <p
               role="alert"
-              className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+              className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
             >
               {editModalError}
             </p>
           )}
-          <div className="rounded border border-[#242424] bg-[#0C0C0C] px-3 py-2 text-[11px] font-mono text-neutral-400">
+          <div className="border border-[#242424] bg-[#0C0C0C] px-3 py-2 text-[11px] font-mono text-neutral-400">
             Email ({editingClient?.email || '—'}) and account role/status are protected. Use Suspend or Reactivate controls for account status changes.
           </div>
           <div>
@@ -1234,7 +1234,7 @@ export const ClientsDirectory: React.FC<Props> = ({
               maxLength={100}
               value={editForm.displayName}
               onChange={e => setEditForm(f => ({ ...f, displayName: e.target.value }))}
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
           <div>
@@ -1250,7 +1250,7 @@ export const ClientsDirectory: React.FC<Props> = ({
               maxLength={100}
               value={editForm.organizationName}
               onChange={e => setEditForm(f => ({ ...f, organizationName: e.target.value }))}
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
           <div>
@@ -1269,7 +1269,7 @@ export const ClientsDirectory: React.FC<Props> = ({
                   accountType: e.target.value === 'Brand' ? 'Brand' : 'Artist',
                 }))
               }
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
             >
               <option value="Artist">Artist</option>
               <option value="Brand">Brand</option>
@@ -1284,14 +1284,14 @@ export const ClientsDirectory: React.FC<Props> = ({
                 setEditingClient(null);
                 setEditModalError('');
               }}
-              className="rounded border border-[#333] px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="border border-[#333] px-4 py-2 text-sm text-white disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saveStatus === 'saving'}
-              className="rounded bg-[#FF1E1E] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="bg-[#FF1E1E] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
             >
               {saveStatus === 'saving' ? 'Saving…' : 'Save changes'}
             </button>
@@ -1321,7 +1321,7 @@ export const ClientsDirectory: React.FC<Props> = ({
             {statusModalError && (
               <p
                 role="alert"
-                className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+                className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
               >
                 {statusModalError}
               </p>
@@ -1339,7 +1339,7 @@ export const ClientsDirectory: React.FC<Props> = ({
                   setStatusConfirmTarget(null);
                   setStatusModalError('');
                 }}
-                className="rounded border border-[#333] px-4 py-2 text-sm text-neutral-300 hover:text-white disabled:opacity-50"
+                className="border border-[#333] px-4 py-2 text-sm text-neutral-300 hover:text-white disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1347,7 +1347,7 @@ export const ClientsDirectory: React.FC<Props> = ({
                 type="button"
                 disabled={statusConfirmPending}
                 onClick={() => void confirmToggleClientStatus()}
-                className="rounded bg-[#FF1E1E] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="bg-[#FF1E1E] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 {statusConfirmPending
                   ? 'Updating…'

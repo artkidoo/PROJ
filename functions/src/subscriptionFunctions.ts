@@ -1,4 +1,5 @@
 import * as functions from 'firebase-functions';
+import { defineSecret } from 'firebase-functions/params';
 import * as admin from 'firebase-admin';
 import {
   AllowedCurrency,
@@ -61,11 +62,27 @@ export interface SubscriptionFunctionDeps {
   matchesClientAudienceServer: (accountType: unknown, productAudience: unknown) => boolean;
 }
 
+const PAYSTACK_SECRET_KEY_SECRET = defineSecret('PAYSTACK_SECRET_KEY');
+const PAYSTACK_WEBHOOK_SECRET_SECRET = defineSecret('PAYSTACK_WEBHOOK_SECRET');
+const FLUTTERWAVE_SECRET_KEY_SECRET = defineSecret('FLUTTERWAVE_SECRET_KEY');
+const FLUTTERWAVE_SECRET_HASH_SECRET = defineSecret('FLUTTERWAVE_SECRET_HASH');
+
+const PAYMENT_RUNTIME_SECRETS = [
+  PAYSTACK_SECRET_KEY_SECRET,
+  PAYSTACK_WEBHOOK_SECRET_SECRET,
+  FLUTTERWAVE_SECRET_KEY_SECRET,
+  FLUTTERWAVE_SECRET_HASH_SECRET,
+];
+
 function getProviderRuntimeSecrets() {
-  const paystackSecretKey = (process.env.PAYSTACK_SECRET_KEY || '').trim();
-  const paystackWebhookSecret = (process.env.PAYSTACK_WEBHOOK_SECRET || paystackSecretKey).trim();
-  const flutterwaveSecretKey = (process.env.FLUTTERWAVE_SECRET_KEY || '').trim();
-  const flutterwaveSecretHash = (process.env.FLUTTERWAVE_SECRET_HASH || '').trim();
+  const paystackSecretKey = (PAYSTACK_SECRET_KEY_SECRET.value() || process.env.PAYSTACK_SECRET_KEY || '').trim();
+  const paystackWebhookSecret = (
+    PAYSTACK_WEBHOOK_SECRET_SECRET.value() ||
+    process.env.PAYSTACK_WEBHOOK_SECRET ||
+    paystackSecretKey
+  ).trim();
+  const flutterwaveSecretKey = (FLUTTERWAVE_SECRET_KEY_SECRET.value() || process.env.FLUTTERWAVE_SECRET_KEY || '').trim();
+  const flutterwaveSecretHash = (FLUTTERWAVE_SECRET_HASH_SECRET.value() || process.env.FLUTTERWAVE_SECRET_HASH || '').trim();
   return {
     paystackSecretKey,
     paystackWebhookSecret,
@@ -610,7 +627,9 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
   // =======================================================================
   // 1. Safe Gateway Runtime Config (Public/Client Safe — Never Exposes Secrets)
   // =======================================================================
-  const getPaymentSystemConfig = functions.https.onCall(async (_data, context) => {
+  const getPaymentSystemConfig = functions
+    .runWith({ secrets: PAYMENT_RUNTIME_SECRETS })
+    .https.onCall(async (_data, context) => {
     if (!context.auth) {
       throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
     }
@@ -748,7 +767,9 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
   // =======================================================================
   // 3. Initialize Server-Authoritative Checkout Session
   // =======================================================================
-  const initializeCheckoutPayment = functions.https.onCall(async (data, context) => {
+  const initializeCheckoutPayment = functions
+    .runWith({ secrets: PAYMENT_RUNTIME_SECRETS })
+    .https.onCall(async (data, context) => {
     try {
       if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
       const uid = context.auth.uid;
@@ -1051,7 +1072,9 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
   // =======================================================================
   // 4. Server-Side Payment Verification (Never Trust Redirect Alone)
   // =======================================================================
-  const verifyPaymentTransaction = functions.https.onCall(async (data, context) => {
+  const verifyPaymentTransaction = functions
+    .runWith({ secrets: PAYMENT_RUNTIME_SECRETS })
+    .https.onCall(async (data, context) => {
     try {
       if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
       const uid = context.auth.uid;
@@ -1613,7 +1636,9 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
     }
   });
 
-  const adminProcessRefund = functions.https.onCall(async (data, context) => {
+  const adminProcessRefund = functions
+    .runWith({ secrets: PAYMENT_RUNTIME_SECRETS })
+    .https.onCall(async (data, context) => {
     try {
       if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
       await assertActiveAdmin(context.auth.uid);
@@ -1778,7 +1803,9 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
   // =======================================================================
   // 7. Verified Webhooks (Paystack & Flutterwave) with Replay/Idempotency
   // =======================================================================
-  const paystackWebhook = functions.https.onRequest(async (req, res) => {
+  const paystackWebhook = functions
+    .runWith({ secrets: PAYMENT_RUNTIME_SECRETS })
+    .https.onRequest(async (req, res) => {
     if (req.method !== 'POST') {
       res.status(405).send('Method Not Allowed');
       return;
@@ -1870,7 +1897,9 @@ export function createSubscriptionFunctions(deps: SubscriptionFunctionDeps) {
     }
   });
 
-  const flutterwaveWebhook = functions.https.onRequest(async (req, res) => {
+  const flutterwaveWebhook = functions
+    .runWith({ secrets: PAYMENT_RUNTIME_SECRETS })
+    .https.onRequest(async (req, res) => {
     if (req.method !== 'POST') {
       res.status(405).send('Method Not Allowed');
       return;

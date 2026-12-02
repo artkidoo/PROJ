@@ -108,29 +108,29 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
         </nav>
 
         {/* Zone 3: Workspace / Account Action */}
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           <button
             type="button"
             onClick={() => setMobileOpen(v => !v)}
-            className="lg:hidden p-2 text-neutral-300 hover:text-white"
+            className="lg:hidden p-2 border border-[#222222] bg-[#0D0D0D] text-neutral-300 hover:text-white hover:border-[#3A3A3A] transition-colors"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="public-mobile-menu"
           >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
 
           {isAuthenticated ? (
             <button
               type="button"
               onClick={() => enterWorkspace()}
-              className="flex items-center gap-2 bg-white text-black hover:bg-[#FF1E1E] hover:text-white px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 bg-white text-black hover:bg-[#FF1E1E] hover:text-white px-3.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
             >
               <span>Open Workspace</span>
               <ArrowRight size={13} />
             </button>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => go('login')}
@@ -144,7 +144,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
               <button
                 type="button"
                 onClick={() => go('register')}
-                className="flex items-center gap-1.5 bg-[#FF1E1E] hover:bg-white hover:text-black text-white px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 bg-[#FF1E1E] hover:bg-white hover:text-black text-white px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Start Workspace</span>
                 <ArrowRight size={13} />
@@ -161,8 +161,8 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
       )}
 
       {mobileOpen && (
-        <div id="public-mobile-menu" className="lg:hidden absolute left-0 right-0 top-full border-b border-[#222222] bg-[#080808] px-4 py-5 shadow-2xl">
-          <div className="grid grid-cols-2 gap-1">
+        <div id="public-mobile-menu" className="lg:hidden absolute left-0 right-0 top-full border-b border-[#242424] bg-[#080808] px-4 py-5 shadow-2xl">
+          <div className="grid grid-cols-2 gap-1.5">
             {mobileItems.map(item => (
               <button
                 key={item.route}

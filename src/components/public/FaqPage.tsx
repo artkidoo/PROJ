@@ -61,28 +61,33 @@ export const FaqPage: React.FC<Props> = ({ navigate }) => {
               {visibleFaqs.map((faq, idx) => {
                 const isOpen = openIndex === idx;
                 return (
-                  <div key={faq.q} className="border border-[#202020] bg-[#0D0D0D]">
+                  <div
+                    key={faq.q}
+                    className={`border border-[#202020] bg-[#0D0D0D] transition-colors ${
+                      isOpen ? 'border-l-2 border-l-[#FF1E1E]' : ''
+                    }`}
+                  >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-[#111111] transition-colors"
+                      className="w-full flex items-center justify-between gap-4 px-4 sm:px-6 py-4 sm:py-5 text-left hover:bg-[#111111] transition-colors"
                     >
                       <div>
                         <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF1E1E] mb-1">
                           {faq.category}
                         </span>
-                        <span className="text-base font-semibold text-white">{faq.q}</span>
+                        <span className="text-sm sm:text-base font-semibold text-white">{faq.q}</span>
                       </div>
                       <ChevronDown
                         size={17}
                         className={`shrink-0 text-neutral-400 transition-transform ${
-                          isOpen ? 'rotate-180 text-white' : ''
+                          isOpen ? 'rotate-180 text-[#FF1E1E]' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="border-t border-[#1B1B1B] px-6 py-5 text-sm leading-7 text-neutral-300">
+                      <div className="border-t border-[#1B1B1B] px-4 sm:px-6 py-4 sm:py-5 text-sm leading-7 text-neutral-300">
                         {faq.a}
                       </div>
                     )}

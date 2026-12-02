@@ -107,7 +107,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1A1A] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-3">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Documents sections">
           {tabs.map(tab => {
             const Icon = tab.icon;
@@ -119,10 +119,10 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'border border-[#FF1E1E] bg-[#180A0A] text-white'
-                    : 'border border-[#242424] bg-[#101010] text-neutral-400 hover:text-white'
+                    ? 'border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white'
+                    : 'border border-[#202020] bg-[#0B0B0B] text-neutral-400 hover:border-[#333] hover:text-white'
                 }`}
               >
                 <Icon size={13} className={active ? 'text-[#FF1E1E]' : 'text-neutral-500'} />

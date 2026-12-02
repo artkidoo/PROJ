@@ -149,7 +149,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
       <PublicHeader current="admin-login" navigate={navigate} />
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-4 py-12 sm:px-8 sm:py-20">
-        <section className="w-full max-w-lg border border-[#2C2C2C] bg-[#0C0C0C] p-6 sm:p-8">
+        <section className="w-full max-w-lg border border-[#2C2C2C] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-6 sm:p-8">
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-[#FF1E1E]">
             <ShieldAlert size={16} />
             <span>Private Platform Operations</span>
@@ -246,7 +246,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
 
                   {isUnauthorizedDomain && currentHostname && (
                     <div className="border-t border-red-500/20 pt-3 text-[11px] leading-5 text-neutral-300">
-                      <div className="flex items-center justify-between gap-2 rounded bg-black/40 p-2 font-mono text-[10px] text-white">
+                      <div className="flex items-center justify-between gap-2 border border-[#242424] bg-black/50 p-2 font-mono text-[10px] text-white">
                         <span className="truncate">{currentHostname}</span>
                         <button
                           type="button"
@@ -432,7 +432,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
                       </span>
                     </button>
 
-                    <div className="flex items-start gap-2 rounded border border-[#1E1E1E] bg-[#0E0E0E] p-2.5 text-[11px] leading-4 text-neutral-500">
+                    <div className="flex items-start gap-2 border border-[#1E1E1E] bg-[#0E0E0E] p-2.5 text-[11px] leading-4 text-neutral-500">
                       <Info size={13} className="mt-0.5 shrink-0 text-neutral-400" />
                       <span>
                         Google sign-in requires pre-assigned administrative permissions and an authorized preview domain in Firebase Console.

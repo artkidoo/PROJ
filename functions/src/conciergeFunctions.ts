@@ -1,5 +1,12 @@
 import * as functions from 'firebase-functions';
+import { defineSecret } from 'firebase-functions/params';
 import * as admin from 'firebase-admin';
+
+const GEMINI_API_KEY_SECRET = defineSecret('GEMINI_API_KEY');
+
+function readGeminiApiKeyRuntime(): string {
+  return (GEMINI_API_KEY_SECRET.value() || process.env.GEMINI_API_KEY || '').trim();
+}
 import { FinanceValidationError } from './financeValidation';
 import { DEFAULT_PAYMENT_SETTINGS, PaymentSettingsData } from './subscriptionEngine';
 import {
@@ -60,9 +67,7 @@ function mapConciergeError(err: unknown): functions.https.HttpsError {
   return new functions.https.HttpsError('internal', msg);
 }
 
-function resolveDept(accountType: unknown, workspaceType: unknown, override?: unknown): 'Artist' | 'Brand' {
-  if (override === 'artist') return 'Artist';
-  if (override === 'brand') return 'Brand';
+function resolveDept(accountType: unknown, workspaceType: unknown): 'Artist' | 'Brand' {
   const raw = String(accountType || workspaceType || 'Brand').trim().toLowerCase();
   return raw === 'artist' ? 'Artist' : 'Brand';
 }
@@ -155,13 +160,11 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
     workspaceId: string;
     wsData: Record<string, unknown>;
     profileData: Record<string, unknown>;
-    osModeOverride?: unknown;
   }) {
-    const { workspaceId, wsData, profileData, osModeOverride } = params;
+    const { workspaceId, wsData, profileData } = params;
     const department = resolveDept(
       profileData.accountType,
       wsData.clientCategory || wsData.type,
-      osModeOverride,
     );
 
     const [{ subData, planData }, paymentSettings, releasesSnap, campaignsSnap, contentSnap, assetsSnap, projectsSnap, productsSnap] =
@@ -241,7 +244,9 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
   // =========================================================================
   // 1. Client Bootstrap (Settings, Quota, Membership Snapshot & Threads)
   // =========================================================================
-  const getConciergeConfigAndThreads = functions.https.onCall(async (data, context) => {
+  const getConciergeConfigAndThreads = functions
+    .runWith({ secrets: [GEMINI_API_KEY_SECRET] })
+    .https.onCall(async (data, context) => {
     try {
       if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
       const uid = context.auth.uid;
@@ -291,7 +296,7 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
               .filter(Boolean)
               .join(' · ');
 
-      const aiConfigured = Boolean((process.env.GEMINI_API_KEY || '').trim());
+      const aiConfigured = Boolean(readGeminiApiKeyRuntime());
 
       return {
         settings,
@@ -313,7 +318,9 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
   // =========================================================================
   // 2. Run AI Creative Concierge Turn (Gemini 4 Hydrogen + Context + Rate Limit)
   // =========================================================================
-  const runCreativeConcierge = functions.https.onCall(async (data, context) => {
+  const runCreativeConcierge = functions
+    .runWith({ secrets: [GEMINI_API_KEY_SECRET] })
+    .https.onCall(async (data, context) => {
     const startMs = Date.now();
     let logWorkspaceId = '';
     let logDepartment: 'Artist' | 'Brand' = 'Brand';
@@ -333,7 +340,7 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
       const { profileSnap, wsSnap } = await assertClientWorkspaceAccess(uid, workspaceId);
       const wsData = wsSnap.data() || {};
       const profileData = profileSnap.data() || {};
-      logDepartment = resolveDept(profileData.accountType, wsData.clientCategory || wsData.type, data?.osModeOverride);
+      logDepartment = resolveDept(profileData.accountType, wsData.clientCategory || wsData.type);
 
       const settings = await loadConciergeSettings();
       if (!settings.enabled) {
@@ -365,7 +372,7 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
         }
       }
 
-      const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+      const apiKey = readGeminiApiKeyRuntime();
       if (!apiKey) {
         await logConciergeUsage({
           workspaceId,
@@ -441,7 +448,6 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
         workspaceId,
         wsData,
         profileData,
-        osModeOverride: data?.osModeOverride,
       });
 
       const historyForModel = prevMessages.map(m => ({
@@ -774,7 +780,9 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
     }
   });
 
-  const adminGetConciergeTelemetry = functions.https.onCall(async (_data, context) => {
+  const adminGetConciergeTelemetry = functions
+    .runWith({ secrets: [GEMINI_API_KEY_SECRET] })
+    .https.onCall(async (_data, context) => {
     try {
       if (!context.auth) throw new functions.https.HttpsError('unauthenticated', 'Sign in required.');
       await assertActiveAdmin(context.auth.uid);
@@ -821,7 +829,7 @@ export function createConciergeFunctions(deps: ConciergeFunctionDeps) {
 
       return {
         settings,
-        aiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim()),
+        aiConfigured: Boolean(readGeminiApiKeyRuntime()),
         overview: {
           totalRequests,
           succeededRequests,

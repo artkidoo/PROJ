@@ -18,7 +18,11 @@
     "emulators:start": "firebase emulators:start --only auth,firestore,storage,functions --project demo-keedohub --ui",
     "emulators:stop": "firebase emulators:stop",
     "emulators:log": "firebase emulators:start --only auth,firestore,storage,functions --project demo-keedohub --ui --inspect-functions --export-on-exit",
-    "test": "npm run emulators:start & sleep 5 && npm run test:firebase && npm run emulators:stop"
+    "test": "npm run emulators:start & sleep 5 && npm run test:firebase && npm run emulators:stop",
+    "deploy:firestore:prod": "firebase deploy --only firestore:rules,firestore:indexes --project alpine-scion-kds98",
+    "deploy:storage:prod": "firebase deploy --only storage --project alpine-scion-kds98",
+    "deploy:functions:prod": "firebase deploy --only functions --project alpine-scion-kds98",
+    "deploy:all:prod": "firebase deploy --only firestore:rules,firestore:indexes,storage,functions --project alpine-scion-kds98"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

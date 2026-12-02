@@ -91,7 +91,7 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
       aria-modal="true"
       aria-label="Workspace search"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-[#2C2C2C] bg-[#0C0C0C] shadow-2xl">
+      <div className="w-full max-w-2xl overflow-hidden border border-[#2C2C2C] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] shadow-2xl">
         <div className="flex items-center gap-3 border-b border-[#1E1E1E] px-4 py-3">
           <Search size={16} className="text-neutral-500 shrink-0" />
           <input
@@ -105,7 +105,7 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="rounded border border-[#282828] p-1 text-neutral-400 hover:text-white"
+            className="border border-[#282828] p-1 text-neutral-400 hover:text-white"
           >
             <X size={15} />
           </button>
@@ -126,7 +126,7 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
                       onSelectResult(item.tab);
                       onClose();
                     }}
-                    className="flex items-center justify-between rounded border border-[#222] bg-[#121212] px-3 py-2 text-xs text-neutral-200 hover:border-[#FF1E1E] hover:text-white"
+                    className="flex items-center justify-between border border-[#222] bg-[#121212] px-3 py-2 text-xs text-neutral-200 hover:border-[#FF1E1E] hover:text-white"
                   >
                     <span className="truncate">{item.label}</span>
                     <ArrowRight size={12} className="shrink-0 text-neutral-500" />
@@ -148,7 +148,7 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
                       onSelectResult(item.targetTab);
                       onClose();
                     }}
-                    className="w-full flex items-center justify-between gap-3 rounded border border-transparent bg-[#111] px-3.5 py-2.5 text-left hover:border-[#FF1E1E] transition-colors"
+                    className="w-full flex items-center justify-between gap-3 border border-transparent bg-[#111] px-3.5 py-2.5 text-left hover:border-[#FF1E1E] transition-colors"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-white truncate">{item.title}</p>

@@ -1,6 +1,6 @@
 {
-  "name": "LYRICAL ENT — Brand & Label Studio",
-  "description": "Central branding, creative production, artist management, music release planning, document generation, and digital operations workspace for LYRICAL ENT record label.",
+  "name": "KeedoHub — Creative Agency & Production Operating System",
+  "description": "The Creative Infrastructure for Artists and Businesses. Unified Artist & Brand workspaces, Creative Department resource catalogs, managed creative production, professional documents, digital Member IDs, and commercial operations.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

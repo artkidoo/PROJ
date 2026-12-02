@@ -5,8 +5,8 @@
   "main": "lib/index.js",
   "scripts": {
     "build": "tsc",
-    "serve": "firebase emulators:start --only functions",
-    "deploy": "firebase deploy --only functions"
+    "serve": "firebase emulators:start --only functions --project demo-keedohub",
+    "deploy": "firebase deploy --only functions --project alpine-scion-kds98"
   },
   "engines": {
     "node": "20"

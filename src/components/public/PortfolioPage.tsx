@@ -75,53 +75,54 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {items.map(item => (
                 <article
                   key={item.id}
-                  className="group border border-[#202020] bg-[#0D0D0D] flex flex-col justify-between hover:border-[#3A3A3A] transition-colors"
+                  className="group min-w-0 border border-[#202020] bg-[#0D0D0D] flex flex-col justify-between hover:border-[#FF1E1E]/60 transition-colors"
                 >
                   <div>
                     <button
                       type="button"
                       onClick={() => setSelected(item)}
-                      className="relative block aspect-[4/3] w-full overflow-hidden bg-[#121212] text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF1E1E]"
+                      className="relative block aspect-[4/3] w-full overflow-hidden border-b border-[#1E1E1E] bg-[#121212] text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF1E1E]"
                     >
                       <StudioImage
                         src={item.image}
                         alt={item.title}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />
-                      <span className="absolute left-3.5 top-3.5 border border-white/25 bg-black/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white">
-                        {item.sample ? 'Studio Concept' : 'Featured'} · {item.category}
-                      </span>
                     </button>
 
-                    <div className="p-6 space-y-2.5">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500">
-                        {item.discipline} · {item.year}
+                    <div className="p-3 sm:p-6 space-y-1.5 sm:space-y-2.5 min-w-0">
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#FF1E1E] truncate">
+                        {item.sample ? 'Studio Concept' : 'Featured'} · {item.discipline}
                       </p>
-                      <h2 className="text-xl font-bold text-white group-hover:text-[#FF1E1E] transition-colors">
+                      <h2 className="text-xs sm:text-lg lg:text-xl font-bold text-white group-hover:text-[#FF1E1E] transition-colors leading-snug break-words">
                         {item.title}
                       </h2>
-                      <p className="text-xs text-neutral-500">{item.client}</p>
-                      <p className="text-sm text-neutral-400 leading-6">{item.description}</p>
+                      <p className="text-[10px] sm:text-xs text-neutral-500 font-mono truncate">
+                        {item.client} · {item.year}
+                      </p>
+                      <p className="hidden sm:block text-xs sm:text-sm text-neutral-400 leading-6 line-clamp-2">
+                        {item.description}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#1D1D1D] px-6 py-4">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#1D1D1D] px-3 sm:px-6 py-3 sm:py-4">
                     <button
                       type="button"
                       onClick={() => setSelected(item)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
                     >
-                      <span>Open Case Details</span>
+                      <span>Inspect</span>
                       <MoveUpRight size={13} />
                     </button>
                     <button
                       type="button"
                       onClick={() => navigate('contact', encodeURIComponent(item.title))}
-                      className="text-xs font-medium text-neutral-400 hover:text-white transition-colors"
+                      className="text-[11px] sm:text-xs font-medium text-neutral-400 hover:text-white transition-colors"
                     >
                       Enquire
                     </button>
@@ -142,10 +143,10 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
           onClick={() => setSelected(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-[#2A2A2A] bg-[#0B0B0B]"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#1E1E1E] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#1E1E1E] px-4 sm:px-6 py-4 bg-[#0D0D0D]">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF1E1E]">
                 {selected.sample ? 'Studio Concept Study' : 'Portfolio Case'} · {selected.discipline}
               </span>

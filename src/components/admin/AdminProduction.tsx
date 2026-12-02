@@ -2177,7 +2177,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
 
   if (!isAdmin) {
     return (
-      <div className="rounded border border-red-900/50 bg-red-950/20 p-6 text-sm text-red-300">
+      <div className="border border-red-900/50 border-t-2 border-t-[#FF1E1E] bg-red-950/20 p-6 text-sm text-red-300">
         {error || 'Admin access required.'}
       </div>
     );
@@ -2263,7 +2263,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
       )}
 
       {error && (
-        <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300 flex items-start justify-between gap-3">
+        <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300 flex items-start justify-between gap-3">
           <span>{error}</span>
           <button type="button" onClick={() => setError('')} aria-label="Dismiss error" className="text-red-300 hover:text-white">
             <X size={14} />
@@ -2272,7 +2272,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
       )}
 
       {actionNotice && (
-        <div role="status" className="rounded border border-emerald-800/50 bg-emerald-950/25 p-3 text-xs text-emerald-200 flex items-center justify-between gap-3">
+        <div role="status" className="border border-emerald-800/50 border-l-2 border-l-emerald-500 bg-emerald-950/25 p-3 text-xs text-emerald-200 flex items-center justify-between gap-3">
           <span>{actionNotice}</span>
           <button type="button" onClick={() => setActionNotice('')} className="text-emerald-300 hover:text-white">
             Dismiss
@@ -2335,7 +2335,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
             <button
               type="button"
               onClick={() => navigateOrFilterProjects({ stageFilter: 'Active', overdueOnly: false })}
-              className="text-left border border-[#1E1E1E] bg-[#0C0C0C] hover:border-[#333] p-4 transition-colors"
+              className="text-left border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] hover:border-[#333] p-4 transition-colors"
             >
               <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-400">Active Projects</p>
               <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-white">{studioMetrics.activeCount}</p>
@@ -2462,7 +2462,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
           {/* Studio Queues & Recent Production Activity */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Immediate Attention Queues */}
-            <section className="border border-[#1E1E1E] bg-[#0C0C0C]">
+            <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]">
               <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-white">Attention & Deadlines Queue</h2>
@@ -2558,7 +2558,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
             </section>
 
             {/* Recent Production Activity */}
-            <section className="border border-[#1E1E1E] bg-[#0C0C0C]">
+            <section className="border border-[#1E1E1E] bg-[#0B0B0B]">
               <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-white">Recent Production Activity</h2>
@@ -2644,7 +2644,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
           SECTION: CREATIVE REQUESTS & PUBLIC ENQUIRIES
          ============================================================ */}
       {showCreativeRequestsList && (
-        <section className="rounded border border-[#292929] bg-[#0C0C0C] p-4 sm:p-5 space-y-4">
+        <section className="border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -2776,7 +2776,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
       )}
 
       {showEnquiries && (
-        <section className="rounded border border-[#292929] bg-[#0C0C0C] p-4 sm:p-5 space-y-4">
+        <section className="border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-white">Public Service Enquiries</h2>
@@ -2809,7 +2809,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
           ) : (
             <div className="space-y-3">
               {filteredEnquiries.map(enquiry => (
-                <article key={enquiry.id} className="rounded border border-[#242424] bg-[#101010] p-3 sm:p-4">
+                <article key={enquiry.id} className="border border-[#242424] bg-[#101010] p-3 sm:p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="text-sm font-semibold text-white">
@@ -2825,7 +2825,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     {enquiry.status === 'Converted' ? (
                       <span
                         aria-label={`Enquiry status for ${enquiry.name}: Converted`}
-                        className="rounded border border-emerald-800/50 bg-emerald-950/30 px-2.5 py-1 text-xs font-medium text-emerald-300"
+                        className="border border-emerald-800/50 bg-emerald-950/30 px-2.5 py-1 text-xs font-medium text-emerald-300"
                       >
                         Converted
                       </span>
@@ -2839,7 +2839,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             event.target.value as Exclude<ServiceEnquiry['status'], 'Converted'>
                           )
                         }
-                        className="rounded border border-[#333] bg-[#141414] px-2 py-1 text-xs text-white"
+                        className="border border-[#333] bg-[#141414] px-2 py-1 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       >
                         <option value="New">New</option>
                         <option value="In Review">In Review</option>
@@ -2865,7 +2865,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         type="button"
                         disabled={Boolean(convertingEnquiryId)}
                         onClick={() => void convertEnquiry(enquiry.id)}
-                        className="rounded border border-red-900/60 px-3 py-1.5 text-xs text-red-200 hover:bg-red-950/30 disabled:opacity-50"
+                        className="border border-red-900/60 px-3 py-1.5 text-xs text-red-200 hover:bg-red-950/30 disabled:opacity-50"
                       >
                         {convertingEnquiryId === enquiry.id ? 'Converting…' : 'Convert to production request'}
                       </button>
@@ -2892,7 +2892,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
           SECTION: DELIVERABLES & REVIEW QUEUE
          ============================================================ */}
       {showReviewQueue && (
-        <section className="space-y-3 rounded border border-[#1A1A1A] bg-[#0C0C0C] p-4 sm:p-5">
+        <section className="space-y-3 border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -2934,7 +2934,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   key={filter}
                   type="button"
                   onClick={() => setReviewFilter(filter)}
-                  className={`rounded border px-3 py-1.5 font-mono text-xs tabular-nums ${
+                  className={`border px-3 py-1.5 font-mono text-xs tabular-nums ${
                     reviewFilter === filter
                       ? 'border-red-500 bg-red-950/40 text-white'
                       : 'border-[#333] text-neutral-400 hover:text-white'
@@ -2958,7 +2958,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   return (
                     <div
                       key={revision.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded border border-[#222] bg-[#101010] p-3 hover:border-[#444]"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-[#222] bg-[#101010] p-3 hover:border-[#444]"
                     >
                       <button
                         type="button"
@@ -2973,7 +2973,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             {project?.title || revision.projectId} · {revision.status}
                           </span>
                           {deliverable && (
-                            <span className="rounded bg-[#1C1C1C] border border-[#333] px-1.5 py-0.5 text-[10px] text-neutral-300">
+                            <span className="bg-[#1C1C1C] border border-[#333] px-1.5 py-0.5 text-[10px] text-neutral-300">
                               Deliverable: {deliverable.title}
                             </span>
                           )}
@@ -3021,7 +3021,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   return (
                     <div
                       key={deliverable.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#222] bg-[#101010] p-3 hover:border-[#444]"
+                      className="flex flex-wrap items-center justify-between gap-3 border border-[#222] bg-[#101010] p-3 hover:border-[#444]"
                     >
                       <button
                         type="button"
@@ -3077,7 +3077,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
           {(section === 'projects' || isStandaloneStudio) && (
             <div className="space-y-4">
               {/* Project Directory Filter Controls */}
-              <div className="space-y-3 rounded border border-[#1E1E1E] bg-[#0C0C0C] p-4">
+              <div className="space-y-3 border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-white">
                     Projects Directory ({filteredProjects.length})
@@ -3100,7 +3100,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     value={projectSearch}
                     onChange={event => setProjectSearch(event.target.value)}
                     placeholder="Search title, ID, client, workspace, category…"
-                    className="w-full rounded border border-[#262626] bg-[#141414] pl-8 pr-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#262626] bg-[#141414] pl-8 pr-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
 
@@ -3110,7 +3110,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     aria-label="Filter projects by stage"
                     value={stageFilter}
                     onChange={event => setStageFilter(event.target.value)}
-                    className="rounded border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="All">All stages ({scopedProjects.length})</option>
                     <option value="Active">Active only ({studioMetrics.activeCount})</option>
@@ -3125,7 +3125,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     aria-label="Filter projects by category"
                     value={categoryFilter}
                     onChange={event => setCategoryFilter(event.target.value)}
-                    className="rounded border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="All">All categories</option>
                     {categoryOptions.map(category => (
@@ -3143,7 +3143,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       setLocalClientFilter(next);
                       if (!next && filterClientUid) onClearFilter?.();
                     }}
-                    className="rounded border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="">All clients ({scopedClients.length})</option>
                     {scopedClients.map(client => (
@@ -3161,7 +3161,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       setLocalWorkspaceFilter(next);
                       if (!next && filterWorkspaceId) onClearFilter?.();
                     }}
-                    className="rounded border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="">All workspaces ({scopedWorkspaces.length})</option>
                     {scopedWorkspaces.map(workspace => (
@@ -3178,7 +3178,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       onChange={event =>
                         setDepartmentFilter(event.target.value as 'All' | 'Artist' | 'Brand' | 'Unassigned')
                       }
-                      className="rounded border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                      className="border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                     >
                       <option value="All">All Departments ({projects.length})</option>
                       <option value="Artist">Artist Department</option>
@@ -3186,7 +3186,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       <option value="Unassigned">Unassigned / Triage</option>
                     </select>
                   ) : (
-                    <div className="rounded border border-[#262626] bg-[#111111] px-2.5 py-1.5 text-xs font-mono text-neutral-300 flex items-center">
+                    <div className="border border-[#262626] bg-[#111111] px-2.5 py-1.5 text-xs font-mono text-neutral-300 flex items-center">
                       Dept: <strong className="ml-1.5 text-white">{lockedDepartment}</strong>
                     </div>
                   )}
@@ -3195,7 +3195,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     aria-label="Filter projects by assignment"
                     value={assigneeFilter}
                     onChange={event => setAssigneeFilter(event.target.value)}
-                    className="rounded border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="All">All Producer Assignments</option>
                     <option value="Mine">Assigned to Me</option>
@@ -3231,7 +3231,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 </div>
 
                 {(effectiveClientFilter || effectiveWorkspaceFilter) && (
-                  <div className="rounded border border-[#2B1A1A] bg-[#160D0D] px-3 py-2 text-xs text-neutral-300 space-y-1">
+                  <div className="border border-[#2B1A1A] bg-[#160D0D] px-3 py-2 text-xs text-neutral-300 space-y-1">
                     {effectiveClientFilter && (
                       <p>
                         Client filter:{' '}
@@ -3258,7 +3258,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
               {/* Project List */}
               <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-0.5">
                 {filteredProjects.length === 0 ? (
-                  <div className="rounded border border-[#1E1E1E] bg-[#0C0C0C] p-6 text-center space-y-2">
+                  <div className="border border-[#1E1E1E] bg-[#0B0B0B] p-6 text-center space-y-2">
                     <p className="text-sm text-neutral-400">No production projects match the active filters.</p>
                     {hasActiveFilters && (
                       <button
@@ -3288,10 +3288,10 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                           setSelectedProjectId(project.id);
                           setProjectTab('overview');
                         }}
-                        className={`w-full rounded border p-3.5 text-left transition-colors ${
+                        className={`w-full border p-3.5 text-left transition-colors ${
                           selectedProjectId === project.id
-                            ? 'border-[#FF1E1E]/70 bg-[#171010]'
-                            : 'border-[#1E1E1E] bg-[#0C0C0C] hover:border-[#3A3A3A]'
+                            ? 'border-[#FF1E1E]/70 border-l-2 border-l-[#FF1E1E] bg-[#171010]'
+                            : 'border-[#1E1E1E] bg-[#0B0B0B] hover:border-[#3A3A3A]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -3326,7 +3326,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
           )}
 
           {/* Project Detail Inspector */}
-          <div className="min-w-0 rounded border border-[#1E1E1E] bg-[#0C0C0C] p-4 sm:p-5">
+          <div className="min-w-0 border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 sm:p-5">
             {!selectedProject ? (
               <div className="py-16 text-center space-y-3">
                 <FolderKanban size={28} className="mx-auto text-neutral-600" />
@@ -3443,7 +3443,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         value={selectedProject.stage || 'New Request'}
                         disabled={saving}
                         onChange={event => void updateStage(event.target.value as ProductionStage)}
-                        className="ml-2 rounded border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="ml-2 border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       >
                         {STAGES.map(stage => (
                           <option key={stage} value={stage}>
@@ -3462,7 +3462,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             priority: event.target.value as ClientProject['priority'],
                           })
                         }
-                        className="ml-2 rounded border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="ml-2 border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       >
                         {PRIORITIES.map(priority => (
                           <option key={priority} value={priority}>
@@ -3642,7 +3642,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       key={tab}
                       type="button"
                       onClick={() => setProjectTab(tab)}
-                      className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                         projectTab === tab
                           ? 'bg-white text-black'
                           : 'bg-[#161616] text-neutral-400 hover:text-white'
@@ -3830,7 +3830,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             key={attachment.storagePath}
                             type="button"
                             onClick={() => void downloadRequestAttachment(attachment)}
-                            className="rounded border border-[#333] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white"
+                            className="border border-[#333] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white"
                           >
                             {attachment.fileName} · Download reference
                           </button>
@@ -4064,7 +4064,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     </div>
 
                     {selectedProject.requestHistory && selectedProject.requestHistory.length > 0 && (
-                      <details className="rounded border border-[#292929] bg-[#101010] p-3">
+                      <details className="border border-[#292929] bg-[#101010] p-3">
                         <summary className="cursor-pointer text-xs font-semibold text-neutral-300">
                           Request conversation · {selectedProject.requestHistory.length} message(s)
                         </summary>
@@ -4084,7 +4084,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     {(selectedProject.requestStatus === 'Pending' ||
                       selectedProject.requestStatus === 'Clarification Requested' ||
                       (!selectedProject.requestStatus && selectedProject.stage === 'New Request')) && (
-                      <section className="space-y-2 rounded border border-amber-900/40 bg-amber-950/10 p-3.5">
+                      <section className="space-y-2 border border-amber-900/40 border-l-2 border-l-amber-500 bg-amber-950/10 p-3.5">
                         <div>
                           <p className="text-xs font-semibold text-amber-200">
                             Creative request · {selectedProject.requestStatus || 'Pending review'}
@@ -4099,14 +4099,14 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                           maxLength={5000}
                           rows={3}
                           placeholder="Response to client (required for clarification or rejection)"
-                          className="w-full rounded border border-[#333] bg-[#141414] p-2 text-sm text-white"
+                          className="w-full border border-[#333] bg-[#141414] p-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                         />
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
                             disabled={saving}
                             onClick={() => void reviewRequest('Accepted')}
-                            className="rounded bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                            className="bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                           >
                             Accept &amp; start production
                           </button>
@@ -4114,7 +4114,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             type="button"
                             disabled={saving || !requestResponse.trim()}
                             onClick={() => void reviewRequest('Clarification Requested')}
-                            className="rounded border border-amber-700 px-3 py-2 text-xs text-amber-100 disabled:opacity-50"
+                            className="border border-amber-700 px-3 py-2 text-xs text-amber-100 disabled:opacity-50"
                           >
                             Request clarification
                           </button>
@@ -4122,7 +4122,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             type="button"
                             disabled={saving || !requestResponse.trim()}
                             onClick={() => void reviewRequest('Rejected')}
-                            className="rounded border border-red-900 px-3 py-2 text-xs text-red-200 disabled:opacity-50"
+                            className="border border-red-900 px-3 py-2 text-xs text-red-200 disabled:opacity-50"
                           >
                             Reject request
                           </button>
@@ -4131,7 +4131,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                               type="button"
                               disabled={saving}
                               onClick={() => openProjectCanvas()}
-                              className="rounded border border-purple-500/40 bg-purple-950/20 px-3 py-2 text-xs font-medium text-purple-200 hover:border-purple-400 hover:text-white disabled:opacity-50"
+                              className="border border-purple-500/40 bg-purple-950/20 px-3 py-2 text-xs font-medium text-purple-200 hover:border-purple-400 hover:text-white disabled:opacity-50"
                             >
                               Launch Studio Canvas for Brief
                             </button>
@@ -4148,7 +4148,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                           value={selectedProject.category}
                           disabled={saving}
                           onChange={event => void updateProject({ category: event.target.value })}
-                          className="mt-1 block w-full rounded border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white"
+                          className="mt-1 block w-full border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                         >
                           {categoryOptions.map(category => (
                             <option key={category} value={category}>
@@ -4191,7 +4191,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                               }
                             })();
                           }}
-                          className="mt-1 block w-full rounded border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white"
+                          className="mt-1 block w-full border border-[#333] bg-[#141414] px-2.5 py-1.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                         >
                           {clients.map(client => (
                             <option key={client.uid} value={client.uid}>
@@ -4207,7 +4207,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         type="button"
                         disabled={saving}
                         onClick={() => void updateProject({ workspaceId: selectedClientPrimaryWorkspace.id })}
-                        className="rounded border border-amber-900/50 px-3 py-2 text-xs text-amber-200 disabled:opacity-50"
+                        className="border border-amber-900/50 px-3 py-2 text-xs text-amber-200 disabled:opacity-50"
                       >
                         Link this project to {selectedClientPrimaryWorkspace.name} ({selectedClientPrimaryWorkspace.status})
                       </button>
@@ -4246,7 +4246,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     </div>
 
                     {/* Create Task Form */}
-                    <form onSubmit={createTask} className="grid gap-2.5 rounded border border-[#222] bg-[#101010] p-3.5 md:grid-cols-2">
+                    <form onSubmit={createTask} className="grid gap-2.5 border border-[#222] bg-[#101010] p-3.5 md:grid-cols-2">
                       <div className="md:col-span-2 flex items-center justify-between">
                         <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
                           Add production task
@@ -4258,14 +4258,14 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         placeholder="Task title *"
                         maxLength={300}
                         required
-                        className="rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <input
                         type="date"
                         aria-label="Task deadline"
                         value={taskDeadline}
                         onChange={event => setTaskDeadline(event.target.value)}
-                        className="rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <select
                         aria-label="Select verified admin assignee"
@@ -4276,7 +4276,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                           const match = adminAssigneesByUid.get(uid);
                           if (match) setTaskAssignee(match.label);
                         }}
-                        className="rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       >
                         <option value="">Select verified platform admin (optional)…</option>
                         {resolvedAdminAssignees.map(admin => (
@@ -4290,7 +4290,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         value={taskAssignee}
                         onChange={event => setTaskAssignee(event.target.value)}
                         placeholder="Assigned display name (private)"
-                        className="rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <textarea
                         value={taskDescription}
@@ -4298,7 +4298,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         placeholder="Task description / brief (visible to client if Client-visible is checked)"
                         rows={2}
                         maxLength={5000}
-                        className="rounded border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <textarea
                         value={taskInternalNote}
@@ -4306,7 +4306,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         placeholder="Private internal task note (admin-only subcollection)"
                         rows={2}
                         maxLength={5000}
-                        className="rounded border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                        className="border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
                         <label className="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
@@ -4320,7 +4320,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         <button
                           type="submit"
                           disabled={saving}
-                          className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                          className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
                         >
                           {saving ? 'Adding…' : 'Add task'}
                         </button>
@@ -4336,7 +4336,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         const overdue = isTaskOverdue(task);
                         const isDone = task.status === 'Done';
                         return (
-                          <div key={task.id} className="space-y-2.5 rounded border border-[#222] bg-[#101010] p-3.5">
+                          <div key={task.id} className="space-y-2.5 border border-[#222] bg-[#101010] p-3.5">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
@@ -4380,7 +4380,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                                   onChange={event =>
                                     void updateTask(task, { status: event.target.value as ProductionTask['status'] })
                                   }
-                                  className="rounded border border-[#333] bg-[#141414] px-2 py-1 text-xs text-white"
+                                  className="border border-[#333] bg-[#141414] px-2 py-1 text-xs text-white"
                                 >
                                   {TASK_STATUSES.map(status => (
                                     <option key={status}>{status}</option>
@@ -4472,7 +4472,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                               onChange={event =>
                                 void updateTask(task, { status: event.target.value as ProductionTask['status'] })
                               }
-                              className="rounded border border-[#333] bg-[#141414] px-2 py-1 text-white"
+                              className="border border-[#333] bg-[#141414] px-2 py-1 text-white"
                             >
                               {TASK_STATUSES.map(status => (
                                 <option key={status}>{status}</option>
@@ -4569,30 +4569,30 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       </div>
                     </div>
 
-                    <form onSubmit={uploadDeliverable} className="space-y-2.5 rounded border border-[#222] bg-[#101010] p-3.5">
+                    <form onSubmit={uploadDeliverable} className="space-y-2.5 border border-[#222] bg-[#101010] p-3.5">
                       <input
                         value={deliverableTitle}
                         onChange={event => setDeliverableTitle(event.target.value)}
                         placeholder="Deliverable title"
                         required
-                        className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                        className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <input
                         value={deliverableDescription}
                         onChange={event => setDeliverableDescription(event.target.value)}
                         placeholder="Description (optional)"
-                        className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                        className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <input
                         type="file"
                         accept="image/*,audio/*,video/*,application/pdf,application/json,application/xml,application/zip,text/plain,font/*"
                         onChange={event => setDeliverableFile(event.target.files?.[0] || null)}
                         required
-                        className="block w-full text-xs text-neutral-300 file:mr-3 file:rounded file:border-0 file:bg-[#222] file:px-3 file:py-2 file:text-xs file:text-white"
+                        className="block w-full text-xs text-neutral-300 file:mr-3 file:border-0 file:bg-[#222] file:px-3 file:py-2 file:text-xs file:text-white"
                       />
                       <button
                         disabled={saving}
-                        className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                        className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         {saving ? 'Uploading…' : 'Upload deliverable'}
                       </button>
@@ -4622,7 +4622,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       }
 
                       return visibleDeliverables.map(deliverable => (
-                        <article key={deliverable.id} className="space-y-3 rounded border border-[#222] bg-[#101010] p-3.5">
+                        <article key={deliverable.id} className="space-y-3 border border-[#222] bg-[#101010] p-3.5">
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
@@ -4647,7 +4647,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                               <select
                                 value={deliverable.reviewStatus}
                                 onChange={event => void updateDeliverableReviewStatus(deliverable, event.target.value as ProductionDeliverableReviewStatus)}
-                                className="rounded border border-[#333] bg-[#141414] px-2 py-1.5 text-xs text-white"
+                                className="border border-[#333] bg-[#141414] px-2 py-1.5 text-xs text-white"
                                 title="Review status"
                               >
                                 {[
@@ -4662,7 +4662,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                                   <option key={status} value={status}>{status}</option>
                                 ))}
                               </select>
-                              <label className="cursor-pointer rounded border border-[#333] px-3 py-1.5 text-xs text-neutral-200 hover:border-[#555]">
+                              <label className="cursor-pointer border border-[#333] px-3 py-1.5 text-xs text-neutral-200 hover:border-[#555]">
                                 {saving ? 'Uploading…' : 'Upload new version'}
                                 <input
                                   type="file"
@@ -4679,7 +4679,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                               <button
                                 type="button"
                                 onClick={() => void publishDeliverable(deliverable)}
-                                className={`rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
+                                className={`border px-3 py-1.5 text-xs font-medium transition-colors ${
                                   deliverable.isClientPublished
                                     ? 'border-emerald-800/60 bg-emerald-950/30 text-emerald-300 hover:border-emerald-700'
                                     : 'border-[#FF1E1E]/60 bg-[#1A0E0E] text-white hover:bg-[#FF1E1E]'
@@ -4695,7 +4695,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             <p className="text-xs text-neutral-400">{deliverable.description}</p>
                           )}
                           {deliverable.feedback && (
-                            <p className="rounded bg-[#161616] p-2.5 text-xs text-amber-200">
+                            <p className="border-l-2 border-l-amber-500 bg-[#161616] p-2.5 text-xs text-amber-200">
                               Client feedback: {deliverable.feedback}
                             </p>
                           )}
@@ -4760,17 +4760,17 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         placeholder="Private admin note"
                         rows={3}
                         required
-                        className="w-full rounded border border-[#333] bg-[#141414] p-3 text-sm text-white"
+                        className="w-full border border-[#333] bg-[#141414] p-3 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                       />
                       <button
                         disabled={saving}
-                        className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                        className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         Save internal note
                       </button>
                     </form>
                     {currentNotes.map(note => (
-                      <article key={note.id} className="rounded border border-[#222] bg-[#101010] p-3">
+                      <article key={note.id} className="border border-[#222] bg-[#101010] p-3">
                         <p className="whitespace-pre-wrap text-sm text-neutral-200">{note.content}</p>
                         <div className="mt-2 flex justify-between text-[11px] text-neutral-500">
                           <span>
@@ -4798,7 +4798,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     {revisions.map(revision => {
                       const targetDeliverable = deliverables.find(d => d.id === revision.deliverableId);
                       return (
-                        <article key={revision.id} className="rounded border border-[#222] bg-[#101010] p-3.5">
+                        <article key={revision.id} className="border border-[#222] bg-[#101010] p-3.5">
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div className="flex flex-wrap items-center gap-2">
                               {targetDeliverable && (
@@ -4835,7 +4835,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                                     event.target.value as ProductionRevisionRequest['status']
                                   )
                                 }
-                                className="rounded border border-[#333] bg-[#141414] px-2 py-1 text-xs text-white"
+                                className="border border-[#333] bg-[#141414] px-2 py-1 text-xs text-white"
                               >
                                 {['Submitted', 'In Progress', 'Completed', 'Cancelled'].map(status => (
                                   <option key={status}>{status}</option>
@@ -4845,7 +4845,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                           </div>
                           <p className="text-sm text-neutral-200">{revision.feedback}</p>
                         {revision.adminResponse && (
-                          <p className="mt-3 rounded bg-[#151515] p-2 text-xs text-neutral-300">
+                          <p className="mt-3 border-l-2 border-l-emerald-500 bg-[#151515] p-2 text-xs text-neutral-300">
                             Sent to client: {revision.adminResponse}
                           </p>
                         )}
@@ -4861,12 +4861,12 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                             maxLength={5000}
                             rows={2}
                             placeholder="Response visible to the client"
-                            className="min-w-0 flex-1 rounded border border-[#333] bg-[#141414] p-2 text-xs text-white"
+                            className="min-w-0 flex-1 border border-[#333] bg-[#141414] p-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => void respondToRevision(revision)}
-                            className="rounded border border-[#444] px-3 text-xs text-white hover:border-white"
+                            className="border border-[#444] px-3 text-xs text-white hover:border-white"
                           >
                             Send response
                           </button>
@@ -4884,7 +4884,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 {projectTab === 'activity' && (
                   <div className="space-y-2">
                     {activity.map(item => (
-                      <article key={item.id} className="rounded border border-[#222] bg-[#101010] p-3">
+                      <article key={item.id} className="border border-[#222] bg-[#101010] p-3">
                         <p className="text-sm font-medium text-white">{item.action}</p>
                         <p className="mt-1 text-xs text-neutral-400">{item.details}</p>
                         <p className="mt-1 text-[10px] font-mono text-neutral-500">
@@ -4916,7 +4916,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
       >
         <form onSubmit={createProject} className="space-y-4">
           {createProjectError && (
-            <p role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-300">
+            <p role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-xs text-red-300">
               {createProjectError}
             </p>
           )}
@@ -4933,7 +4933,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
               maxLength={160}
               required
               autoFocus
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
 
@@ -4956,7 +4956,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   }
                 }}
                 required
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 <option value="">Assign to client profile…</option>
                 {scopedClients.map(client => (
@@ -4977,7 +4977,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 value={projectType}
                 onChange={event => setProjectType(event.target.value)}
                 required
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 {UNIFIED_PRODUCTION_CATEGORIES.map(category => (
                   <option key={category} value={category}>
@@ -5018,7 +5018,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
               placeholder="Scope, creative specifications, format requirements, and deliverables"
               maxLength={5000}
               rows={3}
-              className="w-full rounded border border-[#333] bg-[#141414] p-3 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] p-3 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
 
@@ -5031,7 +5031,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 id="create-proj-stage"
                 value={projectStage}
                 onChange={event => setProjectStage(event.target.value as ProductionStage)}
-                className="w-full rounded border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
+                className="w-full border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
               >
                 {STAGES.map(stage => (
                   <option key={stage} value={stage}>
@@ -5049,7 +5049,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 id="create-proj-priority"
                 value={projectPriority}
                 onChange={event => setProjectPriority(event.target.value as typeof projectPriority)}
-                className="w-full rounded border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
+                className="w-full border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
               >
                 {PRIORITIES.map(priority => (
                   <option key={priority} value={priority}>
@@ -5067,7 +5067,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 id="create-proj-audience"
                 value={projectCategory === 'artist' ? 'artist' : 'brand'}
                 onChange={event => setProjectCategory(event.target.value === 'artist' ? 'artist' : 'brand')}
-                className="w-full rounded border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
+                className="w-full border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
               >
                 <option value="artist">Artist</option>
                 <option value="brand">Brand</option>
@@ -5083,7 +5083,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 type="date"
                 value={projectDeadline}
                 onChange={event => setProjectDeadline(event.target.value)}
-                className="w-full rounded border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
+                className="w-full border border-[#333] bg-[#141414] px-2 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -5102,7 +5102,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   const admin = adminAssigneesByUid.get(uid);
                   if (admin && !projectLead.trim()) setProjectLead(admin.label);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
               >
                 <option value="">Unassigned / enter name only</option>
                 {resolvedAdminAssignees.map(admin => (
@@ -5122,7 +5122,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 value={projectLead}
                 onChange={event => setProjectLead(event.target.value)}
                 placeholder="Lead producer name"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -5132,14 +5132,14 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
               type="button"
               onClick={() => setCreateProjectModalOpen(false)}
               disabled={saving}
-              className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white"
+              className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded bg-[#FF1E1E] px-5 py-2 text-xs font-bold text-white hover:bg-red-600 disabled:opacity-50"
+              className="bg-[#FF1E1E] px-5 py-2 text-xs font-bold text-white hover:bg-red-600 disabled:opacity-50"
             >
               {saving ? 'Creating…' : 'Create project'}
             </button>
@@ -5177,7 +5177,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
         {promptDialog && (
           <form onSubmit={handlePromptSubmit} className="space-y-4">
             {dialogError && (
-              <p role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-300">
+              <p role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-xs text-red-300">
                 {dialogError}
               </p>
             )}
@@ -5200,7 +5200,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         assignee: match ? match.label : promptDialog.assignee,
                       });
                     }}
-                    className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="">Custom name / no UID notification</option>
                     {resolvedAdminAssignees.map(admin => (
@@ -5221,7 +5221,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     value={promptDialog.assignee}
                     onChange={event => setPromptDialog({ ...promptDialog, assignee: event.target.value })}
                     placeholder="Producer or specialist name"
-                    className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
               </>
@@ -5238,7 +5238,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   autoFocus
                   value={promptDialog.dueDate}
                   onChange={event => setPromptDialog({ ...promptDialog, dueDate: event.target.value })}
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                  className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                 />
               </div>
             )}
@@ -5257,7 +5257,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     autoFocus
                     value={promptDialog.title}
                     onChange={event => setPromptDialog({ ...promptDialog, title: event.target.value })}
-                    className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -5270,7 +5270,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     maxLength={5000}
                     value={promptDialog.description}
                     onChange={event => setPromptDialog({ ...promptDialog, description: event.target.value })}
-                    className="w-full rounded border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -5283,7 +5283,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     maxLength={5000}
                     value={promptDialog.internalNotes}
                     onChange={event => setPromptDialog({ ...promptDialog, internalNotes: event.target.value })}
-                    className="w-full rounded border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] p-2.5 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
@@ -5296,7 +5296,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                       type="date"
                       value={promptDialog.dueDate}
                       onChange={event => setPromptDialog({ ...promptDialog, dueDate: event.target.value })}
-                      className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
+                      className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
                     />
                   </div>
                   <label className="flex items-center gap-2 text-xs text-neutral-300 pt-4 cursor-pointer">
@@ -5324,7 +5324,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   value={promptDialog.title}
                   onChange={event => setPromptDialog({ ...promptDialog, title: event.target.value })}
                   placeholder="Enter subtask title"
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                  className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                 />
               </div>
             )}
@@ -5341,7 +5341,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   required
                   value={promptDialog.content}
                   onChange={event => setPromptDialog({ ...promptDialog, content: event.target.value })}
-                  className="w-full rounded border border-[#333] bg-[#141414] p-3 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                  className="w-full border border-[#333] bg-[#141414] p-3 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                 />
               </div>
             )}
@@ -5359,7 +5359,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   onChange={event =>
                     setPromptDialog({ ...promptDialog, expectedDeliveryDate: event.target.value })
                   }
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                  className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                 />
               </div>
             )}
@@ -5377,7 +5377,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   maxLength={160}
                   value={promptDialog.title}
                   onChange={event => setPromptDialog({ ...promptDialog, title: event.target.value })}
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                  className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                 />
               </div>
             )}
@@ -5394,7 +5394,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                   maxLength={5000}
                   value={promptDialog.description}
                   onChange={event => setPromptDialog({ ...promptDialog, description: event.target.value })}
-                  className="w-full rounded border border-[#333] bg-[#141414] p-3 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                  className="w-full border border-[#333] bg-[#141414] p-3 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                 />
               </div>
             )}
@@ -5418,7 +5418,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                         leadProducer: promptDialog.leadProducer || (match ? match.label : ''),
                       });
                     }}
-                    className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
                   >
                     <option value="">Unassigned / custom name only</option>
                     {resolvedAdminAssignees.map(admin => (
@@ -5440,7 +5440,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     value={promptDialog.leadProducer}
                     onChange={event => setPromptDialog({ ...promptDialog, leadProducer: event.target.value })}
                     placeholder="Lead producer name"
-                    className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
 
@@ -5454,7 +5454,7 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                     value={promptDialog.assignedTo}
                     onChange={event => setPromptDialog({ ...promptDialog, assignedTo: event.target.value })}
                     placeholder="Assigned producer name"
-                    className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
+                    className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white focus:border-[#FF1E1E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -5465,14 +5465,14 @@ export const AdminProduction: React.FC<AdminProductionProps> = ({
                 type="button"
                 onClick={closePromptDialog}
                 disabled={dialogSaving}
-                className="rounded border border-[#333] px-4 py-2 text-xs font-medium text-neutral-300 hover:text-white disabled:opacity-50"
+                className="border border-[#333] px-4 py-2 text-xs font-medium text-neutral-300 hover:text-white disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={dialogSaving}
-                className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
               >
                 {dialogSaving ? 'Saving…' : promptDialog.type === 'addSubtask' ? 'Add subtask' : 'Save changes'}
               </button>
@@ -5665,7 +5665,7 @@ const LegacyImportPanel: React.FC<{ clients: ClientProfile[] }> = ({ clients }) 
   };
 
   return (
-    <section className="rounded border border-amber-900/30 bg-[#100E0A] p-4">
+    <section className="border border-amber-900/30 border-l-2 border-l-amber-500 bg-[#100E0A] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-white">Import existing browser production data</h2>
@@ -5673,7 +5673,7 @@ const LegacyImportPanel: React.FC<{ clients: ClientProfile[] }> = ({ clients }) 
             Reads local records only; does not delete or overwrite them. Review client assignments before importing.
           </p>
         </div>
-        <button type="button" onClick={load} className="rounded border border-[#444] px-3 py-2 text-xs text-white">
+        <button type="button" onClick={load} className="border border-[#444] px-3 py-2 text-xs text-white">
           Read this browser’s saved data
         </button>
       </div>
@@ -5697,7 +5697,7 @@ const LegacyImportPanel: React.FC<{ clients: ClientProfile[] }> = ({ clients }) 
                 onChange={event =>
                   setAssignments(previous => ({ ...previous, [project.id]: event.target.value }))
                 }
-                className="rounded border border-[#333] bg-[#141414] px-2 py-2 text-white"
+                className="border border-[#333] bg-[#141414] px-2 py-2 text-white"
               >
                 <option value="">Select verified client assignment…</option>
                 {clients.map(client => (
@@ -5712,7 +5712,7 @@ const LegacyImportPanel: React.FC<{ clients: ClientProfile[] }> = ({ clients }) 
             type="button"
             onClick={() => void runImport()}
             disabled={running || (!snapshot.projects.length && !snapshot.tasks.length)}
-            className="rounded bg-amber-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+            className="bg-amber-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
           >
             {running ? 'Importing…' : 'Import without deleting local records'}
           </button>

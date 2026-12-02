@@ -293,7 +293,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
   return (
     <div className="space-y-6">
       {!embedded && (
-        <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -316,7 +316,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection('creative-hub')}
-              className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0 transition-colors"
             >
               <Package size={13} />
               <span>Browse Resources</span>
@@ -337,7 +337,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                       }),
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
             >
               <Send size={13} />
               <span>Submit Studio Brief</span>
@@ -347,18 +347,18 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
       )}
 
       {error && (
-        <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+        <div role="alert" className="border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
           {error}
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">
+        <div role="status" className="border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">
           {notice}
         </div>
       )}
 
       {!embedded && (
-        <div className="border border-[#1E1E1E] bg-[#0B0B0D] px-4 py-3 flex items-start gap-3 text-xs text-neutral-300">
+        <div className="border border-[#1E1E1E] border-l-2 border-l-[#FF1E1E] bg-[#0B0B0D] px-4 py-3 flex items-start gap-3 text-xs text-neutral-300">
           <ShieldCheck size={16} className="text-[#FF1E1E] shrink-0 mt-0.5" />
           <p>
             <span className="font-semibold text-white">Studio Quality Governance:</span> Every master artboard, template layout, and client deliverable is crafted and quality-checked by KeedoHub Studio Directors. Submit briefs below or review approved deliverables inside My Work.
@@ -368,7 +368,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
 
       {/* Live Tracked Studio Productions (Admin-Managed, Client Read-Only) & Approved Finals */}
       {(studioProductions.length > 0 || approvedStudioDeliverables.length > 0 || projects.length > 0) && (
-        <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-4">
+        <section className="border border-[#222222] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
             <div>
               <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">
@@ -398,13 +398,13 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
           </div>
 
           {studioProductions.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {studioProductions.slice(0, 6).map(prod => (
                 <div
                   key={prod.id}
-                  className="rounded border border-[#222] bg-[#111] p-3.5 flex flex-col justify-between gap-2.5"
+                  className="border border-[#222] bg-[#101010] p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 hover:border-[#333] transition-colors"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-semibold text-xs text-white line-clamp-1">
                         {prod.title}
@@ -419,39 +419,39 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                         {prod.status}
                       </span>
                     </div>
-                    <p className="text-[11px] font-mono text-neutral-500">
+                    <p className="text-[11px] font-mono text-neutral-500 truncate">
                       {prod.dimensions?.label || prod.currentFormat} · {prod.toolId}
                     </p>
                     {prod.designState?.headline && (
-                      <p className="text-xs text-neutral-400 line-clamp-2">
+                      <p className="text-xs text-neutral-400 line-clamp-2 hidden sm:block">
                         {prod.designState.headline} — {prod.designState.subtitle}
                       </p>
                     )}
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#1C1C1C] pt-2 text-[10px] font-mono text-neutral-500">
-                    <span>Updated {new Date(prod.updatedAt).toLocaleDateString()}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[#1C1C1C] pt-2 text-[10px] font-mono text-neutral-500">
+                    <span className="tabular-nums">{new Date(prod.updatedAt).toLocaleDateString()}</span>
                     <button
                       type="button"
                       onClick={() => onNavigateSection('deliverables')}
                       className="text-[#FF1E1E] hover:text-white"
                     >
-                      View Deliverables →
+                      Deliverables →
                     </button>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {approvedStudioDeliverables.slice(0, 3).map(del => (
                 <div
                   key={del.id}
-                  className="rounded border border-emerald-900/40 bg-[#0B120E] p-3.5 flex flex-col justify-between gap-2"
+                  className="border border-emerald-900/40 bg-[#0B120E] p-3 sm:p-3.5 flex flex-col justify-between gap-2"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono uppercase text-emerald-400">
-                        Admin Approved Final
+                      <span className="text-[10px] font-mono uppercase text-emerald-400 truncate">
+                        Approved Final
                       </span>
                       <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
                     </div>
@@ -465,7 +465,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                     onClick={() => onNavigateSection('deliverables')}
                     className="text-left text-[11px] font-mono text-emerald-300 hover:text-white pt-1"
                   >
-                    Open in Deliverables →
+                    Open →
                   </button>
                 </div>
               ))}
@@ -475,7 +475,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
       )}
 
       {/* MANAGED STUDIO WORKFLOW CATALOG */}
-      <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-4">
+      <section className="border border-[#222222] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1A1A] pb-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">
@@ -493,7 +493,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
               placeholder="Search workflows or formats…"
               value={toolSearchQuery}
               onChange={e => setToolSearchQuery(e.target.value)}
-              className="w-full rounded border border-[#262626] bg-[#121212] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+              className="w-full border border-[#262626] bg-[#121212] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
             />
           </div>
         </div>
@@ -504,10 +504,10 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`rounded px-3 py-1 text-xs font-mono transition-colors whitespace-nowrap ${
+              className={`px-3 py-1 text-xs font-mono transition-colors whitespace-nowrap ${
                 categoryFilter === cat
-                  ? 'bg-[#1C1C1C] text-white border border-[#FF1E1E] font-bold'
-                  : 'border border-[#222] text-neutral-400 hover:text-white hover:bg-[#141414]'
+                  ? 'bg-[#181818] text-white border border-[#FF1E1E] font-bold'
+                  : 'border border-[#222] bg-[#0E0E0E] text-neutral-400 hover:text-white'
               }`}
             >
               {cat}
@@ -515,47 +515,44 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {studioWorkflows.map(tool => (
             <article
               key={tool.id}
-              className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3 hover:border-[#383838] transition-colors"
+              className="border border-[#222] bg-[#101010] p-3 sm:p-4 flex flex-col justify-between gap-3 hover:border-[#FF1E1E]/70 transition-colors"
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500 truncate">
                     {tool.category}
                   </span>
-                  <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded border border-[#FF1E1E]/40 text-[#FF1E1E]">
+                  <span className="font-mono text-[9px] uppercase text-[#FF1E1E] shrink-0">
                     {tool.badge}
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-white">{tool.name}</h4>
-                <p className="text-[11px] font-mono text-neutral-400 leading-snug">{tool.headline}</p>
-                <p className="text-xs text-neutral-400 line-clamp-3 leading-relaxed">{tool.description}</p>
-                <div className="flex flex-wrap gap-1 pt-1">
-                  {tool.formats.map(fmt => (
-                    <span
-                      key={fmt}
-                      className="text-[9px] font-mono rounded bg-[#161616] border border-[#242424] px-1.5 py-0.5 text-neutral-400"
-                    >
-                      {fmt}
-                    </span>
-                  ))}
-                </div>
+                <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">{tool.name}</h4>
+                <p className="text-[10px] sm:text-[11px] font-mono text-neutral-400 leading-snug line-clamp-1">
+                  {tool.headline}
+                </p>
+                <p className="text-[11px] sm:text-xs text-neutral-400 line-clamp-2 sm:line-clamp-3 leading-relaxed">
+                  {tool.description}
+                </p>
+                <p className="pt-0.5 font-mono text-[10px] text-neutral-500 truncate">
+                  {tool.formats.join(' · ')}
+                </p>
               </div>
 
-              <div className="border-t border-[#1C1C1C] pt-3">
+              <div className="border-t border-[#1C1C1C] pt-2.5">
                 <button
                   type="button"
                   onClick={() => handleCommissionWorkflow(tool)}
-                  className="w-full inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
+                  className="w-full inline-flex items-center justify-between border border-[#2E2E2E] bg-[#141414] px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
-                  <span className="flex items-center gap-1.5">
-                    <Send size={12} className="text-[#FF1E1E]" />
-                    <span>Request This Production</span>
+                  <span className="flex items-center gap-1.5 truncate">
+                    <Send size={11} className="text-[#FF1E1E] shrink-0" />
+                    <span className="truncate">Request Production</span>
                   </span>
-                  <ArrowRight size={13} />
+                  <ArrowRight size={12} className="shrink-0" />
                 </button>
               </div>
             </article>
@@ -564,7 +561,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
       </section>
 
       {/* CURATED DOCUMENT SUITES SHORTCUTS */}
-      <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-4">
+      <section className="border border-[#222222] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -583,10 +580,10 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
           </button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {isArtist ? (
             <>
-              <div className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3">
+              <div className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <Music2 size={18} className="text-amber-400" />
                   <h4 className="text-sm font-bold text-white">Official Artist EPK Dossier</h4>
@@ -597,13 +594,13 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateSection('documents')}
-                  className="inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="inline-flex items-center justify-between border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
                   <span>Inspect EPK Suites</span>
                   <ArrowRight size={13} />
                 </button>
               </div>
-              <div className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3">
+              <div className="border border-[#222] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <FileText size={18} className="text-[#FF1E1E]" />
                   <h4 className="text-sm font-bold text-white">Split Sheets &amp; Liner Credits</h4>
@@ -614,13 +611,13 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateSection('documents')}
-                  className="inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="inline-flex items-center justify-between border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
                   <span>Open Rights &amp; Credits Catalog</span>
                   <ArrowRight size={13} />
                 </button>
               </div>
-              <div className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3">
+              <div className="border border-[#222] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <Layers size={18} className="text-emerald-400" />
                   <h4 className="text-sm font-bold text-white">Release Rollout &amp; Content Engine</h4>
@@ -631,7 +628,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateSection('content')}
-                  className="inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="inline-flex items-center justify-between border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
                   <span>Open Content Engine</span>
                   <ArrowRight size={13} />
@@ -640,7 +637,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
             </>
           ) : (
             <>
-              <div className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3">
+              <div className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <Palette size={18} className="text-blue-400" />
                   <h4 className="text-sm font-bold text-white">Complete Brand Guidelines Book</h4>
@@ -658,13 +655,13 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                       }),
                     )
                   }
-                  className="inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="inline-flex items-center justify-between border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
                   <span>Request Brand Guidelines Book</span>
                   <Send size={13} />
                 </button>
               </div>
-              <div className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3">
+              <div className="border border-[#222] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <FileText size={18} className="text-emerald-400" />
                   <h4 className="text-sm font-bold text-white">Business Cards, IDs &amp; Profiles</h4>
@@ -675,13 +672,13 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateSection('documents')}
-                  className="inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="inline-flex items-center justify-between border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
                   <span>Browse Brand Document Suites</span>
                   <ArrowRight size={13} />
                 </button>
               </div>
-              <div className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3">
+              <div className="border border-[#222] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <Layers size={18} className="text-purple-400" />
                   <h4 className="text-sm font-bold text-white">Content Studio &amp; Copy</h4>
@@ -692,7 +689,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateSection('content')}
-                  className="inline-flex items-center justify-between rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="inline-flex items-center justify-between border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
                 >
                   <span>Open Content Studio</span>
                   <ArrowRight size={13} />
@@ -704,7 +701,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
       </section>
 
       {/* ENTITLED PACKS & APPROVED DOWNLOADS */}
-      <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-4">
+      <section className="border border-[#222222] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-emerald-400">
@@ -722,7 +719,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
         </div>
 
         {unlockedPacks.length === 0 ? (
-          <div className="rounded border border-dashed border-[#2C2C2C] p-6 text-center space-y-2">
+          <div className="border border-dashed border-[#2C2C2C] p-6 text-center space-y-2">
             <Sparkles size={20} className="mx-auto text-neutral-600" />
             <p className="text-xs text-neutral-400">
               No unlocked download packs yet. Inspect packs inside the Creative Department or submit a custom studio brief.
@@ -730,13 +727,13 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection('creative-hub')}
-              className="rounded border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+              className="border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
             >
               Browse Creative Department
             </button>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {unlockedPacks.map(product => {
               const statusSummary = getProductDownloadStatusSummary({
                 product,
@@ -753,17 +750,17 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
               return (
                 <article
                   key={product.id}
-                  className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3"
+                  className="border border-[#222] bg-[#101010] p-3 sm:p-4 flex flex-col justify-between gap-3"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-sm font-bold text-white line-clamp-1">{product.title}</h4>
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-start justify-between gap-1.5">
+                      <h4 className="text-xs sm:text-sm font-bold text-white line-clamp-1">{product.title}</h4>
                       <BadgeCheck size={14} className="text-emerald-400 shrink-0" />
                     </div>
-                    <p className="text-[11px] font-mono text-neutral-500">
+                    <p className="text-[10px] sm:text-[11px] font-mono text-neutral-500 truncate">
                       {product.category} · {statusSummary.badgeLabel}
                     </p>
-                    <p className="text-xs text-neutral-400 line-clamp-2">{product.description}</p>
+                    <p className="text-[11px] sm:text-xs text-neutral-400 line-clamp-2">{product.description}</p>
                   </div>
 
                   <div className="flex flex-col gap-2 border-t border-[#1C1C1C] pt-3">
@@ -777,29 +774,29 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                           }),
                         )
                       }
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded border border-[#FF1E1E]/60 bg-[#1B0C0C] hover:bg-[#FF1E1E] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-1.5 border border-[#FF1E1E]/60 bg-[#1B0C0C] hover:bg-[#FF1E1E] px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white transition-colors"
                     >
                       <Send size={12} />
-                      <span>Request Custom Adaptation</span>
+                      <span className="truncate">Custom Adaptation</span>
                     </button>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         disabled={busyId === `${product.id}:PDF`}
                         onClick={() => void handleApprovedPackDownload(product, 'PDF')}
-                        className="flex-1 inline-flex items-center justify-center gap-1 rounded border border-[#2A2A2A] bg-[#161616] px-2 py-1 text-[11px] font-mono text-neutral-300 hover:text-white disabled:opacity-50"
+                        className="flex-1 inline-flex items-center justify-center gap-1 border border-[#2A2A2A] bg-[#161616] px-2 py-1 text-[10px] sm:text-[11px] font-mono text-neutral-300 hover:text-white disabled:opacity-50"
                       >
                         <Download size={11} />
-                        <span>{busyId === `${product.id}:PDF` ? 'Loading…' : 'Spec PDF'}</span>
+                        <span>{busyId === `${product.id}:PDF` ? 'Loading…' : 'PDF'}</span>
                       </button>
                       <button
                         type="button"
                         disabled={busyId === `${product.id}:ZIP`}
                         onClick={() => void handleApprovedPackDownload(product, 'ZIP')}
-                        className="flex-1 inline-flex items-center justify-center gap-1 rounded border border-[#2A2A2A] bg-[#161616] px-2 py-1 text-[11px] font-mono text-neutral-300 hover:text-white disabled:opacity-50"
+                        className="flex-1 inline-flex items-center justify-center gap-1 border border-[#2A2A2A] bg-[#161616] px-2 py-1 text-[10px] sm:text-[11px] font-mono text-neutral-300 hover:text-white disabled:opacity-50"
                       >
                         <Download size={11} />
-                        <span>{busyId === `${product.id}:ZIP` ? 'Packaging…' : 'Approved ZIP'}</span>
+                        <span>{busyId === `${product.id}:ZIP` ? 'Zipping…' : 'ZIP'}</span>
                       </button>
                     </div>
                   </div>
@@ -811,7 +808,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
       </section>
 
       {/* BESPOKE SERVICE COMMISSION DIRECTORY */}
-      <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-4">
+      <section className="border border-[#222222] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">Bespoke Production</p>
@@ -828,22 +825,24 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
           </button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {studioServices.map(svc => (
             <div
               key={svc.id}
-              className="rounded border border-[#222] bg-[#111] p-4 flex flex-col justify-between gap-3"
+              className="border border-[#222] bg-[#101010] p-3 sm:p-4 flex flex-col justify-between gap-3 hover:border-[#FF1E1E]/60 transition-colors"
             >
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-bold text-white">{svc.title}</h4>
-                  <span className="text-[10px] font-mono uppercase text-neutral-500">{svc.turnaroundHint}</span>
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1">
+                  <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">{svc.title}</h4>
+                  <span className="text-[9px] sm:text-[10px] font-mono uppercase text-neutral-500 shrink-0">
+                    {svc.turnaroundHint}
+                  </span>
                 </div>
-                <p className="text-xs text-neutral-400 line-clamp-2">{svc.subtitle}</p>
-                <ul className="space-y-1 text-[11px] text-neutral-400">
+                <p className="text-[11px] sm:text-xs text-neutral-400 line-clamp-2">{svc.subtitle}</p>
+                <ul className="hidden sm:block space-y-1 text-[11px] text-neutral-400">
                   {svc.deliverables.slice(0, 3).map((item, idx) => (
                     <li key={idx} className="flex items-center gap-1.5 truncate">
-                      <span className="h-1 w-1 rounded-full bg-[#FF1E1E] shrink-0" />
+                      <span className="text-[#FF1E1E] shrink-0">·</span>
                       <span className="truncate">{item}</span>
                     </li>
                   ))}
@@ -860,9 +859,9 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                     packagingSpec: svc.defaultFormats.join(', '),
                   })
                 }
-                className="w-full rounded border border-[#2E2E2E] bg-[#161616] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF1E1E] transition-colors text-center"
+                className="w-full border border-[#2E2E2E] bg-[#161616] px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-white hover:border-[#FF1E1E] transition-colors text-center truncate"
               >
-                Submit {svc.title} Brief
+                Submit Brief
               </button>
             </div>
           ))}

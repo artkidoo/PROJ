@@ -62,18 +62,18 @@ export const VisionMissionPage: React.FC<Props> = ({ navigate }) => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="border border-[#242424] bg-[#0D0D0D] p-8 sm:p-10 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0D0D0D] p-6 sm:p-10 space-y-4">
                 <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FF1E1E]">Mission</span>
-                <h2 className="text-2xl font-bold text-white">Turn Raw Ideas Into Cohesive Visual Worlds</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-white">Turn Raw Ideas Into Cohesive Visual Worlds</h2>
                 <p className="text-sm leading-7 text-neutral-400">
                   To equip artists, labels, and ambitious companies with sharp creative direction and disciplined visual production—delivering artwork, identities, motion, and documents built to endure.
                 </p>
               </div>
 
-              <div className="border border-[#242424] bg-[#0D0D0D] p-8 sm:p-10 space-y-4">
+              <div className="border border-[#242424] border-t-2 border-t-[#2C2C2C] hover:border-t-[#FF1E1E] bg-[#0D0D0D] p-6 sm:p-10 space-y-4 transition-colors">
                 <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FF1E1E]">Vision</span>
-                <h2 className="text-2xl font-bold text-white">The Standard Behind Defining Artists &amp; Brands</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-white">The Standard Behind Defining Artists &amp; Brands</h2>
                 <p className="text-sm leading-7 text-neutral-400">
                   To set the benchmark for independent creative studios—where world-class visual craft and a transparent Creative Operating System work together seamlessly from day one.
                 </p>

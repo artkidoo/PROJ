@@ -45,7 +45,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ navigate
     <div className="flex min-h-screen flex-col bg-[#080808] text-[#F3F3F3] antialiased">
       <PublicHeader current="forgot-password" navigate={navigate} />
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-4 py-12 sm:px-8 sm:py-20">
-        <section className="w-full max-w-md border border-[#242424] bg-[#0C0C0C] p-6 sm:p-8">
+        <section className="w-full max-w-md border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-6 sm:p-8">
           <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#FF1E1E]">
             Account Recovery
           </p>

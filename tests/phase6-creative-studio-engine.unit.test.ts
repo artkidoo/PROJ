@@ -274,8 +274,12 @@ async function run() {
     'WorkspaceStudioHub must not generate client DIY Brand Guidelines PDFs',
   );
   assert.ok(
-    !clientHubSrc.includes('onOpenInStudio') && !clientHubSrc.includes('generateEditableProductSvgBlob'),
-    'ClientCreativeHub must route customization through Admin-managed production requests rather than DIY SVG/Studio editors',
+    !clientHubSrc.includes('onOpenInStudio') &&
+      !clientHubSrc.includes('DesignCanvasEditor') &&
+      !clientHubSrc.includes('CreativeProductionStudio') &&
+      clientHubSrc.includes('isClientEligibleForProductDownload') &&
+      clientHubSrc.includes('verifyResourceDownloadAccess'),
+    'ClientCreativeHub must route customization through Admin-managed production requests and gate approved SVG/asset downloads via client entitlement + server verification',
   );
   assert.ok(
     adminProdSrc.includes('Launch Studio Canvas for Brief'),

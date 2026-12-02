@@ -19,22 +19,20 @@ function run() {
   const legacyCompanyExp = resolveClientExperience('Company', 'Business');
 
   assert.equal(artistExp.osMode, 'artist');
-  assert.equal(artistExp.isOverride, false);
+  assert.equal(artistExp.isArtist, true);
   assert.equal(brandExp.osMode, 'brand');
-  assert.equal(brandExp.isOverride, false);
+  assert.equal(brandExp.isArtist, false);
   assert.equal(legacyCompanyExp.osMode, 'brand');
-  assert.equal(legacyCompanyExp.isOverride, false);
+  assert.equal(legacyCompanyExp.isBrandOrCompany, true);
 
-  // OS Mode Switcher override capability
-  const artistSwitchedToBrand = resolveClientExperience('Artist', 'Artist', 'brand');
-  assert.equal(artistSwitchedToBrand.osMode, 'brand');
-  assert.equal(artistSwitchedToBrand.isArtist, false);
-  assert.equal(artistSwitchedToBrand.isOverride, true);
+  // Strict single-experience binding: clientProfile.accountType governs over mismatched workspace metadata
+  const lockedArtistExp = resolveClientExperience('Artist', 'Brand');
+  assert.equal(lockedArtistExp.osMode, 'artist');
+  assert.equal(lockedArtistExp.isArtist, true);
 
-  const brandSwitchedToArtist = resolveClientExperience('Brand', 'Brand', 'artist');
-  assert.equal(brandSwitchedToArtist.osMode, 'artist');
-  assert.equal(brandSwitchedToArtist.isArtist, true);
-  assert.equal(brandSwitchedToArtist.isOverride, true);
+  const lockedBrandExp = resolveClientExperience('Brand', 'Artist');
+  assert.equal(lockedBrandExp.osMode, 'brand');
+  assert.equal(lockedBrandExp.isArtist, false);
 
   const artistItems = artistExp.navGroups.flatMap(g => g.items);
   const brandItems = brandExp.navGroups.flatMap(g => g.items);

@@ -250,7 +250,6 @@ export interface ClientExperienceConfig {
   accountTypeWarning?: string;
   navGroups: ClientNavGroup[];
   accountNavItem: ClientNavItem;
-  isOverride?: boolean;
 }
 
 export interface ProductionRequestPrefill {
@@ -407,10 +406,9 @@ export function getRequestCategoriesForExperience(isArtist: boolean): string[] {
 export function resolveClientExperience(
   accountType?: ClientProfile['accountType'] | string | null,
   workspaceType?: Workspace['type'] | string | null,
-  overrideMode?: ClientOSMode | null,
 ): ClientExperienceConfig {
   const inspection = inspectAccountType(accountType, workspaceType);
-  const isArtist = overrideMode ? overrideMode === 'artist' : inspection.canonicalType === 'Artist';
+  const isArtist = inspection.canonicalType === 'Artist';
   const osMode: ClientOSMode = isArtist ? 'artist' : 'brand';
 
   const primaryGroup: ClientNavGroup = {
@@ -466,7 +464,6 @@ export function resolveClientExperience(
         : 'Your brand identity, campaign creative, requests, and production team in one workspace.',
     isArtist,
     isBrandOrCompany: !isArtist,
-    isOverride: Boolean(overrideMode && overrideMode !== inspection.canonicalType.toLowerCase()),
     ...(inspection.warning ? { accountTypeWarning: inspection.warning } : {}),
     navGroups: [primaryGroup],
     accountNavItem,

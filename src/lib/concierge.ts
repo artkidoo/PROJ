@@ -546,7 +546,6 @@ export async function runCreativeConciergeTurn(payload: {
   workspaceId: string;
   threadId?: string;
   message: string;
-  osModeOverride?: 'artist' | 'brand';
 }): Promise<{
   thread: ConciergeThread;
   aiConfigured: boolean;

@@ -1670,7 +1670,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
       {workspaceTab === 'catalog' && (<>
 
       {/* 4-Layer Architecture Clarity Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+      <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
         <div className="border border-[#1E1E1E] bg-[#0A0A0A] p-3.5 space-y-1">
           <p className="text-[10px] font-mono uppercase tracking-widest text-amber-300">01 · Internal Master Templates</p>
           <p className="font-semibold text-white">Design Canvas &amp; Family Sources</p>
@@ -1747,7 +1747,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
       </div>
 
       {/* Filter Bar */}
-      <section className="border border-[#1D1D1D] bg-[#0B0B0B] p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <section className="border border-[#1D1D1D] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative">
           <Search size={14} className="absolute left-3 top-3 text-neutral-500" />
           <input
@@ -3649,7 +3649,7 @@ export const AdminCreativeProducts: React.FC<AdminCreativeProductsProps> = ({
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={e => void handleSaveDrop(e)}
-            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-[#2B2B2B] bg-[#0B0B0B] p-6 space-y-4"
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-[#2B2B2B] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#1E1E1E] pb-3">
               <div>

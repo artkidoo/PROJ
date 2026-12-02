@@ -122,7 +122,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
     <div className="flex min-h-screen flex-col bg-[#080808] text-[#F3F3F3] antialiased">
       <PublicHeader current="register" navigate={navigate} />
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-4 py-12 sm:px-8 sm:py-16">
-        <div className="w-full max-w-2xl border border-[#242424] bg-[#0C0C0C] p-6 sm:p-8">
+        <div className="w-full max-w-2xl border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-5 sm:p-8">
           <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#FF1E1E]">
             Create Client Account
           </p>
@@ -208,12 +208,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                   <span className="block text-[10px] font-mono uppercase tracking-widest text-neutral-400">
                     Workspace Experience *
                   </span>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-2 grid grid-cols-2 gap-2.5 sm:gap-3">
                     <button
                       type="button"
                       aria-pressed={accountType === 'Artist'}
                       onClick={() => setAccountType('Artist')}
-                      className={`flex items-start gap-3 border p-4 text-left transition-colors ${
+                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3 border p-3 sm:p-4 text-left transition-colors ${
                         accountType === 'Artist'
                           ? 'border-[#FF1E1E] bg-[#FF1E1E]/10 text-white'
                           : 'border-[#262626] bg-[#121212] text-neutral-400 hover:border-[#444] hover:text-white'
@@ -221,8 +221,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                     >
                       <Disc3 size={18} className="mt-0.5 shrink-0 text-[#FF1E1E]" />
                       <span>
-                        <span className="block text-sm font-bold">Artist</span>
-                        <span className="mt-1 block text-xs text-neutral-400">
+                        <span className="block text-xs sm:text-sm font-bold">Artist</span>
+                        <span className="mt-1 block text-[11px] sm:text-xs text-neutral-400 leading-snug">
                           Artist OS for releases, press kits, content engine, and assets.
                         </span>
                       </span>
@@ -232,7 +232,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                       type="button"
                       aria-pressed={accountType === 'Brand'}
                       onClick={() => setAccountType('Brand')}
-                      className={`flex items-start gap-3 border p-4 text-left transition-colors ${
+                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3 border p-3 sm:p-4 text-left transition-colors ${
                         accountType === 'Brand'
                           ? 'border-[#FF1E1E] bg-[#FF1E1E]/10 text-white'
                           : 'border-[#262626] bg-[#121212] text-neutral-400 hover:border-[#444] hover:text-white'
@@ -240,8 +240,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                     >
                       <Briefcase size={18} className="mt-0.5 shrink-0 text-[#FF1E1E]" />
                       <span>
-                        <span className="block text-sm font-bold">Brand</span>
-                        <span className="mt-1 block text-xs text-neutral-400">
+                        <span className="block text-xs sm:text-sm font-bold">Brand</span>
+                        <span className="mt-1 block text-[11px] sm:text-xs text-neutral-400 leading-snug">
                           Brand OS for identity systems, creative visuals, and documents.
                         </span>
                       </span>

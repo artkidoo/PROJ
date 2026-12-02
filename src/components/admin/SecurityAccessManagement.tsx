@@ -39,26 +39,26 @@ export const SecurityAccessManagement: React.FC = () => {
         <p className="mt-1 text-sm text-neutral-400">Inspect active administrative access controls, Firestore security enforcement boundaries, and session authentication integrity.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="border border-[#1E1E1E] border-t-2 border-t-emerald-500 bg-[#0B0B0B] p-4 sm:p-5">
           <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400">Active Administrators</p>
-          <p className="mt-2 text-2xl font-bold text-white">{activeAdminsCount}</p>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-white">{activeAdminsCount}</p>
           <p className="mt-1 text-xs text-neutral-500">Authenticated via verified Firebase Auth UIDs</p>
         </div>
-        <div className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Suspended / Revoked Access</p>
-          <p className="mt-2 text-2xl font-bold text-white">{suspendedAdminsCount}</p>
-          <p className="mt-1 text-xs text-neutral-500">Instantly denied by backend rules & asserts</p>
+        <div className="border border-[#1E1E1E] border-t-2 border-t-amber-500/80 bg-[#0B0B0B] p-4 sm:p-5">
+          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Suspended / Revoked</p>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-white">{suspendedAdminsCount}</p>
+          <p className="mt-1 text-xs text-neutral-500">Instantly denied by backend rules &amp; asserts</p>
         </div>
-        <div className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5">
+        <div className="col-span-2 sm:col-span-1 border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 sm:p-5">
           <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">Firestore Security Rules</p>
-          <p className="mt-2 text-2xl font-bold text-white">Active (v2)</p>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-white">Active (v2)</p>
           <p className="mt-1 text-xs text-neutral-500">Default-deny with master gate relational checks</p>
         </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <section className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+        <section className="border border-[#1E1E1E] border-t-2 border-t-emerald-500/80 bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 text-white">
             <ShieldCheck size={18} className="text-emerald-400" />
             <h3 className="text-base font-bold">Role-Based Access Control Architecture</h3>
@@ -67,31 +67,31 @@ export const SecurityAccessManagement: React.FC = () => {
             KeedoHub enforces strict role validation across client workspaces and administrative modules. All sensitive operations require server-side callable functions executing `assertActiveAdmin()`.
           </p>
           <div className="space-y-2 text-xs">
-            <div className="rounded border border-[#222] bg-[#111] p-3 flex justify-between items-center">
+            <div className="border border-[#1E1E1E] bg-[#111111] p-3 flex justify-between items-center">
               <div>
                 <strong className="text-white">Platform Owner / Super Admin</strong>
                 <p className="text-neutral-500 text-[11px]">Full platform governance, admin grants, financial oversight.</p>
               </div>
-              <span className="text-[10px] font-semibold uppercase text-emerald-400">Protected</span>
+              <span className="text-[10px] font-mono font-semibold uppercase text-emerald-400">Protected</span>
             </div>
-            <div className="rounded border border-[#222] bg-[#111] p-3 flex justify-between items-center">
+            <div className="border border-[#1E1E1E] bg-[#111111] p-3 flex justify-between items-center">
               <div>
                 <strong className="text-white">Platform Administrator</strong>
                 <p className="text-neutral-500 text-[11px]">Client accounts, workspace management, catalog governance.</p>
               </div>
-              <span className="text-[10px] font-semibold uppercase text-emerald-400">Protected</span>
+              <span className="text-[10px] font-mono font-semibold uppercase text-emerald-400">Protected</span>
             </div>
-            <div className="rounded border border-[#222] bg-[#111] p-3 flex justify-between items-center">
+            <div className="border border-[#1E1E1E] bg-[#111111] p-3 flex justify-between items-center">
               <div>
                 <strong className="text-white">Production Administrator</strong>
                 <p className="text-neutral-500 text-[11px]">Creative production studio, task progression, deliverable QA.</p>
               </div>
-              <span className="text-[10px] font-semibold uppercase text-emerald-400">Protected</span>
+              <span className="text-[10px] font-mono font-semibold uppercase text-emerald-400">Protected</span>
             </div>
           </div>
         </section>
 
-        <section className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+        <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 text-white">
             <Lock size={18} className="text-[#FF1E1E]" />
             <h3 className="text-base font-bold">Security Safeguards & Invariants</h3>

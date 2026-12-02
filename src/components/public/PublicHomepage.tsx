@@ -593,7 +593,9 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
               {PRODUCTION_WORKFLOW_STEPS.map(stage => (
                 <div
                   key={stage.step}
-                  className="min-w-0 border border-[#222222] bg-[#080808] p-3.5 sm:p-6 flex flex-col justify-between gap-4"
+                  className={`min-w-0 border border-[#222222] bg-[#080808] p-3.5 sm:p-6 flex flex-col justify-between gap-4 ${
+                    stage.highlight ? 'border-t-2 border-t-[#FF1E1E]' : ''
+                  }`}
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
@@ -756,7 +758,7 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {(homepageCms.testimonials && homepageCms.testimonials.length > 0
                   ? homepageCms.testimonials
                   : [
@@ -788,9 +790,12 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
                 ).map(t => (
                   <div
                     key={t.id}
-                    className="border border-[#222222] bg-[#0D0D0D] p-6 sm:p-8 flex flex-col justify-between space-y-6 hover:border-[#333] transition-colors"
+                    className="border border-[#222222] border-t-2 border-t-[#2B2B2B] hover:border-t-[#FF1E1E] bg-[#0D0D0D] p-5 sm:p-8 flex flex-col justify-between space-y-6 transition-colors"
                   >
-                    <blockquote className="text-sm sm:text-base leading-relaxed text-neutral-300 italic">
+                    <blockquote
+                      className="text-sm sm:text-base leading-relaxed text-neutral-200 italic"
+                      style={{ fontFamily: 'var(--font-editorial)' }}
+                    >
                       “{t.quote}”
                     </blockquote>
                     <div className="border-t border-[#1C1C1C] pt-4 font-mono text-xs">
@@ -994,10 +999,10 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
           onClick={() => setSelectedProject(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-[#2A2A2A] bg-[#0B0B0B]"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#1E1E1E] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#1E1E1E] px-4 sm:px-6 py-4 bg-[#0D0D0D]">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF1E1E]">
                 {selectedProject.sample ? 'Studio Concept Study' : 'Portfolio Case'} · {selectedProject.discipline}
               </span>

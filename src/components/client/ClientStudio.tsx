@@ -346,9 +346,9 @@ const RELEASE_CHECKLIST_ITEMS: Array<{
   { key: 'marketingAssetsReady', label: 'Promo assets ready' },
 ];
 
-const panelClass = 'rounded-lg border border-[#222222] bg-[#0C0C0C] p-4 sm:p-6';
+const panelClass = 'border border-[#222222] bg-[#0B0B0B] p-4 sm:p-6';
 const fieldClass =
-  'w-full rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2.5 text-sm text-white outline-none focus:border-[#FF1E1E] transition-colors';
+  'w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2.5 text-sm text-white outline-none focus:border-[#FF1E1E] transition-colors';
 const labelClass = 'mb-1.5 block text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-neutral-500';
 
 function messageFromError(error: unknown): string {
@@ -1256,35 +1256,35 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
     return (
       <div className="space-y-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-4">
+          <div className="border border-[#222222] border-t-2 border-t-[#FF1E1E]/70 bg-[#0B0B0B] p-3.5 sm:p-4">
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Catalog Releases</p>
             <p className="mt-1.5 text-2xl font-black text-white tabular-nums">{releases.length}</p>
           </div>
-          <div className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-4">
+          <div className="border border-[#222222] border-t-2 border-t-emerald-500/70 bg-[#0B0B0B] p-3.5 sm:p-4">
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Live Releases</p>
             <p className="mt-1.5 text-2xl font-black text-emerald-400 tabular-nums">
               {releases.filter(r => r.status === 'Live').length}
             </p>
           </div>
-          <div className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-4">
+          <div className="border border-[#222222] border-t-2 border-t-white/25 bg-[#0B0B0B] p-3.5 sm:p-4">
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Content Pieces</p>
             <p className="mt-1.5 text-2xl font-black text-white tabular-nums">{contentItems.length}</p>
           </div>
-          <div className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-4">
+          <div className="border border-[#222222] border-t-2 border-t-amber-400/70 bg-[#0B0B0B] p-3.5 sm:p-4">
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Profile Health</p>
             <p className="mt-1.5 text-2xl font-black text-white tabular-nums">{completeness.score}%</p>
           </div>
         </div>
 
         {/* Profile Completeness Indicator */}
-        <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-4 space-y-2.5">
+        <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-white">
               Artist Profile Readiness ({completeness.completedCount}/{completeness.totalCount})
             </span>
             <span className="text-xs font-mono text-neutral-400 tabular-nums">{completeness.score}% complete</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded bg-[#1E1E1E]">
+          <div className="h-1.5 w-full overflow-hidden bg-[#1E1E1E]">
             <div
               className={`h-full ${completeness.score === 100 ? 'bg-emerald-500' : 'bg-[#FF1E1E]'}`}
               style={{ width: `${completeness.score}%` }}
@@ -1299,7 +1299,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
         <form onSubmit={saveArtistProfile} className={`${panelClass} space-y-5`}>
           {(coverImagePreview || artistProfile.coverImageUrl) && (
-            <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 h-28 overflow-hidden rounded-t-lg border-b border-[#1E1E1E] bg-[#090909]">
+            <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 h-28 overflow-hidden border-b border-[#1E1E1E] bg-[#090909]">
               <img
                 src={coverImagePreview || artistProfile.coverImageUrl}
                 alt={`${workspaceName || workspace.name} cover`}
@@ -1328,7 +1328,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           </div>
 
           {(artistProfile.spotify || artistProfile.appleMusic || artistProfile.youtube || artistProfile.instagram || artistProfile.website) && (
-            <div className="flex flex-wrap items-center gap-2 rounded border border-[#1E1E1E] bg-[#101010] px-3.5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 border border-[#1E1E1E] bg-[#101010] px-3.5 py-2.5 text-xs">
               <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 mr-1">Verified Channels:</span>
               {[
                 { label: 'Spotify', url: artistProfile.spotify },
@@ -1344,7 +1344,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     href={safeExternalUrl(ch.url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded border border-[#2C2C2C] bg-[#151515] px-2.5 py-1 text-neutral-200 hover:border-[#FF1E1E] hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1 border border-[#2C2C2C] bg-[#151515] px-2.5 py-1 text-neutral-200 hover:border-[#FF1E1E] hover:text-white transition-colors"
                   >
                     <span>{ch.label}</span>
                     <ExternalLink size={11} />
@@ -1358,7 +1358,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('studio')}
-                className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-3 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
               >
                 <Layers size={13} />
                 <span>Studio Production Desk</span>
@@ -1368,7 +1368,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('creative-hub')}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
+                className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#121212] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
               >
                 <Sparkles size={13} />
                 <span>Browse Artist Creative Department</span>
@@ -1378,7 +1378,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('documents')}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#121212] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
               >
                 <span>Open EPK &amp; Split Sheets</span>
               </button>
@@ -1401,7 +1401,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     references: [artistProfile.spotify, artistProfile.instagram, artistProfile.website].filter(Boolean).join('\n'),
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded border border-red-500/40 bg-red-950/20 px-3 py-2 text-xs font-medium text-red-200 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 border border-red-500/40 bg-red-950/20 px-3 py-2 text-xs font-medium text-red-200 hover:text-white transition-colors"
               >
                 <Plus size={13} />
                 <span>Request Promo / Press Kit</span>
@@ -1482,7 +1482,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             </label>
 
             {isGospelOrWorshipArtist(artistProfile) && (
-              <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded border border-[#2A2020] bg-[#120D0D] p-3.5">
+              <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2 border border-[#2A2020] border-l-2 border-l-[#FF1E1E] bg-[#120D0D] p-3.5">
                 <div className="sm:col-span-2">
                   <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">
                     Gospel &amp; Worship Artist Specialization
@@ -1803,7 +1803,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
           <button
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
           >
             <Save size={15} />
             {saving ? 'Saving…' : 'Save artist profile'}
@@ -1825,14 +1825,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
     return (
       <div className="space-y-5">
         {/* Brand Readiness Meter */}
-        <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-4 space-y-2.5">
+        <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-white">
               Brand System Completeness ({completeness.completedCount}/{completeness.totalCount})
             </span>
             <span className="text-xs font-mono text-neutral-400 tabular-nums">{completeness.score}% complete</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded bg-[#1E1E1E]">
+          <div className="h-1.5 w-full overflow-hidden bg-[#1E1E1E]">
             <div
               className={`h-full ${completeness.score === 100 ? 'bg-emerald-500' : 'bg-[#FF1E1E]'}`}
               style={{ width: `${completeness.score}%` }}
@@ -1846,9 +1846,9 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         </section>
 
         {/* Live Brand Token Preview */}
-        <section className={panelClass}>
+        <section className={`${panelClass} border-t-2 border-t-[#FF1E1E]`}>
           {(coverImagePreview || brandProfile.coverImageUrl) && (
-            <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 h-24 overflow-hidden rounded-t-lg border-b border-[#1E1E1E] bg-[#090909]">
+            <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 h-24 overflow-hidden border-b border-[#1E1E1E] bg-[#090909]">
               <img
                 src={coverImagePreview || brandProfile.coverImageUrl}
                 alt={`${workspaceName || workspace.name} cover`}
@@ -1865,10 +1865,10 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   alt={`${workspace.name} logo`}
                   referrerPolicy="no-referrer"
                   onError={() => setProfileImageFailed(true)}
-                  className="h-14 w-14 rounded border border-[#2A2A2A] bg-white p-1.5 object-contain shrink-0"
+                  className="h-14 w-14 border border-[#2A2A2A] bg-white p-1.5 object-contain shrink-0"
                 />
               ) : (
-                <div className="h-14 w-14 rounded border border-[#2A2A2A] bg-[#141414] flex items-center justify-center text-neutral-500 shrink-0">
+                <div className="h-14 w-14 border border-[#2A2A2A] bg-[#141414] flex items-center justify-center text-neutral-500 shrink-0">
                   <Palette size={20} />
                 </div>
               )}
@@ -1883,7 +1883,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {[
                 { label: 'Primary', hex: brandForm.primaryColor },
                 { label: 'Accent', hex: brandForm.accentColor || '#FF1E1E' },
@@ -1894,10 +1894,10 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   type="button"
                   onClick={() => void copyTextValue(swatch.hex.toUpperCase(), swatch.label, 'token')}
                   title={`Copy ${swatch.label} hex (${swatch.hex.toUpperCase()})`}
-                  className="flex items-center gap-2 rounded border border-[#242424] bg-[#111] px-2.5 py-1.5 text-left hover:border-[#FF1E1E] transition-colors"
+                  className="flex items-center gap-2 border border-[#242424] bg-[#111] px-2.5 py-1.5 text-left hover:border-[#FF1E1E] transition-colors"
                 >
                   <span
-                    className="h-4 w-4 rounded border border-white/20 shrink-0"
+                    className="h-4 w-4 border border-white/20 shrink-0"
                     style={{ backgroundColor: swatch.hex }}
                   />
                   <div>
@@ -1910,14 +1910,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               ))}
             </div>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 text-xs">
-            <div className="rounded border border-[#1E1E1E] bg-[#101010] p-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+            <div className="border border-[#1E1E1E] bg-[#101010] p-3">
               <p className="text-[10px] font-mono uppercase text-neutral-500">Display Typography</p>
-              <p className="mt-1 text-base font-bold text-white">{brandForm.typography?.displayFont || 'Plus Jakarta Sans'}</p>
+              <p className="mt-1 text-sm sm:text-base font-bold text-white truncate">{brandForm.typography?.displayFont || 'Plus Jakarta Sans'}</p>
             </div>
-            <div className="rounded border border-[#1E1E1E] bg-[#101010] p-3">
+            <div className="border border-[#1E1E1E] bg-[#101010] p-3">
               <p className="text-[10px] font-mono uppercase text-neutral-500">Body Typography</p>
-              <p className="mt-1 text-base font-medium text-neutral-200">{brandForm.typography?.bodyFont || 'Plus Jakarta Sans'}</p>
+              <p className="mt-1 text-sm sm:text-base font-medium text-neutral-200 truncate">{brandForm.typography?.bodyFont || 'Plus Jakarta Sans'}</p>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#1E1E1E] pt-4">
@@ -1925,7 +1925,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('creative-hub')}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
+                className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#121212] px-3 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] transition-colors"
               >
                 <Sparkles size={13} />
                 <span>Browse Brand Creative Department</span>
@@ -1935,7 +1935,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('documents')}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#121212] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white transition-colors"
               >
                 <span>Curated Brand Suites &amp; Guidelines</span>
               </button>
@@ -1944,7 +1944,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onRequestProduction(buildBrandProductionPrefill(workspace, brandProfile))}
-                className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
               >
                 <Plus size={13} />
                 <span>Request Brand Production</span>
@@ -2255,7 +2255,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   type="color"
                   value={brandForm.primaryColor}
                   onChange={event => setBrandForm(value => ({ ...value, primaryColor: event.target.value }))}
-                  className="h-10 w-12 rounded border border-[#303030] bg-[#141414] p-1"
+                  className="h-10 w-12 border border-[#303030] bg-[#141414] p-1"
                 />
                 <input
                   value={brandForm.primaryColor}
@@ -2271,7 +2271,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   type="color"
                   value={brandForm.accentColor || '#FF1E1E'}
                   onChange={event => setBrandForm(value => ({ ...value, accentColor: event.target.value }))}
-                  className="h-10 w-12 rounded border border-[#303030] bg-[#141414] p-1"
+                  className="h-10 w-12 border border-[#303030] bg-[#141414] p-1"
                 />
                 <input
                   value={brandForm.accentColor || ''}
@@ -2287,7 +2287,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   type="color"
                   value={brandForm.secondaryColor || '#0A0A0A'}
                   onChange={event => setBrandForm(value => ({ ...value, secondaryColor: event.target.value }))}
-                  className="h-10 w-12 rounded border border-[#303030] bg-[#141414] p-1"
+                  className="h-10 w-12 border border-[#303030] bg-[#141414] p-1"
                 />
                 <input
                   value={brandForm.secondaryColor || ''}
@@ -2439,7 +2439,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           </div>
           <button
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
           >
             <Save size={15} />
             {saving ? 'Saving…' : 'Save brand identity'}
@@ -2470,11 +2470,11 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex rounded border border-[#2A2A2A] bg-[#101010] p-0.5 mr-1">
+              <div className="inline-flex border border-[#2A2A2A] bg-[#101010] p-0.5 mr-1">
                 <button
                   type="button"
                   onClick={() => setReleaseViewMode('grid')}
-                  className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                  className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                     releaseViewMode === 'grid' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
                   }`}
                 >
@@ -2484,7 +2484,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 <button
                   type="button"
                   onClick={() => setReleaseViewMode('schedule')}
-                  className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                  className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                     releaseViewMode === 'schedule' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
                   }`}
                 >
@@ -2496,7 +2496,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateSection('creative-hub')}
-                  className="inline-flex items-center gap-1.5 rounded border border-[#FF1E1E]/50 bg-[#1A0909] px-2.5 py-1 text-xs font-mono text-white hover:bg-[#FF1E1E]/20 whitespace-nowrap shrink-0 mr-1"
+                  className="inline-flex items-center gap-1.5 border border-[#FF1E1E]/50 bg-[#1A0909] px-2.5 py-1 text-xs font-mono text-white hover:bg-[#FF1E1E]/20 whitespace-nowrap shrink-0 mr-1"
                 >
                   <Sparkles size={12} className="text-[#FF1E1E]" />
                   <span>Explore Release Packs</span>
@@ -2509,7 +2509,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     key={status}
                     type="button"
                     onClick={() => setReleaseFilter(status)}
-                    className={`rounded px-2.5 py-1 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
+                    className={`px-2.5 py-1 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
                       releaseFilter === status
                         ? 'bg-white text-black font-semibold'
                         : 'border border-[#2A2A2A] bg-[#121212] text-neutral-400 hover:text-white'
@@ -2525,7 +2525,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           {loading && releases.length === 0 ? (
             <p className="py-8 text-sm text-neutral-500">Loading your catalog…</p>
           ) : filteredReleases.length === 0 ? (
-            <div className="rounded border border-dashed border-[#2C2C2C] p-8 text-center space-y-2">
+            <div className="border border-dashed border-[#2C2C2C] p-8 text-center space-y-2">
               <p className="text-sm text-neutral-400">
                 {releases.length === 0
                   ? 'Your release catalog starts here. Add your first single, EP or album on the right.'
@@ -2541,7 +2541,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 return (
                   <article
                     key={release.id}
-                    className="rounded-lg border border-[#242424] bg-[#111] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="border border-[#242424] bg-[#101010] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -2567,7 +2567,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => setInspectedRelease(release)}
-                        className="inline-flex items-center gap-1 rounded border border-[#333] bg-[#161616] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+                        className="inline-flex items-center gap-1 border border-[#333] bg-[#161616] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
                       >
                         <Eye size={12} />
                         <span>Inspect</span>
@@ -2575,7 +2575,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => editRelease(release)}
-                        className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-neutral-200 hover:text-white"
+                        className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-neutral-200 hover:text-white"
                       >
                         <Pencil size={12} />
                         <span>Edit</span>
@@ -2586,7 +2586,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               })}
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               {filteredReleases.map(release => {
                 const coverAsset = assets.find(asset => asset.storagePath === release.artworkPath);
                 const coverPreview = release.artworkUrl || (coverAsset ? previewUrls[coverAsset.id] : '');
@@ -2600,7 +2600,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 const readiness = evaluateReleaseReadiness(release);
 
                 return (
-                  <article key={release.id} className="overflow-hidden rounded-lg border border-[#252525] bg-[#111] flex flex-col">
+                  <article key={release.id} className="overflow-hidden border border-[#252525] bg-[#101010] flex flex-col">
                     {coverPreview && !coverBroken ? (
                       <img
                         src={coverPreview}
@@ -2626,7 +2626,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           aria-label={`Status for ${release.title}`}
                           value={release.status}
                           onChange={event => void setReleaseStatus(release, event.target.value as ReleaseStatus)}
-                          className="rounded border border-[#333] bg-[#141414] px-2 py-1 text-[11px] font-mono text-neutral-200 shrink-0"
+                          className="border border-[#333] bg-[#141414] px-2 py-1 text-[11px] font-mono text-neutral-200 shrink-0"
                         >
                           <option>Draft</option>
                           <option>Scheduled</option>
@@ -2640,7 +2640,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           <span>Release readiness</span>
                           <span>{readiness.completed}/{readiness.total} ({readiness.percent}%)</span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded bg-[#222]">
+                        <div className="h-1.5 w-full overflow-hidden bg-[#222]">
                           <div
                             className={`h-full ${readiness.percent === 100 ? 'bg-emerald-500' : 'bg-[#FF1E1E]'}`}
                             style={{ width: `${readiness.percent}%` }}
@@ -2693,7 +2693,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       </div>
 
                       {linkedProject && (
-                        <div className="rounded border border-[#242424] bg-[#0B0B0B] px-2.5 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div className="border border-[#242424] bg-[#0B0B0B] px-2.5 py-2 flex items-center justify-between gap-2 text-xs">
                           <div className="min-w-0">
                             <p className="font-medium text-neutral-200 truncate">Project: {linkedProject.title}</p>
                             <p className="text-[10px] font-mono text-neutral-500 tabular-nums">
@@ -2733,7 +2733,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         </button>
                       )}
 
-                      <details className="rounded border border-[#202020] bg-[#0B0B0B] p-2.5 text-xs">
+                      <details className="border border-[#202020] bg-[#0B0B0B] p-2.5 text-xs">
                         <summary className="cursor-pointer font-medium text-neutral-300 flex items-center gap-1.5">
                           <CheckSquare size={12} className="text-amber-400" />
                           <span>
@@ -2804,7 +2804,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => setInspectedRelease(release)}
-                          className="inline-flex items-center gap-1 rounded border border-[#333] bg-[#161616] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
+                          className="inline-flex items-center gap-1 border border-[#333] bg-[#161616] px-2.5 py-1.5 text-xs text-white hover:border-[#FF1E1E]"
                         >
                           <Eye size={12} />
                           Inspect
@@ -2812,7 +2812,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => editRelease(release)}
-                          className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-white hover:border-neutral-500"
+                          className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-white hover:border-neutral-500"
                         >
                           <Pencil size={12} />
                           Edit
@@ -2821,7 +2821,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           <button
                             type="button"
                             onClick={() => onRequestProduction(buildReleaseProductionPrefill(release, workspace))}
-                            className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/50 bg-[#1B0C0C] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
+                            className="inline-flex items-center gap-1 border border-[#FF1E1E]/50 bg-[#1B0C0C] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
                           >
                             <Sparkles size={12} />
                             Request Visual Pack
@@ -2831,7 +2831,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           <button
                             type="button"
                             onClick={() => onNavigateSection('creative-hub')}
-                            className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-950/20 px-2.5 py-1.5 text-xs text-amber-200 hover:text-white"
+                            className="inline-flex items-center gap-1 border border-amber-500/40 bg-amber-950/20 px-2.5 py-1.5 text-xs text-amber-200 hover:text-white"
                           >
                             <Sparkles size={12} />
                             Creative Packs
@@ -2856,7 +2856,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                               });
                               onNavigateSection('content');
                             }}
-                            className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-neutral-200 hover:text-white"
+                            className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-neutral-200 hover:text-white"
                           >
                             <FilePlus2 size={12} />
                             Draft Copy
@@ -2865,7 +2865,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => void removeRecord('releases', release.id)}
-                          className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-neutral-400 hover:text-red-300"
+                          className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-neutral-400 hover:text-red-300"
                         >
                           <Trash2 size={12} />
                           Delete
@@ -3069,7 +3069,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           )}
           <button
             disabled={saving}
-            className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
           >
             <Plus size={15} />
             {saving ? 'Saving…' : releaseEditingId ? 'Save changes' : 'Create release'}
@@ -3102,7 +3102,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
     return (
       <div className="space-y-5">
         {/* Creative Department & Studio Production Launcher */}
-        <section className={`${panelClass} flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+        <section className={`${panelClass} border-t-2 border-t-[#FF1E1E] flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-red-400">
               {isArtist ? 'Artist Department · Content Engine' : 'Brand Department · Content Studio'}
@@ -3121,7 +3121,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('studio')}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3.5 py-2.5 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#121212] px-3.5 py-2.5 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0"
               >
                 <span>Open {isArtist ? 'Artist Studio' : 'Brand Studio'}</span>
               </button>
@@ -3130,7 +3130,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateSection('creative-hub')}
-                className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
               >
                 <Sparkles size={14} />
                 <span>Open Creative Department</span>
@@ -3154,7 +3154,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     onNavigateSection('requests');
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2.5 text-xs font-medium text-neutral-200 hover:text-white whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#121212] px-3 py-2.5 text-xs font-medium text-neutral-200 hover:text-white whitespace-nowrap shrink-0"
               >
                 <span>Request Studio Production</span>
               </button>
@@ -3176,7 +3176,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         key={phase}
                         type="button"
                         onClick={() => setContentPhaseFilter(phase)}
-                        className={`rounded px-2.5 py-1 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
+                        className={`px-2.5 py-1 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
                           contentPhaseFilter === phase
                             ? 'bg-white text-black font-semibold'
                             : 'border border-[#2A2A2A] bg-[#121212] text-neutral-400 hover:text-white'
@@ -3187,11 +3187,11 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     );
                   })}
                 </div>
-                <div className="inline-flex rounded border border-[#2A2A2A] bg-[#101010] p-0.5">
+                <div className="inline-flex border border-[#2A2A2A] bg-[#101010] p-0.5">
                   <button
                     type="button"
                     onClick={() => setContentViewMode('list')}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                       contentViewMode === 'list' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -3201,7 +3201,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   <button
                     type="button"
                     onClick={() => setContentViewMode('schedule')}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                       contentViewMode === 'schedule' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -3211,7 +3211,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   <button
                     type="button"
                     onClick={() => setContentViewMode('monthly')}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                       contentViewMode === 'monthly' ? 'bg-[#FF1E1E] text-white font-semibold' : 'text-neutral-400 hover:text-white'
                     }`}
                   >
@@ -3229,7 +3229,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       type="month"
                       value={plannedMonth}
                       onChange={e => setPlannedMonth(e.target.value || new Date().toISOString().slice(0, 7))}
-                      className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1 text-xs font-mono text-white outline-none focus:border-[#FF1E1E]"
+                      className="border border-[#2C2C2C] bg-[#141414] px-2.5 py-1 text-xs font-mono text-white outline-none focus:border-[#FF1E1E]"
                     />
                   </label>
                 )}
@@ -3238,7 +3238,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     aria-label="Filter content by release"
                     value={contentReleaseFilter}
                     onChange={event => setContentReleaseFilter(event.target.value)}
-                    className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
+                    className="border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
                   >
                     <option value="All">All releases</option>
                     {releases.map(rel => (
@@ -3253,7 +3253,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     aria-label="Filter content by project"
                     value={contentProjectFilter}
                     onChange={event => setContentProjectFilter(event.target.value)}
-                    className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
+                    className="border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
                   >
                     <option value="All">All projects</option>
                     {projects.map(proj => (
@@ -3269,7 +3269,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     value={contentSearch}
                     onChange={event => setContentSearch(event.target.value)}
                     placeholder="Search copy, captions & notes…"
-                    className="w-full rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                    className="w-full border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                   />
                 </label>
               </div>
@@ -3364,7 +3364,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               ? filteredContent.filter(item => (item.scheduledDate || '').startsWith(plannedMonth))
               : filteredContent
             ).length === 0 ? (
-              <p className="rounded border border-dashed border-[#333] p-6 text-center text-sm text-neutral-500">
+              <p className="border border-dashed border-[#333] p-6 text-center text-sm text-neutral-500">
                 {contentItems.length === 0
                   ? 'No creative material yet. Add the first caption, lyric, promotional copy or social post.'
                   : contentViewMode === 'monthly'
@@ -3384,12 +3384,12 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     .map(id => assets.find(a => a.id === id))
                     .filter((a): a is StudioAsset => Boolean(a));
                   return (
-                    <article key={item.id} className="rounded-lg border border-[#252525] bg-[#111] p-4">
+                    <article key={item.id} className="border border-[#252525] bg-[#101010] p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             {item.scheduledDate && (
-                              <span className="rounded border border-amber-500/30 bg-amber-950/20 px-2 py-0.5 text-[10px] font-mono text-amber-300 tabular-nums">
+                              <span className="border border-amber-500/30 bg-amber-950/20 px-2 py-0.5 text-[10px] font-mono text-amber-300 tabular-nums">
                                 {item.scheduledDate}
                               </span>
                             )}
@@ -3406,7 +3406,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           aria-label={`Status for ${item.title}`}
                           value={item.status}
                           onChange={event => void saveStatus('contentItems', item.id, event.target.value)}
-                          className="rounded border border-[#333] bg-[#141414] px-2 py-1 text-xs text-neutral-300"
+                          className="border border-[#333] bg-[#141414] px-2 py-1 text-xs text-neutral-300"
                         >
                           <option>Draft</option>
                           <option>In progress</option>
@@ -3436,7 +3436,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                                 ...(linkedRelease ? { linkedReleaseId: linkedRelease.id, linkedReleaseTitle: linkedRelease.title } : {}),
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/40 bg-[#1B0C0C] px-2.5 py-1.5 text-xs text-white hover:bg-[#FF1E1E] transition-colors"
+                            className="inline-flex items-center gap-1 border border-[#FF1E1E]/40 bg-[#1B0C0C] px-2.5 py-1.5 text-xs text-white hover:bg-[#FF1E1E] transition-colors"
                           >
                             <Sparkles size={12} />
                             Request Visual Production
@@ -3445,7 +3445,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => void copyTextValue(item.body, item.id, 'content')}
-                          className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-neutral-200 hover:border-neutral-500 hover:text-white"
+                          className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-neutral-200 hover:border-neutral-500 hover:text-white"
                         >
                           {copiedContentId === item.id ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                           {copiedContentId === item.id ? 'Copied' : 'Copy text'}
@@ -3453,7 +3453,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => editContent(item)}
-                          className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-white hover:border-neutral-500"
+                          className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-white hover:border-neutral-500"
                         >
                           <Pencil size={12} />
                           Edit
@@ -3461,7 +3461,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => void removeRecord('contentItems', item.id)}
-                          className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1.5 text-xs text-neutral-400 hover:text-red-300"
+                          className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1.5 text-xs text-neutral-400 hover:text-red-300"
                         >
                           <Trash2 size={12} />
                           Delete
@@ -3596,7 +3596,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             {assets.length > 0 && (
               <div className="space-y-1.5">
                 <span className={labelClass}>Link Workspace Assets (optional)</span>
-                <div className="max-h-28 overflow-y-auto rounded border border-[#2A2A2A] bg-[#121212] p-2 space-y-1">
+                <div className="max-h-28 overflow-y-auto border border-[#2A2A2A] bg-[#121212] p-2 space-y-1">
                   {assets.slice(0, 20).map(asset => {
                     const checked = contentForm.assetIds.includes(asset.id);
                     return (
@@ -3648,7 +3648,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             </label>
             <button
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
             >
               <Plus size={15} />
               {saving ? 'Saving…' : contentEditingId ? 'Save material' : 'Add to content library'}
@@ -3714,7 +3714,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </label>
             )}
           </div>
-          <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0">
+          <label className="inline-flex cursor-pointer items-center justify-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0">
             <Upload size={15} />
             {uploading ? 'Uploading…' : 'Upload asset'}
             <input
@@ -3749,17 +3749,17 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         </div>
 
         {/* Filter, View Switch & Search Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-lg border border-[#1E1E1E] bg-[#0B0B0B] px-4 py-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border border-[#1E1E1E] bg-[#0B0B0B] px-4 py-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {categories.map(category => (
               <button
                 key={category}
                 type="button"
                 onClick={() => setAssetFilterCategory(category)}
-                className={`rounded px-2.5 py-1 text-xs font-mono whitespace-nowrap shrink-0 transition-colors ${
+                className={`px-2.5 py-1 text-xs font-mono whitespace-nowrap shrink-0 transition-colors ${
                   assetFilterCategory === category
                     ? 'bg-white text-black font-semibold'
-                    : 'border border-[#2A2A2A] bg-[#141414] text-neutral-400 hover:text-white'
+                    : 'border border-[#2A2A2A] bg-[#121212] text-neutral-400 hover:text-white'
                 }`}
               >
                 {category}
@@ -3767,11 +3767,11 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded border border-[#2A2A2A] bg-[#101010] p-0.5">
+            <div className="inline-flex border border-[#2A2A2A] bg-[#101010] p-0.5">
               <button
                 type="button"
                 onClick={() => setAssetViewMode('grid')}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                   assetViewMode === 'grid' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -3781,7 +3781,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setAssetViewMode('list')}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-mono ${
+                className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono ${
                   assetViewMode === 'list' ? 'bg-white text-black font-semibold' : 'text-neutral-400 hover:text-white'
                 }`}
               >
@@ -3793,7 +3793,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               aria-label="Filter assets by status"
               value={assetFilterStatus}
               onChange={event => setAssetFilterStatus(event.target.value as typeof assetFilterStatus)}
-              className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
+              className="border border-[#2C2C2C] bg-[#121212] px-2.5 py-1.5 text-xs text-neutral-200 outline-none focus:border-[#FF1E1E]"
             >
               <option value="All">All statuses</option>
               <option value="Approved">Approved</option>
@@ -3806,7 +3806,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 value={assetSearch}
                 onChange={event => setAssetSearch(event.target.value)}
                 placeholder="Search assets…"
-                className="w-full rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#2C2C2C] bg-[#121212] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
             </label>
           </div>
@@ -3821,7 +3821,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             No assets match this category or search query.
           </div>
         ) : assetViewMode === 'list' ? (
-          <div className="overflow-x-auto rounded-lg border border-[#222] bg-[#0C0C0C]">
+          <div className="overflow-x-auto border border-[#222] bg-[#0B0B0B]">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#1E1E1E] bg-[#111] text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                 <tr>
@@ -3854,14 +3854,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => setInspectedAsset(asset)}
-                          className="rounded border border-[#333] px-2 py-1 text-[11px] text-white hover:border-[#FF1E1E]"
+                          className="border border-[#333] px-2 py-1 text-[11px] text-white hover:border-[#FF1E1E]"
                         >
                           Preview
                         </button>
                         <button
                           type="button"
                           onClick={() => void downloadAsset(asset)}
-                          className="rounded border border-[#333] px-2 py-1 text-[11px] text-neutral-200 hover:text-white"
+                          className="border border-[#333] px-2 py-1 text-[11px] text-neutral-200 hover:text-white"
                         >
                           Download
                         </button>
@@ -3880,12 +3880,12 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             </table>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
             {filteredAssets.map(asset => {
               const previewUrl = previewUrls[asset.id] || asset.downloadUrl;
               const statusLabel = asset.status || 'Draft';
               return (
-                <article key={asset.id} className="overflow-hidden rounded-lg border border-[#252525] bg-[#0D0D0D] flex flex-col">
+                <article key={asset.id} className="overflow-hidden border border-[#242424] bg-[#0B0B0B] flex flex-col">
                   {previewUrl && asset.mimeType?.startsWith('image/') && !failedAssetIds[asset.id] ? (
                     <img
                       src={previewUrl}
@@ -3898,7 +3898,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   ) : previewUrl && asset.mimeType?.startsWith('video/') ? (
                     <video controls preload="metadata" src={previewUrl} className="aspect-[4/3] w-full bg-black object-contain" />
                   ) : previewUrl && asset.mimeType?.startsWith('audio/') ? (
-                    <div className="flex aspect-[4/3] items-center justify-center bg-[#121212] p-5">
+                    <div className="flex aspect-[4/3] items-center justify-center bg-[#121212] p-3 sm:p-5">
                       <audio controls src={previewUrl} className="w-full" />
                     </div>
                   ) : previewUrl && asset.mimeType === 'application/pdf' ? (
@@ -3908,14 +3908,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       className="flex aspect-[4/3] items-center justify-center bg-[#121212] text-neutral-500 cursor-pointer hover:text-white"
                       onClick={() => setInspectedAsset(asset)}
                     >
-                      <ImagePlus size={32} />
+                      <ImagePlus size={28} />
                     </div>
                   )}
-                  <div className="space-y-2 p-4 flex-1 flex flex-col">
+                  <div className="space-y-2 p-2.5 sm:p-4 flex-1 flex flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-semibold text-white">{asset.name}</h3>
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 tabular-nums">
+                        <h3 className="truncate text-xs sm:text-sm font-semibold text-white">{asset.name}</h3>
+                        <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-neutral-500 tabular-nums truncate">
                           {asset.category} · {fileSizeLabel(asset.fileSizeBytes || 0)} · {statusLabel}
                         </p>
                       </div>
@@ -3924,7 +3924,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         onClick={() => void downloadAsset(asset)}
                         disabled={loadingAssetId === asset.id}
                         aria-label={`Download ${asset.name}`}
-                        className="rounded border border-[#333] p-2 text-neutral-300 hover:text-white disabled:opacity-50 shrink-0"
+                        className="border border-[#333] p-2 text-neutral-300 hover:text-white disabled:opacity-50 shrink-0"
                       >
                         <ArrowDownToLine size={14} />
                       </button>
@@ -3942,7 +3942,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => setInspectedAsset(asset)}
-                        className="inline-flex items-center gap-1 rounded border border-[#333] bg-[#161616] px-2.5 py-1 text-[11px] text-white hover:border-[#FF1E1E]"
+                        className="inline-flex items-center gap-1 border border-[#333] bg-[#161616] px-2.5 py-1 text-[11px] text-white hover:border-[#FF1E1E]"
                       >
                         <Eye size={11} />
                         Inspect
@@ -3951,7 +3951,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         type="button"
                         onClick={() => void loadAssetUrl(asset).catch(loadError => setError(messageFromError(loadError)))}
                         disabled={loadingAssetId === asset.id}
-                        className="rounded border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white disabled:opacity-50"
+                        className="border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white disabled:opacity-50"
                       >
                         {loadingAssetId === asset.id ? 'Loading…' : previewUrls[asset.id] ? 'Preview loaded' : 'Load preview'}
                       </button>
@@ -3959,7 +3959,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => void setAssetAsImage(asset, 'artist')}
-                          className="rounded border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white"
+                          className="border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white"
                         >
                           Use as artist image
                         </button>
@@ -3968,7 +3968,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => void setAssetAsImage(asset, 'brand')}
-                          className="rounded border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white"
+                          className="border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white"
                         >
                           Use as logo
                         </button>
@@ -3988,7 +3988,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                               ...(asset.releaseId ? { linkedReleaseId: asset.releaseId } : {}),
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/40 bg-[#1B0C0C] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#FF1E1E] transition-colors"
+                          className="inline-flex items-center gap-1 border border-[#FF1E1E]/40 bg-[#1B0C0C] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#FF1E1E] transition-colors"
                         >
                           <Sparkles size={11} />
                           Request with Asset
@@ -3998,7 +3998,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => void setAssetAsCover(asset)}
-                          className="rounded border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white"
+                          className="border border-[#333] px-2.5 py-1 text-[11px] text-neutral-300 hover:text-white"
                         >
                           Use as cover
                         </button>
@@ -4041,11 +4041,11 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 </button>
               )}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
               {resourceHistory.slice(0, 6).map(entry => (
                 <div
                   key={`${entry.productId}-${entry.lastAccessedAt}`}
-                  className="rounded border border-[#222] bg-[#111] p-3 flex items-center justify-between gap-3 text-xs"
+                  className="border border-[#222] bg-[#101010] p-2.5 sm:p-3 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-white truncate">{entry.titleSnapshot || entry.productId}</p>
@@ -4075,7 +4075,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           });
           if (approvedDeliverables.length === 0) return null;
           return (
-            <section className={`${panelClass} space-y-4`}>
+            <section className={`${panelClass} border-t-2 border-t-emerald-500/80 space-y-4`}>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E1E1E] pb-3">
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400">
@@ -4095,11 +4095,11 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   </button>
                 )}
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
                 {approvedDeliverables.map(item => {
                   const linkedProject = projectById.get(item.projectId);
                   return (
-                    <article key={item.id} className="overflow-hidden rounded-lg border border-emerald-800/40 bg-[#0D0D0D] flex flex-col">
+                    <article key={item.id} className="overflow-hidden border border-emerald-800/40 bg-[#0D0D0D] flex flex-col">
                       {item.fileUrl && item.fileType?.startsWith('image/') && !failedDeliverableIds[item.id] ? (
                         <img
                           src={item.fileUrl}
@@ -4111,19 +4111,19 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       ) : item.fileUrl && item.fileType?.startsWith('video/') ? (
                         <video controls preload="metadata" src={item.fileUrl} className="aspect-[4/3] w-full bg-black object-contain" />
                       ) : item.fileUrl && item.fileType?.startsWith('audio/') ? (
-                        <div className="flex aspect-[4/3] items-center justify-center bg-[#121212] p-5">
+                        <div className="flex aspect-[4/3] items-center justify-center bg-[#121212] p-3 sm:p-5">
                           <audio controls src={item.fileUrl} className="w-full" />
                         </div>
                       ) : (
                         <div className="flex aspect-[4/3] items-center justify-center bg-[#121212] text-emerald-400">
-                          <CheckSquare size={32} />
+                          <CheckSquare size={28} />
                         </div>
                       )}
-                      <div className="space-y-2 p-4 flex-1 flex flex-col">
+                      <div className="space-y-2 p-2.5 sm:p-4 flex-1 flex flex-col">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h4 className="truncate text-sm font-semibold text-white">{item.title}</h4>
-                            <p className="text-[11px] font-mono text-emerald-400 tabular-nums">
+                            <h4 className="truncate text-xs sm:text-sm font-semibold text-white">{item.title}</h4>
+                            <p className="text-[10px] sm:text-[11px] font-mono text-emerald-400 tabular-nums truncate">
                               Approved · v{item.currentVersion || 1}
                               {linkedProject ? ` · ${linkedProject.title}` : ''}
                             </p>
@@ -4172,43 +4172,43 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
 
     return (
       <div className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className={panelClass}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className={`${panelClass} border-t-2 border-t-[#FF1E1E]/70`}>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-500">Total Invoiced</p>
             <div className="mt-2 space-y-1 font-mono tabular-nums">
               {currencyEntries.length === 0 ? (
-                <p className="text-2xl font-bold text-white">$0.00</p>
+                <p className="text-xl sm:text-2xl font-bold text-white">$0.00</p>
               ) : (
                 currencyEntries.map(([cur, vals]) => (
-                  <p key={cur} className="text-xl font-bold text-white">
+                  <p key={cur} className="text-lg sm:text-xl font-bold text-white">
                     {formatMoney(vals.invoiced, cur)}
                   </p>
                 ))
               )}
             </div>
           </div>
-          <div className={panelClass}>
+          <div className={`${panelClass} border-t-2 border-t-emerald-500/70`}>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400">Total Paid</p>
             <div className="mt-2 space-y-1 font-mono tabular-nums">
               {currencyEntries.length === 0 ? (
-                <p className="text-2xl font-bold text-emerald-400">$0.00</p>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-400">$0.00</p>
               ) : (
                 currencyEntries.map(([cur, vals]) => (
-                  <p key={cur} className="text-xl font-bold text-emerald-400">
+                  <p key={cur} className="text-lg sm:text-xl font-bold text-emerald-400">
                     {formatMoney(vals.paid, cur)}
                   </p>
                 ))
               )}
             </div>
           </div>
-          <div className={panelClass}>
+          <div className={`${panelClass} col-span-2 sm:col-span-1 border-t-2 border-t-blue-500/70`}>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">Balance Due</p>
             <div className="mt-2 space-y-1 font-mono tabular-nums">
               {currencyEntries.length === 0 ? (
-                <p className="text-2xl font-bold text-blue-400">$0.00</p>
+                <p className="text-xl sm:text-2xl font-bold text-blue-400">$0.00</p>
               ) : (
                 currencyEntries.map(([cur, vals]) => (
-                  <p key={cur} className="text-xl font-bold text-blue-400">
+                  <p key={cur} className="text-lg sm:text-xl font-bold text-blue-400">
                     {formatMoney(vals.due, cur)}
                   </p>
                 ))
@@ -4229,7 +4229,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
           </div>
 
           {invoices.length === 0 ? (
-            <p className="rounded border border-dashed border-[#333] p-8 text-center text-sm text-neutral-500">
+            <p className="border border-dashed border-[#333] p-8 text-center text-sm text-neutral-500">
               No commercial invoices have been issued to this workspace yet.
             </p>
           ) : (
@@ -4242,13 +4242,13 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 const linkedProject = inv.projectId ? projectById.get(inv.projectId) : undefined;
 
                 return (
-                  <article key={inv.id} className="rounded-lg border border-[#252525] bg-[#111] p-5 space-y-4">
+                  <article key={inv.id} className={`border border-[#242424] bg-[#101010] p-4 sm:p-5 space-y-4 ${effectiveStatus === 'Overdue' ? 'border-l-2 border-l-[#FF1E1E]' : ''}`}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h4 className="text-base font-bold text-white">{inv.title}</h4>
                           <span
-                            className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                            className={`px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider ${
                               effectiveStatus === 'Paid'
                                 ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30'
                                 : effectiveStatus === 'Partially Paid'
@@ -4278,7 +4278,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     </div>
 
                     {inv.items && inv.items.length > 0 && (
-                      <div className="rounded border border-[#222] bg-[#0A0A0A] p-3 text-xs space-y-1.5">
+                      <div className="border border-[#222] bg-[#0A0A0A] p-3 text-xs space-y-1.5">
                         <p className="font-semibold text-neutral-300 uppercase tracking-wider text-[10px] mb-2">
                           Itemized Breakdown
                         </p>
@@ -4324,7 +4324,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           {inv.payments.map((p, idx) => (
                             <div
                               key={p.id || idx}
-                              className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#161616] px-3 py-2 text-xs font-mono tabular-nums"
+                              className="flex flex-wrap items-center justify-between gap-2 bg-[#161616] px-3 py-2 text-xs font-mono tabular-nums"
                             >
                               <span className="text-emerald-400 font-semibold">
                                 +{formatMoney(p.amount, currency)}{' '}
@@ -4353,7 +4353,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                             <button
                               type="button"
                               onClick={() => onPayInvoice(inv)}
-                              className="rounded bg-[#FF1E1E] hover:bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+                              className="bg-[#FF1E1E] hover:bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white"
                             >
                               Pay Online
                             </button>
@@ -4361,14 +4361,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewInvoice(inv)}
-                          className="rounded border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-neutral-200 hover:text-white"
+                          className="border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-neutral-200 hover:text-white"
                         >
                           View Statement
                         </button>
                         <button
                           type="button"
                           onClick={() => generateCommercialInvoicePdf(inv, workspace)}
-                          className="inline-flex items-center gap-1.5 rounded border border-[#333] bg-[#161616] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222]"
+                          className="inline-flex items-center gap-1.5 border border-[#333] bg-[#161616] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222]"
                         >
                           <ArrowDownToLine size={13} />
                           <span>Download Invoice PDF</span>
@@ -4399,7 +4399,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
         </div>
 
         {proposals.length === 0 ? (
-          <p className="rounded border border-dashed border-[#333] p-8 text-center text-sm text-neutral-500">
+          <p className="border border-dashed border-[#333] p-8 text-center text-sm text-neutral-500">
             No commercial proposals or quotations have been issued to this workspace yet.
           </p>
         ) : (
@@ -4412,13 +4412,13 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               const busy = respondingProposalId === prop.id;
 
               return (
-                <article key={prop.id} className="rounded-lg border border-[#252525] bg-[#111] p-5 space-y-4">
+                <article key={prop.id} className={`border border-[#242424] bg-[#101010] p-4 sm:p-5 space-y-4 ${canRespond ? 'border-l-2 border-l-[#FF1E1E]' : ''}`}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="text-base font-bold text-white">{prop.title}</h4>
                         <span
-                          className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                          className={`px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider ${
                             prop.status === 'Approved'
                               ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30'
                               : prop.status === 'Declined'
@@ -4449,7 +4449,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   )}
 
                   {prop.items && prop.items.length > 0 && (
-                    <div className="rounded border border-[#222] bg-[#0A0A0A] p-3 text-xs space-y-1.5">
+                    <div className="border border-[#222] bg-[#0A0A0A] p-3 text-xs space-y-1.5">
                       <p className="font-semibold text-neutral-300 uppercase tracking-wider text-[10px] mb-2">
                         Proposed Scope &amp; Deliverables
                       </p>
@@ -4467,7 +4467,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   )}
 
                   {prop.clientResponse && (
-                    <div className="rounded border border-[#282828] bg-[#161616] p-3 text-xs">
+                    <div className="border border-[#282828] bg-[#161616] p-3 text-xs">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                         Your Recorded Response · {prop.clientResponse.action} ·{' '}
                         {new Date(prop.clientResponse.respondedAt).toLocaleDateString()}
@@ -4479,7 +4479,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   )}
 
                   {prop.revisionHistory && prop.revisionHistory.length > 0 && (
-                    <details className="rounded border border-[#222] bg-[#0D0D0D] p-3 text-xs">
+                    <details className="border border-[#222] bg-[#0D0D0D] p-3 text-xs">
                       <summary className="cursor-pointer font-semibold text-neutral-300">
                         Revision &amp; Response Log ({prop.revisionHistory.length})
                       </summary>
@@ -4497,21 +4497,21 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   )}
 
                   {canRespond && (
-                    <div className="rounded border border-[#2A2A2A] bg-[#141414] p-3 space-y-2.5">
+                    <div className="border border-[#2A2A2A] bg-[#141414] p-3 space-y-2.5">
                       <textarea
                         value={commentValue}
                         onChange={e => setProposalReplyById(prev => ({ ...prev, [prop.id]: e.target.value }))}
                         rows={2}
                         maxLength={2000}
                         placeholder="Optional approval note or required revision feedback…"
-                        className="w-full rounded border border-[#2E2E2E] bg-[#0E0E0E] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                        className="w-full border border-[#2E2E2E] bg-[#0E0E0E] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
                       />
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void respondToProposal(prop, 'Approved')}
-                          className="rounded bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                          className="bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                         >
                           {busy ? 'Submitting…' : 'Approve Proposal'}
                         </button>
@@ -4519,7 +4519,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           type="button"
                           disabled={busy || !commentValue.trim()}
                           onClick={() => void respondToProposal(prop, 'Revision Requested')}
-                          className="rounded border border-amber-500/40 bg-amber-950/30 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-950/60 disabled:opacity-40"
+                          className="border border-amber-500/40 bg-amber-950/30 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-950/60 disabled:opacity-40"
                         >
                           Request Revision
                         </button>
@@ -4527,7 +4527,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                           type="button"
                           disabled={busy}
                           onClick={() => void respondToProposal(prop, 'Declined')}
-                          className="rounded border border-red-500/40 bg-red-950/30 px-3.5 py-2 text-xs font-semibold text-red-200 hover:bg-red-950/60 disabled:opacity-50"
+                          className="border border-red-500/40 bg-red-950/30 px-3.5 py-2 text-xs font-semibold text-red-200 hover:bg-red-950/60 disabled:opacity-50"
                         >
                           Decline
                         </button>
@@ -4543,14 +4543,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => setPreviewProposal(prop)}
-                        className="rounded border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-neutral-200 hover:text-white"
+                        className="border border-[#333] bg-[#141414] px-3 py-1.5 text-xs text-neutral-200 hover:text-white"
                       >
                         Preview
                       </button>
                       <button
                         type="button"
                         onClick={() => generateCommercialProposalPdf(prop, workspace)}
-                        className="inline-flex items-center gap-1.5 rounded border border-[#333] bg-[#161616] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222]"
+                        className="inline-flex items-center gap-1.5 border border-[#333] bg-[#161616] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222]"
                       >
                         <ArrowDownToLine size={13} />
                         <span>Download PDF</span>
@@ -4609,12 +4609,12 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
   return (
     <div className="space-y-5">
       {error && (
-        <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+        <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">
           {error}
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">
+        <div role="status" className="border border-emerald-500/30 border-l-2 border-l-emerald-500 bg-emerald-950/20 p-3 text-sm text-emerald-300">
           {notice}
         </div>
       )}
@@ -4631,7 +4631,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
       {/* Commercial Invoice Preview Modal */}
       {previewInvoice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#0C0C0C] p-6 space-y-4">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-[#262626] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -4647,17 +4647,17 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 type="button"
                 onClick={() => setPreviewInvoice(null)}
                 aria-label="Close invoice preview"
-                className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+                className="border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
               >
                 <X size={16} />
               </button>
             </div>
             {previewInvoice.bodyContent && (
-              <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
+              <div className="border border-[#1E1E1E] bg-[#101010] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
                 {previewInvoice.bodyContent}
               </div>
             )}
-            <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 text-xs font-mono space-y-1.5 tabular-nums">
+            <div className="border border-[#1E1E1E] bg-[#101010] p-4 text-xs font-mono space-y-1.5 tabular-nums">
               <div className="flex justify-between text-neutral-300">
                 <span>Total Amount</span>
                 <span>{formatMoney(previewInvoice.totalAmount, previewInvoice.currency)}</span>
@@ -4675,7 +4675,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => generateCommercialInvoicePdf(previewInvoice, workspace)}
-                className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
               >
                 <ArrowDownToLine size={13} />
                 <span>Download Invoice PDF</span>
@@ -4683,7 +4683,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewInvoice(null)}
-                className="rounded border border-[#333] bg-[#141414] px-4 py-2 text-xs text-neutral-200 hover:text-white"
+                className="border border-[#333] bg-[#141414] px-4 py-2 text-xs text-neutral-200 hover:text-white"
               >
                 Close
               </button>
@@ -4695,7 +4695,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
       {/* Commercial Proposal Preview Modal */}
       {previewProposal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#0C0C0C] p-6 space-y-4">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-[#262626] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -4710,7 +4710,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 type="button"
                 onClick={() => setPreviewProposal(null)}
                 aria-label="Close proposal preview"
-                className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+                className="border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -4718,14 +4718,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             {previewProposal.subject && (
               <p className="text-sm font-semibold text-white">Subject: {previewProposal.subject}</p>
             )}
-            <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
+            <div className="border border-[#1E1E1E] bg-[#111] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
               {previewProposal.bodyContent || 'No body content recorded.'}
             </div>
             <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[#1E1E1E]">
               <button
                 type="button"
                 onClick={() => generateCommercialProposalPdf(previewProposal, workspace)}
-                className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
               >
                 <ArrowDownToLine size={13} />
                 <span>Download Proposal PDF</span>
@@ -4733,7 +4733,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewProposal(null)}
-                className="rounded border border-[#333] bg-[#141414] px-4 py-2 text-xs text-neutral-200 hover:text-white"
+                className="border border-[#333] bg-[#141414] px-4 py-2 text-xs text-neutral-200 hover:text-white"
               >
                 Close
               </button>
@@ -4759,7 +4759,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             aria-modal="true"
             aria-label={`${liveRelease.title} release details`}
           >
-            <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#0C0C0C] p-6 space-y-5">
+            <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto border border-[#262626] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-5 shadow-2xl">
               <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
                 <div className="flex items-center gap-4 min-w-0">
                   {coverPreview ? (
@@ -4767,10 +4767,10 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       src={coverPreview}
                       alt={liveRelease.title}
                       referrerPolicy="no-referrer"
-                      className="h-16 w-16 rounded border border-[#2C2C2C] object-cover shrink-0"
+                      className="h-16 w-16 border border-[#2C2C2C] object-cover shrink-0"
                     />
                   ) : (
-                    <div className="h-16 w-16 rounded border border-[#2C2C2C] bg-[#161616] flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="h-16 w-16 border border-[#2C2C2C] bg-[#161616] flex items-center justify-center text-amber-400 shrink-0">
                       <Music2 size={24} />
                     </div>
                   )}
@@ -4788,14 +4788,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   type="button"
                   onClick={() => setInspectedRelease(null)}
                   aria-label="Close release inspector"
-                  className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+                  className="border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
                 >
                   <X size={16} />
                 </button>
               </div>
 
               {readiness.warnings.length > 0 && (
-                <div className="rounded border border-amber-500/35 bg-amber-950/15 p-3 text-xs text-amber-200 space-y-1">
+                <div className="border border-amber-500/35 bg-amber-950/15 p-3 text-xs text-amber-200 space-y-1">
                   <p className="font-semibold">Distribution Readiness Checks:</p>
                   <ul className="list-disc pl-4 space-y-0.5">
                     {readiness.warnings.map(warning => (
@@ -4806,13 +4806,13 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               )}
 
               <div className="grid gap-3 sm:grid-cols-2 text-xs">
-                <div className="rounded border border-[#1E1E1E] bg-[#111] p-3 space-y-1">
+                <div className="border border-[#1E1E1E] bg-[#111] p-3 space-y-1">
                   <p className="text-[10px] font-mono uppercase text-neutral-500">Metadata &amp; Rights</p>
                   <p className="text-neutral-200">ISRC: {liveRelease.isrc || '—'}</p>
                   <p className="text-neutral-200">UPC: {liveRelease.upc || '—'}</p>
                   <p className="text-neutral-200">Rights: {liveRelease.rightsInfo || '—'}</p>
                 </div>
-                <div className="rounded border border-[#1E1E1E] bg-[#111] p-3 space-y-1">
+                <div className="border border-[#1E1E1E] bg-[#111] p-3 space-y-1">
                   <p className="text-[10px] font-mono uppercase text-neutral-500">Specs &amp; Credits</p>
                   <p className="text-neutral-200">Audio: {liveRelease.audioSpecs || '—'}</p>
                   <p className="text-neutral-200">Artwork: {liveRelease.artworkSpecs || '—'}</p>
@@ -4821,13 +4821,13 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
               </div>
 
               {liveRelease.trackList && (
-                <div className="rounded border border-[#1E1E1E] bg-[#111] p-3.5 text-xs">
+                <div className="border border-[#1E1E1E] bg-[#111] p-3.5 text-xs">
                   <p className="text-[10px] font-mono uppercase text-neutral-500 mb-1.5">Tracklist &amp; Credits</p>
                   <p className="whitespace-pre-line text-neutral-300">{liveRelease.trackList}</p>
                 </div>
               )}
 
-              <div className="rounded border border-[#1E1E1E] bg-[#111] p-3.5 space-y-2 text-xs">
+              <div className="border border-[#1E1E1E] bg-[#111] p-3.5 space-y-2 text-xs">
                 <p className="text-[10px] font-mono uppercase text-neutral-500">Release Checklist</p>
                 <div className="grid sm:grid-cols-2 gap-1.5">
                   {RELEASE_CHECKLIST_ITEMS.map(item => {
@@ -4847,7 +4847,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 </div>
               </div>
 
-              <div className="rounded border border-[#1E1E1E] bg-[#111] p-3.5 text-xs space-y-1.5">
+              <div className="border border-[#1E1E1E] bg-[#111] p-3.5 text-xs space-y-1.5">
                 <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Workspace Items</p>
                 <p className="text-neutral-300">
                   {relAssets.length} Asset(s) · {relContent.length} Content item(s) · {relDocs.length} Document(s)
@@ -4862,7 +4862,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     editRelease(liveRelease);
                     setInspectedRelease(null);
                   }}
-                  className="rounded border border-[#333] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                  className="border border-[#333] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
                 >
                   Edit Release
                 </button>
@@ -4873,7 +4873,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       onRequestProduction(buildReleaseProductionPrefill(liveRelease, workspace));
                       setInspectedRelease(null);
                     }}
-                    className="rounded bg-[#FF1E1E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                    className="bg-[#FF1E1E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-600"
                   >
                     Request Visual / Release Pack
                   </button>
@@ -4894,7 +4894,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
             aria-modal="true"
             aria-label={`${inspectedAsset.name} preview`}
           >
-            <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#0C0C0C] p-6 space-y-4">
+            <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto border border-[#262626] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4 shadow-2xl">
               <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
                 <div className="min-w-0">
                   <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -4906,13 +4906,13 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                   type="button"
                   onClick={() => setInspectedAsset(null)}
                   aria-label="Close asset preview"
-                  className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+                  className="border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              <div className="overflow-hidden rounded-lg border border-[#222] bg-[#070707]">
+              <div className="overflow-hidden border border-[#222] bg-[#070707]">
                 {previewUrl && inspectedAsset.mimeType?.startsWith('image/') ? (
                   <img
                     src={previewUrl}
@@ -4935,7 +4935,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                       type="button"
                       disabled={loadingAssetId === inspectedAsset.id}
                       onClick={() => void loadAssetUrl(inspectedAsset).catch(err => setError(messageFromError(err)))}
-                      className="rounded border border-[#333] bg-[#161616] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
+                      className="border border-[#333] bg-[#161616] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E]"
                     >
                       {loadingAssetId === inspectedAsset.id ? 'Loading private file…' : 'Load File Preview'}
                     </button>
@@ -4943,7 +4943,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 )}
               </div>
 
-              <div className="rounded border border-[#1E1E1E] bg-[#111] p-3.5 text-xs space-y-1.5">
+              <div className="border border-[#1E1E1E] bg-[#111] p-3.5 text-xs space-y-1.5">
                 <p className="text-neutral-300">
                   Status: <strong className="text-white">{inspectedAsset.status || 'Draft'}</strong> · Uploaded{' '}
                   {new Date(inspectedAsset.uploadedAt).toLocaleDateString()}
@@ -4979,7 +4979,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                         ...(target.releaseId ? { linkedReleaseId: target.releaseId } : {}),
                       });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#FF1E1E]/60 bg-[#1B0C0C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
+                    className="inline-flex items-center gap-1.5 border border-[#FF1E1E]/60 bg-[#1B0C0C] px-3 py-2 text-xs font-semibold text-white hover:bg-[#FF1E1E] transition-colors"
                   >
                     <Sparkles size={13} />
                     <span>Request Production with Asset</span>
@@ -4990,14 +4990,14 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                     <button
                       type="button"
                       onClick={() => void setAssetAsImage(inspectedAsset, isArtist ? 'artist' : 'brand')}
-                      className="rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-neutral-200 hover:text-white"
+                      className="border border-[#333] bg-[#141414] px-3 py-2 text-xs text-neutral-200 hover:text-white"
                     >
                       {isArtist ? 'Use as Artist Image' : 'Use as Brand Logo'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void setAssetAsCover(inspectedAsset)}
-                      className="rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-neutral-200 hover:text-white"
+                      className="border border-[#333] bg-[#141414] px-3 py-2 text-xs text-neutral-200 hover:text-white"
                     >
                       Use as Cover Banner
                     </button>
@@ -5006,7 +5006,7 @@ export const ClientStudio: React.FC<ClientStudioProps> = ({
                 <button
                   type="button"
                   onClick={() => void downloadAsset(inspectedAsset)}
-                  className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                  className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
                 >
                   <ArrowDownToLine size={13} />
                   <span>Download</span>

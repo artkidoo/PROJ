@@ -50,59 +50,60 @@ export const ArtistsPage: React.FC<Props> = ({ navigate }) => {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {ARTISTS.map(artist => (
                 <article
                   key={artist.id}
-                  className="group border border-[#222222] bg-[#0D0D0D] grid grid-cols-1 sm:grid-cols-[240px_1fr] overflow-hidden hover:border-[#3A3A3A] transition-colors"
+                  className="group min-w-0 border border-[#222222] bg-[#0D0D0D] flex flex-col justify-between overflow-hidden hover:border-[#FF1E1E]/60 transition-colors"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArtist(artist)}
-                    className="relative aspect-[3/4] sm:aspect-auto sm:h-full overflow-hidden bg-[#121212] text-left focus:outline-none"
-                  >
-                    <StudioImage
-                      src={artist.image}
-                      alt={artist.name}
-                      className="h-full w-full object-cover grayscale-[20%] transition-transform duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
-                    />
-                    <span className="absolute left-3 top-3 border border-white/25 bg-black/80 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
-                      {artist.sample ? 'Studio Concept' : 'Featured'}
-                    </span>
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedArtist(artist)}
+                      className="relative block aspect-[4/5] w-full overflow-hidden border-b border-[#1E1E1E] bg-[#121212] text-left focus:outline-none"
+                    >
+                      <StudioImage
+                        src={artist.image}
+                        alt={artist.name}
+                        className="h-full w-full object-cover object-top grayscale-[15%] transition-transform duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
+                      />
+                    </button>
 
-                  <div className="p-6 sm:p-7 flex flex-col justify-between gap-6">
-                    <div className="space-y-3">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF1E1E]">
+                    <div className="p-3 sm:p-6 space-y-2 sm:space-y-3 min-w-0">
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#FF1E1E] truncate">
                         {artist.genre} · {artist.origin}
                       </p>
-                      <h2 className="text-2xl font-bold text-white tracking-tight">{artist.name}</h2>
-                      <p className="text-sm text-neutral-400 leading-6">{artist.bio}</p>
-                      <div className="border-t border-[#1D1D1D] pt-3">
+                      <h2 className="text-sm sm:text-xl font-bold text-white tracking-tight break-words">
+                        {artist.name}
+                      </h2>
+                      <p className="text-[11px] sm:text-sm text-neutral-400 leading-relaxed sm:leading-6 line-clamp-2 sm:line-clamp-3 break-words">
+                        {artist.bio}
+                      </p>
+                      <div className="hidden sm:block border-t border-[#1D1D1D] pt-3">
                         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
                           Visual Focus
                         </p>
                         <p className="mt-1 text-xs leading-6 text-neutral-300">{artist.visualFocus}</p>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1D1D1D] pt-4">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedArtist(artist)}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
-                      >
-                        <span>Inspect Direction</span>
-                        <MoveUpRight size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => navigate('contact', encodeURIComponent(`Artist Visual Identity — ${artist.name}`))}
-                        className="text-xs font-medium text-neutral-400 hover:text-white transition-colors"
-                      >
-                        Commission Visual Identity
-                      </button>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1D1D1D] px-3 sm:px-6 py-3 sm:py-4">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedArtist(artist)}
+                      className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
+                    >
+                      <span>Direction</span>
+                      <MoveUpRight size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('contact', encodeURIComponent(`Artist Visual Identity — ${artist.name}`))}
+                      className="text-[10px] sm:text-xs font-medium text-neutral-400 hover:text-white transition-colors"
+                    >
+                      Commission
+                    </button>
                   </div>
                 </article>
               ))}
@@ -131,33 +132,38 @@ export const ArtistsPage: React.FC<Props> = ({ navigate }) => {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {RELEASES.map(release => (
-                <article key={release.id} className="border border-[#202020] bg-[#0D0D0D] overflow-hidden">
-                  <div className="aspect-[16/9] overflow-hidden bg-[#121212]">
-                    <StudioImage
-                      src={release.cover}
-                      alt={release.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="p-6 space-y-3">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500">
-                      {release.date} · {release.category} · {release.format}
-                    </p>
-                    <h3 className="text-xl font-bold text-white">{release.title}</h3>
-                    <p className="text-xs font-medium text-[#FF1E1E]">{release.artist}</p>
-                    <p className="text-sm text-neutral-400 leading-6">{release.notes}</p>
-                    <div className="pt-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate('contact', encodeURIComponent('Music Artwork & Release Direction'))}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
-                      >
-                        <span>Commission Release Artwork</span>
-                        <MoveUpRight size={13} />
-                      </button>
+                <article
+                  key={release.id}
+                  className="group min-w-0 border border-[#202020] bg-[#0D0D0D] overflow-hidden flex flex-col justify-between hover:border-[#FF1E1E]/60 transition-colors"
+                >
+                  <div>
+                    <div className="aspect-[4/3] sm:aspect-[16/10] overflow-hidden border-b border-[#1E1E1E] bg-[#121212]">
+                      <StudioImage
+                        src={release.cover}
+                        alt={release.title}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
                     </div>
+                    <div className="p-3 sm:p-6 space-y-2 sm:space-y-3 min-w-0">
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-neutral-500 truncate">
+                        {release.category} · {release.format}
+                      </p>
+                      <h3 className="text-xs sm:text-lg font-bold text-white break-words">{release.title}</h3>
+                      <p className="text-[11px] sm:text-xs font-medium text-[#FF1E1E] truncate">{release.artist}</p>
+                      <p className="hidden sm:block text-xs sm:text-sm text-neutral-400 leading-6 line-clamp-2">{release.notes}</p>
+                    </div>
+                  </div>
+                  <div className="px-3 sm:px-6 pb-3 sm:pb-5 pt-2 border-t border-[#1A1A1A]">
+                    <button
+                      type="button"
+                      onClick={() => navigate('contact', encodeURIComponent('Music Artwork & Release Direction'))}
+                      className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
+                    >
+                      <span>Commission Artwork</span>
+                      <MoveUpRight size={13} />
+                    </button>
                   </div>
                 </article>
               ))}
@@ -175,10 +181,10 @@ export const ArtistsPage: React.FC<Props> = ({ navigate }) => {
           onClick={() => setSelectedArtist(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#2A2A2A] bg-[#0B0B0B]"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#1E1E1E] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#1E1E1E] px-4 sm:px-6 py-4 bg-[#0D0D0D]">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF1E1E]">
                 Artist Visual Direction · Studio Concept
               </span>

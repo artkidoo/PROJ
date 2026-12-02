@@ -106,7 +106,7 @@ export const DesignCanvasEditor: React.FC<DesignCanvasEditorProps> = ({
   onClose,
   targetProjectTitle
 }) => {
-  const { activeWorkspace, firebaseUser, canAccessAdminCenter } = useApp();
+  const { firebaseUser, canAccessAdminCenter } = useApp();
   const [adminGateStatus, setAdminGateStatus] = useState<'checking' | 'authorized' | 'denied'>(() =>
     canAccessAdminCenter && firebaseUser ? 'checking' : 'denied'
   );
@@ -134,7 +134,7 @@ export const DesignCanvasEditor: React.FC<DesignCanvasEditorProps> = ({
   // Current design state
   const [design, setDesign] = useState<CanvasDesign>({
     ...initialDesign,
-    workspaceId: initialDesign.workspaceId || activeWorkspace.id,
+    workspaceId: initialDesign.workspaceId || '',
     textureOverlay: initialDesign.textureOverlay || 'none',
     textureOpacity: initialDesign.textureOpacity ?? 0.35
   });

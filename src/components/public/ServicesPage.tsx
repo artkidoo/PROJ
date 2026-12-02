@@ -134,25 +134,29 @@ export const ServicesPage: React.FC<Props> = ({ navigate }) => {
               </p>
             )}
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
               {(usingLiveCatalog ? liveServices : filteredStatic).map((service, idx) => (
                 <article
                   key={service.id}
-                  className="border border-[#202020] bg-[#0D0D0D] p-7 flex flex-col justify-between gap-6 hover:border-[#3A3A3A] transition-colors"
+                  className="group min-w-0 border border-[#202020] bg-[#0D0D0D] p-3.5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4 sm:gap-6 hover:border-[#FF1E1E]/60 transition-colors"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.18em]">
-                      <span className="text-[#FF1E1E] tabular-nums">
+                  <div className="space-y-2.5 sm:space-y-4 min-w-0">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em]">
+                      <span className="text-[#FF1E1E] tabular-nums truncate">
                         {String(idx + 1).padStart(2, '0')} · {service.category}
                       </span>
-                      <span className="text-neutral-500">{service.audience}</span>
+                      <span className="hidden sm:inline text-neutral-500 truncate">{service.audience}</span>
                     </div>
 
-                    <h2 className="text-xl font-bold text-white tracking-tight">{service.title}</h2>
-                    <p className="text-sm text-neutral-400 leading-6">{service.description}</p>
+                    <h2 className="text-sm sm:text-lg lg:text-xl font-bold text-white tracking-tight leading-snug break-words">
+                      {service.title}
+                    </h2>
+                    <p className="text-[11px] sm:text-sm text-neutral-400 leading-relaxed sm:leading-6 line-clamp-3 sm:line-clamp-none break-words">
+                      {service.description}
+                    </p>
 
                     {service.deliverables.length > 0 && (
-                      <ul className="space-y-2 border-t border-[#1D1D1D] pt-4">
+                      <ul className="hidden sm:block space-y-2 border-t border-[#1D1D1D] pt-4">
                         {service.deliverables.map(deliverable => (
                           <li key={deliverable} className="flex items-start gap-2 text-xs text-neutral-300">
                             <Check size={13} className="mt-0.5 shrink-0 text-[#FF1E1E]" />
@@ -163,17 +167,17 @@ export const ServicesPage: React.FC<Props> = ({ navigate }) => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 border-t border-[#1D1D1D] pt-4">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 border-t border-[#1D1D1D] pt-3 sm:pt-4">
+                    <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-neutral-500 truncate">
                       {service.turnaround}
                     </span>
                     <button
                       type="button"
                       onClick={() => navigate('contact', encodeURIComponent(service.title))}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors self-start sm:self-auto"
                     >
                       <span>Start Enquiry</span>
-                      <MoveUpRight size={13} />
+                      <MoveUpRight size={13} className="shrink-0" />
                     </button>
                   </div>
                 </article>

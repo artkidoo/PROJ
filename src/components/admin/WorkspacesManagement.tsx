@@ -1656,7 +1656,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
             {statusModalError && (
               <p
                 role="alert"
-                className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+                className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
               >
                 {statusModalError}
               </p>
@@ -1668,7 +1668,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
             </p>
             {(pendingStatusChange.nextStatus === 'Paused' ||
               pendingStatusChange.nextStatus === 'Archived') && (
-              <p className="rounded border border-amber-800/40 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
+              <p className="border border-amber-800/40 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
                 Note: Pausing or archiving a workspace restricts active client reads and project
                 access enforced by Firestore security rules until restored to Active or Onboarding.
               </p>
@@ -1681,7 +1681,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                   setPendingStatusChange(null);
                   setStatusModalError('');
                 }}
-                className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
+                className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1689,7 +1689,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 type="button"
                 disabled={statusUpdating}
                 onClick={() => void confirmStatusChange()}
-                className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
               >
                 {statusUpdating ? 'Updating…' : `Set Status: ${pendingStatusChange.nextStatus}`}
               </button>
@@ -1716,7 +1716,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
             {packagesModalError && (
               <p
                 role="alert"
-                className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+                className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
               >
                 {packagesModalError}
               </p>
@@ -1795,7 +1795,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                     setPackagesModalOpen(false);
                     setPackagesModalError('');
                   }}
-                  className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
+                  className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1803,7 +1803,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                   type="button"
                   disabled={packagesSaving}
                   onClick={() => void saveContractedPackages()}
-                  className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                  className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
                 >
                   {packagesSaving ? 'Saving…' : 'Save Service Assignments'}
                 </button>
@@ -1830,7 +1830,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
           {provisionError && (
             <p
               role="alert"
-              className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+              className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
             >
               {provisionError}
             </p>
@@ -1853,7 +1853,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 id="provision-quick-client"
                 defaultValue=""
                 onChange={e => handleSelectProvisionClient(e.target.value)}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 <option value="">Select an unlinked client to autofill…</option>
                 {provisionableClients.map(c => (
@@ -1880,7 +1880,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 value={provisionEmail}
                 onChange={e => setProvisionEmail(e.target.value)}
                 placeholder="client@domain.com"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </div>
             <div>
@@ -1897,7 +1897,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 value={provisionName}
                 onChange={e => setProvisionName(e.target.value)}
                 placeholder="Organization or Artist name"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </div>
           </div>
@@ -1919,7 +1919,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                   setProvisionType(next);
                   setProvisionAccentColor(next === 'Artist' ? '#D97706' : '#2563EB');
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none disabled:opacity-60"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none disabled:opacity-60"
               >
                 <option value="Artist">Artist</option>
                 <option value="Brand">Brand</option>
@@ -1937,7 +1937,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 type="color"
                 value={provisionAccentColor}
                 onChange={e => setProvisionAccentColor(e.target.value)}
-                className="h-[34px] w-full rounded border border-[#333] bg-[#141414] px-1 py-0.5"
+                className="h-[34px] w-full border border-[#333] bg-[#141414] px-1 py-0.5"
               />
             </div>
             <div>
@@ -1951,7 +1951,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 id="provision-initial-package"
                 value={provisionPackageId}
                 onChange={e => setProvisionPackageId(e.target.value)}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 <option value="">None</option>
                 {services
@@ -1978,7 +1978,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
               value={provisionTagline}
               onChange={e => setProvisionTagline(e.target.value)}
               placeholder="Short creative tagline"
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
 
@@ -1996,7 +1996,7 @@ export const WorkspacesManagement: React.FC<Props> = ({
               value={provisionDescription}
               onChange={e => setProvisionDescription(e.target.value)}
               placeholder="Workspace scope or creative overview"
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
 
@@ -2008,14 +2008,14 @@ export const WorkspacesManagement: React.FC<Props> = ({
                 setProvisionModalOpen(false);
                 setProvisionError('');
               }}
-              className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
+              className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={provisionSaving}
-              className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
             >
               {provisionSaving ? 'Provisioning…' : 'Provision Workspace'}
             </button>

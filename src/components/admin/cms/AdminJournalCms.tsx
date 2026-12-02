@@ -319,7 +319,7 @@ export const AdminJournalCms: React.FC = () => {
           onClick={() => setEditingArticle(null)}
         >
           <div
-            className="my-8 w-full max-w-4xl border border-[#2A2A2A] bg-[#0E0E0E] p-6 sm:p-8 space-y-6"
+            className="my-8 w-full max-w-4xl border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-6 sm:p-8 space-y-6"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#1E1E1E] pb-4">
@@ -518,7 +518,7 @@ export const AdminJournalCms: React.FC = () => {
                       type="checkbox"
                       checked={Boolean(editingArticle.featured)}
                       onChange={e => setEditingArticle(prev => ({ ...prev, featured: e.target.checked }))}
-                      className="rounded border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0"
+                      className="border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0 accent-[#FF1E1E]"
                     />
                     <span className="text-xs font-bold text-white uppercase">Feature as Lead Story</span>
                   </label>

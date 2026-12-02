@@ -278,7 +278,7 @@ export const AdminFinanceConsole: React.FC<AdminFinanceConsoleProps> = ({
             <button
               type="button"
               onClick={() => onSubTabChange('invoices')}
-              className="text-left border border-[#1E1E1E] bg-[#0C0C0C] hover:border-[#333] p-4 transition-colors"
+              className="text-left border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] hover:border-[#333] p-4 transition-colors"
             >
               <div className="flex items-center justify-between text-neutral-400">
                 <span className="text-[11px] font-mono uppercase tracking-wider">Active Invoices</span>
@@ -346,7 +346,7 @@ export const AdminFinanceConsole: React.FC<AdminFinanceConsoleProps> = ({
           </div>
 
           {/* Multi-Currency Financial Summary */}
-          <section className="border border-[#1E1E1E] bg-[#0C0C0C]">
+          <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]">
             <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-white">Currency &amp; Department Financial Ledger</h2>
@@ -405,7 +405,7 @@ export const AdminFinanceConsole: React.FC<AdminFinanceConsoleProps> = ({
           </section>
 
           {/* Recurring Revenue & Subscription Monetization Analytics */}
-          <section className="border border-[#1E1E1E] bg-[#0C0C0C]">
+          <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]">
             <div className="px-5 py-4 border-b border-[#1E1E1E] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-white">Recurring Revenue &amp; Online Monetization</h2>

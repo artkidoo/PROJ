@@ -72,7 +72,6 @@ import {
 } from './ClientStudio';
 import {
   AccountSubTab,
-  ClientOSMode,
   ClientPrimaryTab,
   ClientTab,
   CreativeDepartmentSubTab,
@@ -594,33 +593,10 @@ export const ClientWorkspace: React.FC = () => {
     };
   }, [firebaseUser, activeWorkspace, contextClientProfile?.status]);
 
-  // Phase 5 Artist OS / Brand OS Switching & Experience Resolution
-  const [experienceOverride, setExperienceOverride] = useState<ClientOSMode | null>(() => {
-    try {
-      const stored = window.localStorage.getItem(`keedohub_os_mode_${firebaseUser?.uid || 'guest'}`);
-      if (stored === 'artist' || stored === 'brand') return stored;
-    } catch {
-      // Ignore local storage error
-    }
-    return null;
-  });
-
-  const handleSetExperienceOverride = (mode: ClientOSMode | null) => {
-    setExperienceOverride(mode);
-    try {
-      if (mode) {
-        window.localStorage.setItem(`keedohub_os_mode_${firebaseUser?.uid || 'guest'}`, mode);
-      } else {
-        window.localStorage.removeItem(`keedohub_os_mode_${firebaseUser?.uid || 'guest'}`);
-      }
-    } catch {
-      // Ignore local storage error
-    }
-  };
-
+  // Unified Workspace Experience Resolution (strictly bound to verified Firestore accountType)
   const experience = useMemo(
-    () => resolveClientExperience(clientProfile?.accountType, activeWorkspace?.type, experienceOverride),
-    [clientProfile?.accountType, activeWorkspace?.type, experienceOverride],
+    () => resolveClientExperience(clientProfile?.accountType, activeWorkspace?.type),
+    [clientProfile?.accountType, activeWorkspace?.type],
   );
 
   // Phase 4 / Phase 5 Connected Studio Packages, Resource Drops, History & Published Products
@@ -1609,12 +1585,12 @@ export const ClientWorkspace: React.FC = () => {
   if (contextClientProfile?.status === 'Suspended') {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#080808] px-4">
-        <div className="w-full max-w-lg space-y-4 rounded border border-red-500/30 bg-red-950/20 p-6 text-sm text-red-200">
+        <div className="w-full max-w-lg space-y-4 border border-red-500/30 bg-red-950/20 p-6 text-sm text-red-200">
           <p role="alert">This client account is suspended. Contact KeedoHub support for access.</p>
           <button
             type="button"
             onClick={() => void logout()}
-            className="rounded border border-red-300/30 px-4 py-2 text-white hover:bg-red-950/40"
+            className="border border-red-300/30 px-4 py-2 text-white hover:bg-red-950/40"
           >
             Sign out
           </button>
@@ -1668,7 +1644,7 @@ export const ClientWorkspace: React.FC = () => {
   if (!activeWorkspace) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#080808] px-4">
-        <div className="w-full max-w-lg space-y-3 rounded border border-[#292929] bg-[#0C0C0C] p-6 text-sm text-neutral-300">
+        <div className="w-full max-w-lg space-y-3 border border-[#292929] bg-[#0C0C0C] p-6 text-sm text-neutral-300">
           {workspaceError ? <p role="alert" className="text-red-300">{workspaceError}</p> : <p>Loading your private workspace…</p>}
           {workspaceError && (
             <button
@@ -1718,38 +1694,12 @@ export const ClientWorkspace: React.FC = () => {
       </div>
 
       {/* Unified Workspace Identity & Context Summary */}
-      <div className="px-4 py-3.5 border-b border-[#181818] bg-[#0C0C0C] space-y-2.5">
-        <div>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Workspace</p>
-          <p className="mt-0.5 text-sm font-bold text-white truncate">{activeWorkspace.name}</p>
-          <p className="mt-0.5 text-[11px] font-mono text-neutral-500 truncate">
-            {experience.osTitle} · {activeWorkspace.status || 'Active'}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-1 rounded border border-[#1E1E1E] bg-[#080808] p-0.5">
-          <button
-            type="button"
-            onClick={() => handleSetExperienceOverride('artist')}
-            className={`px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded transition-colors ${
-              experience.isArtist
-                ? 'bg-[#191919] text-white border border-[#FF1E1E]/60 font-semibold'
-                : 'text-neutral-500 hover:text-neutral-200 border border-transparent'
-            }`}
-          >
-            Artist
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSetExperienceOverride('brand')}
-            className={`px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded transition-colors ${
-              !experience.isArtist
-                ? 'bg-[#191919] text-white border border-[#FF1E1E]/60 font-semibold'
-                : 'text-neutral-500 hover:text-neutral-200 border border-transparent'
-            }`}
-          >
-            Brand
-          </button>
-        </div>
+      <div className="px-4 py-3.5 border-b border-[#181818] bg-[#0C0C0C] space-y-1">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Workspace</p>
+        <p className="text-sm font-bold text-white truncate">{activeWorkspace.name}</p>
+        <p className="text-[11px] font-mono text-neutral-500 truncate">
+          {experience.osTitle} · {activeWorkspace.status || 'Active'}
+        </p>
       </div>
 
       <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
@@ -1773,10 +1723,10 @@ export const ClientWorkspace: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => selectTab(item.id)}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded text-xs font-medium transition-colors text-left ${
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-medium transition-colors text-left border ${
                         isActive
-                          ? 'bg-[#171717] text-white border border-[#2C2C2C]'
-                          : 'border border-transparent text-neutral-400 hover:text-white hover:bg-[#111111]'
+                          ? 'bg-[#141414] text-white border-[#2A2A2A] border-l-2 border-l-[#FF1E1E]'
+                          : 'border-transparent text-neutral-400 hover:text-white hover:bg-[#111111]'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
@@ -1802,8 +1752,8 @@ export const ClientWorkspace: React.FC = () => {
         <button
           type="button"
           onClick={() => selectTab('account')}
-          className={`w-full flex items-center gap-2.5 text-left group rounded p-1.5 transition-colors ${
-            route.primaryTab === 'account' ? 'bg-[#151515] border border-[#2C2C2C]' : 'border border-transparent'
+          className={`w-full flex items-center gap-2.5 text-left group p-1.5 transition-colors border ${
+            route.primaryTab === 'account' ? 'bg-[#141414] border-[#2C2C2C] border-l-2 border-l-[#FF1E1E]' : 'border-transparent hover:bg-[#101010]'
           }`}
         >
           {accountAvatar && !avatarLoadError ? (
@@ -1831,7 +1781,7 @@ export const ClientWorkspace: React.FC = () => {
         <button
           type="button"
           onClick={() => void logout()}
-          className="w-full flex items-center justify-center gap-1.5 rounded border border-[#242424] bg-[#121212] px-3 py-1.5 text-[11px] font-medium text-neutral-300 hover:text-white hover:border-red-900"
+          className="w-full flex items-center justify-center gap-1.5 border border-[#242424] bg-[#101010] px-3 py-1.5 text-[11px] font-medium text-neutral-300 hover:text-white hover:border-[#FF1E1E]"
         >
           <LogOut size={12} />
           <span>Sign out</span>
@@ -1907,10 +1857,10 @@ export const ClientWorkspace: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setAccountSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
                   active
-                    ? 'border border-[#FF1E1E] bg-[#180A0A] text-white'
-                    : 'border border-[#242424] bg-[#101010] text-neutral-400 hover:text-white'
+                    ? 'border-[#2B2B2B] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white'
+                    : 'border-[#202020] bg-[#0D0D0D] text-neutral-400 hover:text-white hover:border-[#333]'
                 }`}
               >
                 <Icon size={13} className={active ? 'text-[#FF1E1E]' : 'text-neutral-500'} />
@@ -1984,7 +1934,7 @@ export const ClientWorkspace: React.FC = () => {
               onOpenVerificationPreview={id => setVerifyMemberModalId(id)}
             />
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
-            <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 sm:p-6 space-y-6">
+            <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-6">
               <div className="border-b border-[#1E1E1E] pb-4">
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">Personal Account</p>
                 <h2 className="mt-1 text-xl font-bold text-white">Account Profile &amp; Settings</h2>
@@ -1994,18 +1944,18 @@ export const ClientWorkspace: React.FC = () => {
               </div>
 
               {accountError && (
-                <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+                <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">
                   {accountError}
                 </div>
               )}
               {accountNotice && (
-                <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">
+                <div role="status" className="border border-emerald-500/30 border-l-2 border-l-emerald-400 bg-emerald-950/20 p-3 text-sm text-emerald-300">
                   {accountNotice}
                 </div>
               )}
 
               {/* Personal Avatar */}
-              <div className="flex flex-wrap items-center gap-4 rounded-lg border border-[#1E1E1E] bg-[#111] p-4">
+              <div className="flex flex-wrap items-center gap-4 border border-[#1E1E1E] bg-[#101010] p-4">
                 {accountAvatar && !avatarLoadError ? (
                   <img
                     src={accountAvatar}
@@ -2026,7 +1976,7 @@ export const ClientWorkspace: React.FC = () => {
                   </p>
                   <p className="mt-1 text-[11px] text-neutral-500">JPEG, PNG, WebP, GIF, or AVIF up to 5 MB.</p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-[#333] bg-[#161616] px-3.5 py-2 text-xs font-semibold text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0">
+                <label className="inline-flex cursor-pointer items-center gap-2 border border-[#333] bg-[#161616] px-3.5 py-2 text-xs font-semibold text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0">
                   <Upload size={13} />
                   <span>{uploadingProfileImage ? 'Uploading…' : 'Change Avatar'}</span>
                   <input
@@ -2051,7 +2001,7 @@ export const ClientWorkspace: React.FC = () => {
                       maxLength={100}
                       value={editNameValue}
                       onChange={event => setEditNameValue(event.target.value)}
-                      className="w-full rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2.5 text-sm text-white outline-none focus:border-[#FF1E1E]"
+                      className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2.5 text-sm text-white outline-none focus:border-[#FF1E1E]"
                       placeholder="Your full name"
                     />
                   </label>
@@ -2062,14 +2012,14 @@ export const ClientWorkspace: React.FC = () => {
                     <input
                       disabled
                       value={clientProfile?.email || firebaseUser?.email || ''}
-                      className="w-full rounded border border-[#242424] bg-[#101010] px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed"
+                      className="w-full border border-[#242424] bg-[#101010] px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed"
                     />
                   </label>
                 </div>
                 <button
                   type="submit"
                   disabled={savingAccountName}
-                  className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-red-600 disabled:opacity-50"
                 >
                   <span>{savingAccountName ? 'Saving…' : 'Save Account Profile'}</span>
                 </button>
@@ -2077,7 +2027,7 @@ export const ClientWorkspace: React.FC = () => {
             </section>
 
             <aside className="space-y-5">
-              <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-3">
+              <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-white">
                   <ShieldCheck size={16} className="text-[#FF1E1E]" />
                   <h3 className="text-sm font-bold">Workspace &amp; Department Context</h3>
@@ -2087,47 +2037,16 @@ export const ClientWorkspace: React.FC = () => {
                     <dt className="text-neutral-500">Account Type</dt>
                     <dd className="font-mono text-white">{normalizeAccountType(clientProfile?.accountType || activeWorkspace.type)}</dd>
                   </div>
-                  <div className="flex flex-col gap-2 border-b border-[#1A1A1A] pb-2.5">
+                  <div className="space-y-1.5 border-b border-[#1A1A1A] pb-2.5">
                     <div className="flex justify-between items-center gap-2">
                       <dt className="text-neutral-500">Creative Department</dt>
                       <dd className="font-mono text-white font-semibold">
-                        {experience.departmentLabel} {experienceOverride ? '(Custom View)' : '(Default)'}
+                        {experience.departmentLabel} Department
                       </dd>
                     </div>
-                    <div className="flex items-center gap-1.5 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => handleSetExperienceOverride('artist')}
-                        className={`flex-1 px-2.5 py-1.5 text-xs font-mono rounded border transition-colors ${
-                          experience.isArtist
-                            ? 'bg-[#1C1C1C] border-[#FF1E1E] text-white font-bold'
-                            : 'bg-transparent border-[#222222] text-neutral-400 hover:text-white hover:border-[#333333]'
-                        }`}
-                      >
-                        Artist
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSetExperienceOverride('brand')}
-                        className={`flex-1 px-2.5 py-1.5 text-xs font-mono rounded border transition-colors ${
-                          !experience.isArtist
-                            ? 'bg-[#1C1C1C] border-[#FF1E1E] text-white font-bold'
-                            : 'bg-transparent border-[#222222] text-neutral-400 hover:text-white hover:border-[#333333]'
-                        }`}
-                      >
-                        Brand
-                      </button>
-                      {experienceOverride && (
-                        <button
-                          type="button"
-                          onClick={() => handleSetExperienceOverride(null)}
-                          className="px-2 py-1.5 text-[10px] font-mono text-neutral-400 hover:text-white rounded border border-[#222222] hover:border-neutral-500"
-                          title="Reset to default account type"
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
+                    <p className="text-[11px] leading-relaxed text-neutral-500">
+                      Locked to your verified account classification. Contact KeedoHub Admin if your workspace classification needs updating.
+                    </p>
                   </div>
                   <div className="flex justify-between gap-2 border-b border-[#1A1A1A] pb-2">
                     <dt className="text-neutral-500">Account Status</dt>
@@ -2151,7 +2070,7 @@ export const ClientWorkspace: React.FC = () => {
                 </dl>
               </section>
 
-              <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-3">
+              <section className="border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-white">Studio Packages &amp; Entitlements</h3>
                   <button
@@ -2172,7 +2091,7 @@ export const ClientWorkspace: React.FC = () => {
                       const svc = activeServices.find(s => s.id === pkgId);
                       const entitlement = activeWorkspace.packageEntitlements?.find(e => e.packageId === pkgId);
                       return (
-                        <div key={pkgId} className="rounded border border-[#202020] bg-[#121212] p-3 text-xs space-y-1">
+                        <div key={pkgId} className="border border-[#202020] bg-[#111111] p-3 text-xs space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold text-white">{svc?.name || pkgId}</span>
                             <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400">
@@ -2198,13 +2117,13 @@ export const ClientWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAccountSubTab('identity')}
-                  className="w-full rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-neutral-200 hover:border-neutral-500 hover:text-white"
+                  className="w-full border border-[#2E2E2E] bg-[#121212] px-3 py-2 text-xs font-medium text-neutral-200 hover:border-white hover:text-white"
                 >
                   Open {experience.isArtist ? 'Artist Profile' : 'Brand Identity'} Settings
                 </button>
               </section>
 
-              <section className="rounded-lg border border-[#222222] bg-[#0C0C0C] p-5 space-y-3">
+              <section className="border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
                 <h3 className="text-sm font-bold text-white">Security &amp; Session</h3>
                 <p className="text-xs text-neutral-400 leading-relaxed">
                   If your account uses email and password sign-in, you can send a password reset link to your verified email address.
@@ -2215,7 +2134,7 @@ export const ClientWorkspace: React.FC = () => {
                       type="button"
                       disabled={sendingResetEmail}
                       onClick={() => void handleTriggerPasswordReset()}
-                      className="w-full rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white hover:border-neutral-500 disabled:opacity-50"
+                      className="w-full border border-[#2E2E2E] bg-[#121212] px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white hover:border-white disabled:opacity-50"
                     >
                       {sendingResetEmail ? 'Sending reset link…' : 'Send Password Reset Email'}
                     </button>
@@ -2223,7 +2142,7 @@ export const ClientWorkspace: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void logout()}
-                    className="w-full rounded border border-red-900/40 bg-red-950/20 px-3 py-2 text-xs font-medium text-red-200 hover:bg-red-950/40"
+                    className="w-full border border-red-900/40 bg-red-950/20 px-3 py-2 text-xs font-medium text-red-200 hover:bg-red-950/40"
                   >
                     Sign Out of KeedoHub
                   </button>
@@ -2263,7 +2182,7 @@ export const ClientWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-neutral-400 hover:text-white hover:bg-[#141414] rounded"
+              className="lg:hidden p-2 text-neutral-400 hover:text-white hover:bg-[#141414] border border-transparent hover:border-[#242424]"
               aria-label="Open navigation menu"
             >
               <Menu size={18} />
@@ -2281,12 +2200,12 @@ export const ClientWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center gap-2 rounded border border-[#242424] bg-[#101010] px-2.5 py-1.5 text-xs text-neutral-300 hover:border-[#3A3A3A] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 border border-[#242424] bg-[#101010] px-2.5 py-1.5 text-xs text-neutral-300 hover:border-[#3A3A3A] hover:text-white whitespace-nowrap shrink-0"
               aria-label="Open workspace search"
             >
               <Search size={13} className="text-neutral-400" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden md:inline rounded border border-[#2A2A2A] bg-[#161616] px-1.5 py-0.5 text-[10px] font-mono text-neutral-500">
+              <kbd className="hidden md:inline border border-[#2A2A2A] bg-[#161616] px-1.5 py-0.5 text-[10px] font-mono text-neutral-500">
                 ⌘K
               </kbd>
             </button>
@@ -2296,14 +2215,14 @@ export const ClientWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => openRequestModal()}
-              className="rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+              className="bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
             >
               New request
             </button>
             <button
               type="button"
               onClick={() => selectTab('account')}
-              className={`hidden md:inline-flex items-center gap-2 rounded border px-2.5 py-1.5 text-xs hover:text-white whitespace-nowrap shrink-0 transition-colors ${
+              className={`hidden md:inline-flex items-center gap-2 border px-2.5 py-1.5 text-xs hover:text-white whitespace-nowrap shrink-0 transition-colors ${
                 route.primaryTab === 'account'
                   ? 'border-[#FF1E1E] bg-[#180A0A] text-white'
                   : 'border-[#242424] bg-[#101010] text-neutral-200'
@@ -2325,7 +2244,7 @@ export const ClientWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex items-center gap-1.5 rounded border border-[#242424] bg-[#101010] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white hover:border-red-900 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 border border-[#242424] bg-[#101010] px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0"
             >
               <LogOut size={13} />
               <span className="hidden sm:inline">Sign out</span>
@@ -2335,12 +2254,12 @@ export const ClientWorkspace: React.FC = () => {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1360px] w-full mx-auto space-y-6">
           {workspaceError && (
-            <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+            <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">
               {workspaceError}
             </div>
           )}
           {error && (
-            <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+            <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">
               {error}
             </div>
           )}
@@ -2360,7 +2279,7 @@ export const ClientWorkspace: React.FC = () => {
           {paymentReturnBanner && (
             <div
               role="status"
-              className="rounded border border-emerald-500/40 bg-emerald-950/25 p-3.5 text-xs text-emerald-200 flex items-center justify-between gap-3"
+              className="border border-emerald-500/40 border-l-2 border-l-emerald-400 bg-emerald-950/25 p-3.5 text-xs text-emerald-200 flex items-center justify-between gap-3"
             >
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
@@ -2480,13 +2399,13 @@ export const ClientWorkspace: React.FC = () => {
       {requestOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           {requestSuccessSummary ? (
-            <div className="w-full max-w-lg space-y-4 rounded-xl border border-emerald-900/60 bg-[#0C0C0C] p-6 text-center shadow-2xl">
+            <div className="w-full max-w-lg space-y-4 border border-[#242424] border-t-2 border-t-emerald-500 bg-[#0B0B0B] p-6 text-center shadow-2xl">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <CheckCircle2 size={24} />
               </div>
               <h2 className="text-lg font-bold text-white">Creative Request Submitted</h2>
               <p className="text-xs text-neutral-400">Your request has been routed to the KeedoHub production team.</p>
-              <div className="rounded border border-[#222] bg-[#141414] p-3 text-left text-xs space-y-1.5 text-neutral-300">
+              <div className="border border-[#222] bg-[#121212] p-3 text-left text-xs space-y-1.5 text-neutral-300">
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Title:</span>
                   <span className="font-semibold text-white">{requestSuccessSummary.title}</span>
@@ -2511,7 +2430,7 @@ export const ClientWorkspace: React.FC = () => {
                   setRequestOpen(false);
                   selectTab('requests');
                 }}
-                className="w-full rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
+                className="w-full bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
               >
                 View in My Work → Requests
               </button>
@@ -2519,7 +2438,7 @@ export const ClientWorkspace: React.FC = () => {
           ) : (
             <form
               onSubmit={submitRequest}
-              className="w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-3 rounded-xl border border-[#292929] bg-[#0C0C0C] p-5 shadow-2xl"
+              className="w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-3 border border-[#262626] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 shadow-2xl"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -2621,14 +2540,14 @@ export const ClientWorkspace: React.FC = () => {
                 maxLength={160}
                 required
                 placeholder="Project title"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <select
                   aria-label="Requested service category"
                   value={requestCategory}
                   onChange={event => setRequestCategory(event.target.value)}
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                  className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
                 >
                   {availableRequestCategories.map(category => (
                     <option key={category} value={category}>
@@ -2641,7 +2560,7 @@ export const ClientWorkspace: React.FC = () => {
                   onChange={event => setRequestIntendedUse(event.target.value)}
                   maxLength={140}
                   placeholder={experience.isArtist ? 'Release / rollout goal' : 'Usage / distribution channel'}
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                  className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
                 />
               </div>
 
@@ -2650,7 +2569,7 @@ export const ClientWorkspace: React.FC = () => {
                   aria-label="Link music release"
                   value={requestLinkedReleaseId}
                   onChange={event => setRequestLinkedReleaseId(event.target.value)}
-                  className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-xs text-white"
+                  className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 >
                   <option value="">Optional: link to an existing Music Release…</option>
                   {studioReleases.map(rel => (
@@ -2716,7 +2635,7 @@ export const ClientWorkspace: React.FC = () => {
                   onChange={event => setRequestPackagingSpec(event.target.value)}
                   maxLength={140}
                   placeholder="Preferred deliverable formats (e.g. PNG, JPG, PDF, PSD, SVG)"
-                  className="mt-1 w-full rounded border border-[#2C2C2C] bg-[#161616] px-2.5 py-1.5 text-xs text-white"
+                  className="mt-1 w-full border border-[#2C2C2C] bg-[#161616] px-2.5 py-1.5 text-xs text-white"
                 />
               </div>
 
@@ -2738,7 +2657,7 @@ export const ClientWorkspace: React.FC = () => {
                             onChange={e =>
                               setIndustryBriefAnswers(prev => ({ ...prev, [field.id]: e.target.value }))
                             }
-                            className="w-full rounded border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
+                            className="w-full border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
                           >
                             <option value="">{field.placeholder}</option>
                             {(field.options || []).map(opt => (
@@ -2755,7 +2674,7 @@ export const ClientWorkspace: React.FC = () => {
                               setIndustryBriefAnswers(prev => ({ ...prev, [field.id]: e.target.value }))
                             }
                             placeholder={field.placeholder}
-                            className="w-full rounded border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
+                            className="w-full border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
                           />
                         ) : (
                           <input
@@ -2764,7 +2683,7 @@ export const ClientWorkspace: React.FC = () => {
                               setIndustryBriefAnswers(prev => ({ ...prev, [field.id]: e.target.value }))
                             }
                             placeholder={field.placeholder}
-                            className="w-full rounded border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
+                            className="w-full border border-[#2E2E2E] bg-[#151515] px-2.5 py-1.5 text-xs text-white"
                           />
                         )}
                       </label>
@@ -2780,7 +2699,7 @@ export const ClientWorkspace: React.FC = () => {
                 required
                 rows={4}
                 placeholder="Describe the creative direction, copy, messaging, and deliverables"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
               />
               <textarea
                 value={requestRequirements}
@@ -2788,7 +2707,7 @@ export const ClientWorkspace: React.FC = () => {
                 maxLength={3000}
                 rows={2}
                 placeholder="Additional dimensions, specs, or branding notes"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
               />
               <textarea
                 value={requestReferences}
@@ -2796,7 +2715,7 @@ export const ClientWorkspace: React.FC = () => {
                 maxLength={2000}
                 rows={2}
                 placeholder="Reference links or visual examples"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                className="w-full border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
               />
               <label className="block text-xs text-neutral-400">
                 Reference files · up to 5 files, 100 MB total
@@ -2821,7 +2740,7 @@ export const ClientWorkspace: React.FC = () => {
                     setError('');
                     setRequestFiles(files);
                   }}
-                  className="mt-1 block w-full text-xs text-neutral-300 file:mr-3 file:rounded file:border-0 file:bg-[#252525] file:px-3 file:py-2 file:text-xs file:text-white"
+                  className="mt-1 block w-full text-xs text-neutral-300 file:mr-3 file:border-0 file:bg-[#252525] file:px-3 file:py-2 file:text-xs file:text-white"
                 />
               </label>
               {requestFiles.length > 0 && (
@@ -2833,12 +2752,12 @@ export const ClientWorkspace: React.FC = () => {
                   type="date"
                   value={requestDueDate}
                   onChange={event => setRequestDueDate(event.target.value)}
-                  className="mt-1 block rounded border border-[#333] bg-[#141414] px-3 py-2 text-sm text-white"
+                  className="mt-1 block border border-[#2A2A2A] bg-[#121212] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E]"
                 />
               </label>
               <button
                 disabled={requestSubmitting}
-                className="w-full rounded bg-[#FF1E1E] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="w-full bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-50"
               >
                 {requestSubmitting ? 'Submitting…' : 'Submit request'}
               </button>
@@ -2884,7 +2803,7 @@ export const ClientWorkspace: React.FC = () => {
             aria-modal="true"
             aria-label={`Inspect project ${selectedProject.title}`}
           >
-            <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#292929] bg-[#0C0C0C] p-6 space-y-5 shadow-2xl">
+            <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-[#262626] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-5 shadow-2xl">
               <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
                 <div className="min-w-0">
                   <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -2903,7 +2822,7 @@ export const ClientWorkspace: React.FC = () => {
                       setSelectedProject(null);
                       selectTab('deliverables');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
+                    className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
                   >
                     <FileCheck2 size={12} />
                     <span>View Deliverables</span>
@@ -2911,7 +2830,7 @@ export const ClientWorkspace: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedProject(null)}
-                    className="rounded border border-[#2C2C2C] px-3 py-1.5 text-xs text-neutral-300 hover:text-white"
+                    className="border border-[#2C2C2C] px-3 py-1.5 text-xs text-neutral-300 hover:text-white hover:border-white"
                   >
                     Close
                   </button>
@@ -2928,8 +2847,8 @@ export const ClientWorkspace: React.FC = () => {
                   {STAGE_ORDER.map((stage, idx) => (
                     <span
                       key={stage}
-                      className={`rounded px-2 py-1 text-[10px] font-mono ${
-                        idx <= currentStageIdx ? 'bg-red-950/50 text-red-200 border border-red-900/40' : 'bg-[#151515] text-neutral-600'
+                      className={`px-2 py-1 text-[10px] font-mono ${
+                        idx <= currentStageIdx ? 'bg-red-950/50 text-red-200 border border-red-900/40' : 'bg-[#151515] border border-[#222] text-neutral-600'
                       }`}
                     >
                       {stage}
@@ -2939,14 +2858,14 @@ export const ClientWorkspace: React.FC = () => {
               </div>
 
               {/* Brief */}
-              <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 space-y-2">
+              <div className="border border-[#1E1E1E] bg-[#101010] p-4 space-y-2">
                 <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Project Brief</p>
                 <p className="text-sm text-neutral-200 whitespace-pre-wrap leading-relaxed">{selectedProject.description}</p>
               </div>
 
               {/* Deliverables & Shared Tasks */}
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 space-y-2.5">
+                <div className="border border-[#1E1E1E] bg-[#101010] p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
                       Deliverables ({pDeliverables.length})
@@ -2976,7 +2895,7 @@ export const ClientWorkspace: React.FC = () => {
                   )}
                 </div>
 
-                <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 space-y-2.5">
+                <div className="border border-[#1E1E1E] bg-[#101010] p-4 space-y-2.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
                     Shared Tasks ({pTasks.length})
                   </h3>
@@ -2996,11 +2915,11 @@ export const ClientWorkspace: React.FC = () => {
               </div>
 
               {/* Linked Studio Ecosystem Entities */}
-              <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 space-y-3">
+              <div className="border border-[#1E1E1E] bg-[#101010] p-4 space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
                   Connected OS Entities
                 </h3>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
                   {experience.isArtist && (
                     <button
                       type="button"
@@ -3008,7 +2927,7 @@ export const ClientWorkspace: React.FC = () => {
                         setSelectedProject(null);
                         selectTab('releases');
                       }}
-                      className="rounded border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
+                      className="border border-[#242424] bg-[#141414] p-3 text-left hover:border-[#FF1E1E]"
                     >
                       <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Releases</p>
                       <p className="mt-1 font-bold text-white tabular-nums">{pReleases.length}</p>
@@ -3020,7 +2939,7 @@ export const ClientWorkspace: React.FC = () => {
                       setSelectedProject(null);
                       selectTab('content');
                     }}
-                    className="rounded border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
+                    className="border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
                   >
                     <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Content Items</p>
                     <p className="mt-1 font-bold text-white tabular-nums">{pContent.length}</p>
@@ -3031,7 +2950,7 @@ export const ClientWorkspace: React.FC = () => {
                       setSelectedProject(null);
                       selectTab('assets');
                     }}
-                    className="rounded border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
+                    className="border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
                   >
                     <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Studio Assets</p>
                     <p className="mt-1 font-bold text-white tabular-nums">{pAssets.length}</p>
@@ -3042,7 +2961,7 @@ export const ClientWorkspace: React.FC = () => {
                       setSelectedProject(null);
                       selectTab('documents');
                     }}
-                    className="rounded border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
+                    className="border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
                   >
                     <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Vault Docs</p>
                     <p className="mt-1 font-bold text-white tabular-nums">{pDocs.length}</p>
@@ -3053,7 +2972,7 @@ export const ClientWorkspace: React.FC = () => {
                       setSelectedProject(null);
                       selectTab('invoices');
                     }}
-                    className="rounded border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
+                    className="border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
                   >
                     <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Invoices</p>
                     <p className="mt-1 font-bold text-white tabular-nums">
@@ -3067,7 +2986,7 @@ export const ClientWorkspace: React.FC = () => {
                       setSelectedProject(null);
                       selectTab('proposals');
                     }}
-                    className="rounded border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
+                    className="border border-[#242424] bg-[#161616] p-3 text-left hover:border-[#FF1E1E]"
                   >
                     <p className="text-[10px] font-mono uppercase text-neutral-500">Linked Proposals</p>
                     <p className="mt-1 font-bold text-white tabular-nums">{pProposals.length}</p>
@@ -3076,13 +2995,13 @@ export const ClientWorkspace: React.FC = () => {
               </div>
 
               {pRevisions.length > 0 && (
-                <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 space-y-2">
+                <div className="border border-[#1E1E1E] bg-[#111] p-4 space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
                     Revision History ({pRevisions.length})
                   </h3>
                   <div className="space-y-2 text-xs">
                     {pRevisions.map(rev => (
-                      <div key={rev.id} className="rounded border border-[#242424] bg-[#151515] p-2.5">
+                      <div key={rev.id} className="border border-[#242424] bg-[#151515] p-2.5">
                         <p className="font-mono text-[10px] text-neutral-500">
                           {rev.status} · {new Date(rev.submittedAt).toLocaleDateString()}
                         </p>

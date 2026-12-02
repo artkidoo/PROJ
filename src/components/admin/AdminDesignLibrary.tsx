@@ -1396,7 +1396,7 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
   return (
     <div className="space-y-6">
       {/* Scope & Primary Actions Toolbar */}
-      <div className="border border-[#1E1E1E] bg-[#0C0C0C] p-4 space-y-4">
+      <div className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -1648,7 +1648,7 @@ export const AdminDesignLibrary: React.FC<AdminDesignLibraryProps> = ({
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 py-4">
           {[1, 2, 3].map(item => (
             <div key={item} className="h-44 border border-[#1E1E1E] bg-[#101010]" />
           ))}

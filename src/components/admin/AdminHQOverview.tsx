@@ -415,7 +415,7 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
       )}
 
       {/* Quick Operational Actions Bar */}
-      <section aria-label="Quick operations actions" className="border border-[#1E1E1E] bg-[#0C0C0C] p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <section aria-label="Quick operations actions" className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E] font-bold">OPERATIONS CENTER</span>
           <span className="text-neutral-600 hidden sm:inline">·</span>
@@ -487,14 +487,14 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
 
       {/* Primary KPI Grid */}
       <section aria-label="Platform operational metrics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {/* Clients */}
           <button
             type="button"
             onClick={() =>
               onNavigate('artist-department', undefined, { subTab: 'accounts-workspaces' })
             }
-            className="text-left bg-[#0C0C0C] border border-[#1E1E1E] hover:border-[#333333] p-4 transition-colors group"
+            className="text-left bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] hover:border-[#333333] p-3.5 sm:p-4 transition-colors group"
           >
             <div className="flex items-center justify-between text-neutral-400">
               <span className="text-[11px] font-mono uppercase tracking-wider">Registered Clients</span>
@@ -584,7 +584,7 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
             onClick={() =>
               onNavigate('shared-operations', undefined, { subTab: 'qa-reviews' })
             }
-            className="text-left bg-[#0C0C0C] border border-[#1E1E1E] hover:border-[#333333] p-4 transition-colors group"
+            className="col-span-2 sm:col-span-1 text-left bg-[#0B0B0B] border border-[#1E1E1E] hover:border-[#333333] p-3.5 sm:p-4 transition-colors group"
           >
             <div className="flex items-center justify-between text-neutral-400">
               <span className="text-[11px] font-mono uppercase tracking-wider">Review Queue</span>
@@ -763,7 +763,7 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
                   stageFilter: stageValue,
                 })
               }
-              className={`border p-2.5 text-left rounded transition-all hover:border-[#FF1E1E] group ${colorClasses}`}
+              className={`border p-2.5 text-left transition-all hover:border-[#FF1E1E] group ${colorClasses}`}
             >
               <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 group-hover:text-white truncate">
                 {stageLabel}
@@ -778,7 +778,7 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
 
       {/* Overdue Milestones Alert */}
       {metrics.overdueProjects.length > 0 && (
-        <section aria-label="Overdue milestones" className="border border-amber-900/60 bg-amber-950/15 p-4 rounded space-y-2">
+        <section aria-label="Overdue milestones" className="border border-amber-900/60 border-l-2 border-l-amber-500 bg-amber-950/15 p-4 space-y-2">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-amber-300 font-semibold text-xs">
               <AlertTriangle size={15} />
@@ -805,7 +805,7 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
                 onClick={() =>
                   onNavigate('shared-operations', p.id, { subTab: 'master-studio' })
                 }
-                className="text-left bg-[#101010] border border-[#2B2B2B] hover:border-amber-500 p-2.5 rounded transition-colors"
+                className="text-left bg-[#101010] border border-[#2B2B2B] hover:border-amber-500 p-2.5 transition-colors"
               >
                 <p className="text-xs font-semibold text-white truncate">{p.title}</p>
                 <p className="text-[11px] text-amber-300 font-mono mt-0.5">
@@ -820,13 +820,13 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
       {/* Operational Queues */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 1. Pending Creative Requests & Public Enquiries */}
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E]">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E]">
           <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <span>Requests &amp; Enquiries</span>
                 {(metrics.pendingRequests.length + metrics.openEnquiries.length > 0) && (
-                  <span className="text-[11px] font-mono text-amber-400 bg-amber-950/40 border border-amber-900/50 px-1.5 py-0.5 rounded">
+                  <span className="text-[11px] font-mono text-amber-400 bg-amber-950/40 border border-amber-900/50 px-1.5 py-0.5 tabular-nums">
                     {metrics.pendingRequests.length + metrics.openEnquiries.length}
                   </span>
                 )}
@@ -907,13 +907,13 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
         </div>
 
         {/* 2. Items Awaiting Internal QA */}
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E]">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-amber-500/80">
           <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <span>Internal QA Queue</span>
                 {metrics.itemsAwaitingQA.length > 0 && (
-                  <span className="text-[11px] font-mono text-amber-400 bg-amber-950/40 border border-amber-900/50 px-1.5 py-0.5 rounded">
+                  <span className="text-[11px] font-mono text-amber-400 bg-amber-950/40 border border-amber-900/50 px-1.5 py-0.5 tabular-nums">
                     {metrics.itemsAwaitingQA.length}
                   </span>
                 )}
@@ -979,13 +979,13 @@ export const AdminHQOverview: React.FC<AdminHQOverviewProps> = ({ onNavigate }) 
         </div>
 
         {/* 3. Deliverables & Revisions Queue (Awaiting Client Review) */}
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E]">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-emerald-500/80">
           <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <span>Client Review Queue</span>
                 {(metrics.deliverablesAwaitingReview.length + metrics.pendingRevisions.length > 0) && (
-                  <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-900/50 px-1.5 py-0.5 rounded">
+                  <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-900/50 px-1.5 py-0.5 tabular-nums">
                     {metrics.deliverablesAwaitingReview.length + metrics.pendingRevisions.length}
                   </span>
                 )}

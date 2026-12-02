@@ -78,9 +78,9 @@ export interface ArtistDocumentLibraryProps {
   onRequestProduction?: (prefill: Partial<ProductionRequestPrefill>) => void;
 }
 
-const panelClass = 'rounded-lg border border-[#222222] bg-[#0C0C0C] p-4 sm:p-6';
+const panelClass = 'border border-[#222222] bg-[#0B0B0B] p-4 sm:p-6';
 const fieldClass =
-  'w-full rounded border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E] transition-colors';
+  'w-full border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-white outline-none focus:border-[#FF1E1E] transition-colors';
 const labelClass =
   'mb-1.5 block text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-neutral-500';
 
@@ -467,12 +467,12 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
   return (
     <div className="space-y-5">
       {error && (
-        <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
+        <div role="alert" className="border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">
           {error}
         </div>
       )}
       {notice && (
-        <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">
+        <div role="status" className="border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">
           {notice}
         </div>
       )}
@@ -488,7 +488,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className={`rounded px-3 py-1.5 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-3 py-1.5 text-xs font-mono tabular-nums whitespace-nowrap shrink-0 transition-colors ${
                 subTab === tab.id
                   ? 'bg-white text-black font-semibold'
                   : 'border border-[#262626] bg-[#121212] text-neutral-400 hover:text-white'
@@ -504,7 +504,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             <button
               type="button"
               onClick={onOpenCreativeHub}
-              className="inline-flex items-center gap-1.5 rounded border border-[#2A2A2A] bg-[#121212] px-3 py-1.5 text-xs text-neutral-300 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 border border-[#2A2A2A] bg-[#121212] px-3 py-1.5 text-xs text-neutral-300 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
             >
               <Sparkles size={13} className="text-[#FF1E1E]" />
               <span>Press &amp; Release Packs</span>
@@ -514,7 +514,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             <button
               type="button"
               onClick={onOpenReleases}
-              className="inline-flex items-center gap-1.5 rounded border border-[#2A2A2A] bg-[#121212] px-3 py-1.5 text-xs text-neutral-300 hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 border border-[#2A2A2A] bg-[#121212] px-3 py-1.5 text-xs text-neutral-300 hover:text-white whitespace-nowrap shrink-0 transition-colors"
             >
               <Music2 size={13} />
               <span>Releases ({releases.length})</span>
@@ -524,7 +524,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             <button
               type="button"
               onClick={onOpenBilling}
-              className="inline-flex items-center gap-1.5 rounded border border-[#2A2A2A] bg-[#121212] px-3 py-1.5 text-xs text-neutral-300 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 border border-[#2A2A2A] bg-[#121212] px-3 py-1.5 text-xs text-neutral-300 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
             >
               <FileCheck2 size={13} />
               <span>Commercial Billing</span>
@@ -534,7 +534,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
       </div>
 
       {/* Studio Governance Banner */}
-      <div className="rounded-lg border border-[#262626] bg-[#0B0B0E] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="border border-[#262626] border-l-2 border-l-[#FF1E1E] bg-[#0B0B0E] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           <ShieldCheck size={18} className="text-[#FF1E1E] shrink-0 mt-0.5" />
           <div>
@@ -546,13 +546,13 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             </p>
           </div>
         </div>
-        <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-emerald-300 whitespace-nowrap shrink-0">
+        <span className="border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-emerald-300 whitespace-nowrap shrink-0 tabular-nums">
           {approvedDocs.length} Admin-Approved
         </span>
       </div>
 
       {legacyCommercialDocs.length > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-950/15 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="border border-amber-500/30 bg-amber-950/15 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <p className="font-semibold text-amber-200">
               {legacyCommercialDocs.length} legacy commercial record(s) remain read-only in this workspace.
@@ -565,7 +565,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             <button
               type="button"
               onClick={onOpenBilling}
-              className="rounded border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-100 hover:bg-amber-500/25 whitespace-nowrap shrink-0"
+              className="border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-100 hover:bg-amber-500/25 whitespace-nowrap shrink-0"
             >
               Open Invoices &amp; Proposals
             </button>
@@ -583,7 +583,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`rounded px-2.5 py-1 text-[11px] font-mono whitespace-nowrap transition-colors ${
+                  className={`px-2.5 py-1 text-[11px] font-mono whitespace-nowrap transition-colors ${
                     categoryFilter === cat
                       ? 'bg-[#FF1E1E] text-white font-semibold'
                       : 'border border-[#262626] bg-[#121212] text-neutral-400 hover:text-white'
@@ -599,12 +599,12 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search artist suites…"
-                className="w-52 rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="w-52 border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
             </label>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {filteredSuites.map(suite => {
               const spreadUrl = buildDocumentSpreadSvgDataUrl(suite, workspace.name, {
                 primary: workspace.brand?.secondaryColor || '#0D0D10',
@@ -613,7 +613,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
               return (
                 <article
                   key={suite.id}
-                  className="flex flex-col overflow-hidden rounded-lg border border-[#242424] bg-[#0E0E10] hover:border-[#3A3A3A] transition-colors"
+                  className="flex flex-col overflow-hidden border border-[#242424] bg-[#0B0B0D] hover:border-[#FF1E1E]/60 transition-colors"
                 >
                   <button
                     type="button"
@@ -625,21 +625,21 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                       alt={`${suite.title} editorial spread preview`}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
-                    <span className="absolute right-2.5 top-2.5 rounded border border-white/15 bg-black/75 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-neutral-200">
+                    <span className="hidden sm:inline-block absolute right-2.5 top-2.5 border border-white/15 bg-black/80 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-neutral-200">
                       {suite.pageCountLabel}
                     </span>
                   </button>
 
-                  <div className="flex flex-1 flex-col p-4 space-y-3">
+                  <div className="flex flex-1 flex-col p-3 sm:p-4 space-y-2.5 sm:space-y-3">
                     <div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#FF1E1E]">
+                      <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.16em] text-[#FF1E1E] truncate">
                         {suite.category} · {suite.turnaroundHint}
                       </p>
-                      <h4 className="mt-1 text-base font-bold text-white leading-snug">{suite.title}</h4>
-                      <p className="mt-1 text-xs text-neutral-400 leading-relaxed">{suite.subtitle}</p>
+                      <h4 className="mt-1 text-xs sm:text-base font-bold text-white leading-snug line-clamp-2">{suite.title}</h4>
+                      <p className="mt-1 text-[11px] sm:text-xs text-neutral-400 leading-relaxed line-clamp-2">{suite.subtitle}</p>
                     </div>
 
-                    <ul className="space-y-1 border-t border-[#1A1A1A] pt-2.5 text-[11px] text-neutral-300">
+                    <ul className="hidden sm:block space-y-1 border-t border-[#1A1A1A] pt-2.5 text-[11px] text-neutral-300">
                       {suite.includedSections.slice(0, 3).map(sec => (
                         <li key={sec} className="flex items-start gap-1.5">
                           <CheckCircle2 size={12} className="text-emerald-400 shrink-0 mt-0.5" />
@@ -648,16 +648,16 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                       ))}
                     </ul>
 
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-[#1A1A1A]">
-                      <span className="text-[10px] font-mono text-neutral-500">
+                    <div className="mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#1A1A1A]">
+                      <span className="text-[10px] font-mono text-neutral-500 truncate">
                         {suite.formats.join(' · ')}
                       </span>
                       <button
                         type="button"
                         onClick={() => openSuiteModal(suite)}
-                        className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 bg-[#FF1E1E] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
                       >
-                        <Eye size={13} />
+                        <Eye size={12} />
                         <span>Inspect &amp; Request</span>
                       </button>
                     </div>
@@ -692,7 +692,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                     aria-label="Filter artist documents by type"
                     value={typeFilter}
                     onChange={e => setTypeFilter(e.target.value)}
-                    className="rounded border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
+                    className="border border-[#2C2C2C] bg-[#141414] px-2.5 py-1.5 text-xs text-neutral-200"
                   >
                     <option value="All">All types</option>
                     {ARTIST_DOCUMENT_TYPE_OPTIONS.map(opt => (
@@ -707,21 +707,21 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       placeholder="Search vault…"
-                      className="w-40 rounded border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                      className="w-40 border border-[#2C2C2C] bg-[#141414] pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                     />
                   </label>
                 </div>
               </div>
 
               {filteredApprovedDocs.length === 0 ? (
-                <div className="rounded border border-dashed border-[#2C2C2C] p-6 text-center space-y-2.5">
+                <div className="border border-dashed border-[#2C2C2C] p-6 text-center space-y-2.5">
                   <p className="text-sm text-neutral-400">
                     No Admin-approved artist documents issued yet. Request a curated document suite to begin production.
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubTab('catalog')}
-                    className="rounded bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
+                    className="bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
                   >
                     Browse Curated Artist Suites
                   </button>
@@ -731,12 +731,12 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                   {filteredApprovedDocs.map(item => (
                     <article
                       key={item.id}
-                      className="rounded-lg border border-emerald-500/25 bg-[#0F1411] p-4 space-y-2.5"
+                      className="border border-emerald-500/25 border-l-2 border-l-emerald-500 bg-[#0F1411] p-4 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-mono uppercase text-emerald-300">
+                            <span className="inline-flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-mono uppercase text-emerald-300">
                               <Lock size={10} />
                               {item.status}
                             </span>
@@ -756,14 +756,14 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                         <button
                           type="button"
                           onClick={() => setPreviewDoc(item)}
-                          className="rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
+                          className="border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
                         >
                           Inspect
                         </button>
                         <button
                           type="button"
                           onClick={() => generateCorporateDocumentPdf(item, workspace)}
-                          className="inline-flex items-center gap-1 rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
+                          className="inline-flex items-center gap-1 bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500"
                         >
                           <ArrowDownToLine size={12} />
                           <span>Download Approved PDF</span>
@@ -802,7 +802,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                       ? item.status
                       : 'Draft';
                     return (
-                      <article key={item.id} className="rounded-lg border border-[#252525] bg-[#111] p-4 space-y-2.5">
+                      <article key={item.id} className="border border-[#252525] bg-[#111] p-4 space-y-2.5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h4 className="font-semibold text-white truncate">{item.title}</h4>
@@ -819,7 +819,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                                 updatedAt: new Date().toISOString(),
                               })
                             }
-                            className="rounded border border-[#2E2E2E] bg-[#141414] px-2 py-1 text-xs text-neutral-300"
+                            className="border border-[#2E2E2E] bg-[#141414] px-2 py-1 text-xs text-neutral-300"
                           >
                             {CLIENT_DOC_STATUSES.map(st => (
                               <option key={st} value={st}>
@@ -837,7 +837,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                           <button
                             type="button"
                             onClick={() => setPreviewDoc(item)}
-                            className="rounded border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
+                            className="border border-[#333] px-2.5 py-1 text-xs text-neutral-200 hover:text-white"
                           >
                             Preview
                           </button>
@@ -861,7 +861,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                                 status: safeVal as 'Draft' | 'Under Review' | 'Archived',
                               });
                             }}
-                            className="inline-flex items-center gap-1 rounded border border-[#333] px-2.5 py-1 text-xs text-white"
+                            className="inline-flex items-center gap-1 border border-[#333] px-2.5 py-1 text-xs text-white"
                           >
                             <Pencil size={12} />
                             <span>Edit</span>
@@ -881,7 +881,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                                   ...(item.releaseId ? { linkedReleaseId: item.releaseId } : {}),
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded border border-[#FF1E1E]/40 bg-[#FF1E1E]/10 px-2.5 py-1 text-xs text-red-200 hover:bg-[#FF1E1E] hover:text-white"
+                              className="inline-flex items-center gap-1 border border-[#FF1E1E]/40 bg-[#FF1E1E]/10 px-2.5 py-1 text-xs text-red-200 hover:bg-[#FF1E1E] hover:text-white"
                             >
                               <Send size={12} />
                               <span>Request Production</span>
@@ -1044,7 +1044,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 bg-[#FF1E1E] px-3 py-2.5 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-50"
             >
               <FilePlus2 size={15} />
               <span>{saving ? 'Saving…' : editingId ? 'Update Brief' : 'Save Document Brief'}</span>
@@ -1056,7 +1056,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
       {/* Curated Document Spread & Request Intake Modal */}
       {selectedSuite && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl border border-[#2C2C2C] bg-[#0B0B0D] p-5 sm:p-6 space-y-5">
+          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-[#2C2C2C] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0D] p-5 sm:p-6 space-y-5">
             <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -1069,7 +1069,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 type="button"
                 onClick={() => setSelectedSuite(null)}
                 aria-label="Close suite details"
-                className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+                className="border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -1077,7 +1077,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
 
             <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="space-y-4">
-                <div className="overflow-hidden rounded-lg border border-[#252525] bg-[#060608]">
+                <div className="overflow-hidden border border-[#252525] bg-[#060608]">
                   <img
                     src={buildDocumentSpreadSvgDataUrl(selectedSuite, workspace.name, {
                       primary: workspace.brand?.secondaryColor || '#0D0D10',
@@ -1088,7 +1088,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                   />
                 </div>
 
-                <div className="rounded-lg border border-[#222] bg-[#111114] p-4 space-y-2.5">
+                <div className="border border-[#222] bg-[#111114] p-4 space-y-2.5">
                   <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-neutral-400">
                     Included Editorial Architecture ({selectedSuite.pageCountLabel})
                   </p>
@@ -1106,7 +1106,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 </div>
               </div>
 
-              <form onSubmit={handleSubmitCuratedRequest} className="space-y-3 rounded-lg border border-[#222] bg-[#101013] p-4">
+              <form onSubmit={handleSubmitCuratedRequest} className="space-y-3 border border-[#222] bg-[#101013] p-4">
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-emerald-400">
                     Production Intake Brief
@@ -1120,7 +1120,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 </div>
 
                 {error && (
-                  <div role="alert" className="rounded border border-red-500/35 bg-red-950/35 p-2.5 text-xs text-red-200">
+                  <div role="alert" className="border border-red-500/35 bg-red-950/35 p-2.5 text-xs text-red-200">
                     {error}
                   </div>
                 )}
@@ -1191,7 +1191,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 {workspaceAssets.length > 0 && (
                   <div className="space-y-1.5 pt-1">
                     <span className={labelClass}>Attach Workspace Assets (Optional)</span>
-                    <div className="max-h-28 overflow-y-auto rounded border border-[#242429] bg-[#141418] p-2 space-y-1">
+                    <div className="max-h-28 overflow-y-auto border border-[#242429] bg-[#141418] p-2 space-y-1">
                       {workspaceAssets.slice(0, 12).map(asset => {
                         const checked = selectedAssetIds.includes(asset.id);
                         return (
@@ -1217,7 +1217,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 )}
 
                 {(selectedSuite.requiresLegalReview || requiresLegalDisclaimer(selectedSuite.docType) || selectedSuite.legalDisclaimer) && (
-                  <div className="rounded border border-amber-500/35 bg-amber-950/20 p-3 text-[11px] text-amber-200 flex items-start gap-2">
+                  <div className="border border-amber-500/35 bg-amber-950/20 p-3 text-[11px] text-amber-200 flex items-start gap-2">
                     <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-400" />
                     <div>
                       <p className="font-semibold uppercase tracking-wider text-[10px] text-amber-300">
@@ -1231,7 +1231,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 )}
 
                 {showFormattedDraftPreview && (
-                  <div className="rounded border border-[#2C2C34] bg-[#0B0B0E] p-3 text-xs text-neutral-200 max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed font-mono">
+                  <div className="border border-[#2C2C34] bg-[#0B0B0E] p-3 text-xs text-neutral-200 max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed font-mono">
                     {buildStructuredBodyForSelectedSuite()}
                   </div>
                 )}
@@ -1240,7 +1240,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowFormattedDraftPreview(v => !v)}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#333] px-3 py-2 text-xs text-neutral-200 hover:text-white"
+                    className="inline-flex items-center gap-1.5 border border-[#333] px-3 py-2 text-xs text-neutral-200 hover:text-white"
                   >
                     <Eye size={13} />
                     <span>{showFormattedDraftPreview ? 'Hide Brief Preview' : 'Preview Structured Brief'}</span>
@@ -1250,14 +1250,14 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                       type="button"
                       disabled={saving}
                       onClick={() => void handleSaveDraftFromSuite()}
-                      className="inline-flex items-center gap-1.5 rounded border border-[#3B3B44] bg-[#16161B] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF1E1E] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 border border-[#3B3B44] bg-[#16161B] px-3 py-2 text-xs font-semibold text-white hover:border-[#FF1E1E] disabled:opacity-50"
                     >
                       <FilePlus2 size={13} />
                       <span>{saving ? 'Saving…' : 'Save Draft to Vault'}</span>
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
+                      className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600"
                     >
                       <Send size={13} />
                       <span>Submit to Studio</span>
@@ -1273,7 +1273,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
       {/* Vault Record Preview Modal */}
       {previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#0C0C0C] p-6 space-y-4">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-[#2E2E2E] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-6 space-y-4">
             <div className="flex items-start justify-between gap-4 border-b border-[#1E1E1E] pb-4">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -1289,16 +1289,16 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 type="button"
                 onClick={() => setPreviewDoc(null)}
                 aria-label="Close document preview"
-                className="rounded border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
+                className="border border-[#2E2E2E] p-1.5 text-neutral-400 hover:text-white"
               >
                 <X size={16} />
               </button>
             </div>
-            <div className="rounded border border-[#1E1E1E] bg-[#111] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
+            <div className="border border-[#1E1E1E] bg-[#111] p-4 text-sm text-neutral-300 whitespace-pre-wrap leading-relaxed">
               {previewDoc.bodyContent}
             </div>
             {(previewDoc.disclaimer || requiresLegalDisclaimer(previewDoc.type)) && (
-              <div className="rounded border border-amber-500/35 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
+              <div className="border border-amber-500/35 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
                 <span className="block font-mono text-[10px] uppercase tracking-wider text-amber-300 mb-1">
                   Legal Review Notice
                 </span>
@@ -1310,13 +1310,13 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
                 <button
                   type="button"
                   onClick={() => generateCorporateDocumentPdf(previewDoc, workspace)}
-                  className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                 >
                   <ArrowDownToLine size={13} />
                   <span>Download Approved PDF</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded border border-[#2A2A2A] bg-[#141414] px-3 py-2 text-xs text-neutral-400">
+                <span className="inline-flex items-center gap-1.5 border border-[#2A2A2A] bg-[#141414] px-3 py-2 text-xs text-neutral-400">
                   <Lock size={12} />
                   <span>PDF downloads unlock once Admin approves &amp; issues this document</span>
                 </span>
@@ -1324,7 +1324,7 @@ export const ArtistDocumentLibrary: React.FC<ArtistDocumentLibraryProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="rounded border border-[#333] bg-[#141414] px-4 py-2 text-xs text-neutral-200 hover:text-white"
+                className="border border-[#333] bg-[#141414] px-4 py-2 text-xs text-neutral-200 hover:text-white"
               >
                 Close
               </button>

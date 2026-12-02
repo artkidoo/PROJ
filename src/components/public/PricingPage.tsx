@@ -183,7 +183,7 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   {visiblePlans.map(plan => {
                     const effectiveFreq = plan.billingFrequencies.includes(billingFreq)
                       ? billingFreq
@@ -194,9 +194,9 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                     return (
                       <article
                         key={plan.id}
-                        className={`border p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors ${
+                        className={`border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-colors ${
                           plan.featured
-                            ? 'border-[#FF1E1E]/60 bg-[#120D0D]'
+                            ? 'border-[#FF1E1E]/60 border-t-2 border-t-[#FF1E1E] bg-[#120D0D]'
                             : 'border-[#222222] bg-[#0D0D0D] hover:border-[#3A3A3A]'
                         }`}
                       >
@@ -270,28 +270,36 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {visiblePackages.map(pkg => (
                 <article
                   key={pkg.id}
-                  className="border border-[#222222] bg-[#0D0D0D] p-7 sm:p-8 flex flex-col justify-between gap-6 hover:border-[#3A3A3A] transition-colors"
+                  className="min-w-0 border border-[#222222] bg-[#0D0D0D] p-3.5 sm:p-7 flex flex-col justify-between gap-4 sm:gap-6 hover:border-[#FF1E1E]/60 transition-colors"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF1E1E]">
+                  <div className="space-y-2.5 sm:space-y-4 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#FF1E1E] truncate">
                         {pkg.audience} · {pkg.tier}
                       </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                      <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
                         {pkg.turnaround}
                       </span>
                     </div>
 
-                    <h2 className="text-2xl font-bold text-white tracking-tight">{pkg.name}</h2>
-                    <p className="font-mono text-xs text-neutral-300">{pkg.priceLabel}</p>
-                    {pkg.summary && <p className="text-sm text-neutral-400 leading-6">{pkg.summary}</p>}
+                    <h2 className="text-sm sm:text-2xl font-bold text-white tracking-tight leading-snug break-words">
+                      {pkg.name}
+                    </h2>
+                    <p className="font-mono text-[11px] sm:text-xs text-neutral-300 tabular-nums break-words">
+                      {pkg.priceLabel}
+                    </p>
+                    {pkg.summary && (
+                      <p className="text-[11px] sm:text-sm text-neutral-400 leading-relaxed sm:leading-6 line-clamp-3 sm:line-clamp-none break-words">
+                        {pkg.summary}
+                      </p>
+                    )}
 
                     {pkg.deliverables.length > 0 && (
-                      <ul className="space-y-2.5 border-t border-[#1D1D1D] pt-4">
+                      <ul className="hidden sm:block space-y-2.5 border-t border-[#1D1D1D] pt-4">
                         {pkg.deliverables.map(item => (
                           <li key={item} className="flex items-start gap-2.5 text-sm text-neutral-300">
                             <Check size={14} className="mt-1 shrink-0 text-[#FF1E1E]" />
@@ -302,19 +310,19 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                     )}
                   </div>
 
-                  <div className="space-y-4 border-t border-[#1D1D1D] pt-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-neutral-400">
-                      <span>Revisions: <strong className="text-white">{pkg.revisions}</strong></span>
-                      <span>Estimated turnaround: <strong className="text-white">{pkg.turnaround}</strong></span>
+                  <div className="space-y-3 sm:space-y-4 border-t border-[#1D1D1D] pt-3 sm:pt-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono text-[10px] sm:text-[11px] text-neutral-400 tabular-nums">
+                      <span>Rev: <strong className="text-white">{pkg.revisions}</strong></span>
+                      <span>ETA: <strong className="text-white">{pkg.turnaround}</strong></span>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => navigate('contact', encodeURIComponent(pkg.name))}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#FF1E1E] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-1.5 bg-[#FF1E1E] px-3 sm:px-5 py-2.5 sm:py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors"
                     >
-                      <span>Request Quote for {pkg.name}</span>
-                      <ArrowRight size={14} />
+                      <span className="truncate">Request Quote</span>
+                      <ArrowRight size={13} className="shrink-0" />
                     </button>
                   </div>
                 </article>

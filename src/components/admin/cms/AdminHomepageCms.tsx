@@ -94,7 +94,7 @@ export const AdminHomepageCms: React.FC = () => {
       )}
 
       {/* Hero Section Configuration */}
-      <div className="border border-[#1E1E1E] bg-[#0E0E0E] p-6 space-y-5">
+      <div className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-6 space-y-5">
         <h3 className="text-sm font-bold uppercase tracking-wider text-white border-b border-[#1E1E1E] pb-3">
           Hero Section &amp; Brand Introduction
         </h3>
@@ -308,7 +308,7 @@ export const AdminHomepageCms: React.FC = () => {
                       type="checkbox"
                       checked={isVisible}
                       onChange={() => handleToggleSection(secId as HomepageSectionId)}
-                      className="rounded border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0"
+                      className="border-neutral-700 bg-neutral-900 text-[#FF1E1E] focus:ring-0 accent-[#FF1E1E]"
                     />
                     <span className="font-mono text-[11px] text-neutral-300 uppercase">
                       {isVisible ? 'Visible' : 'Hidden'}

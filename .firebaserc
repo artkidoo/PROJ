@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "demo-keedohub"
+    "default": "demo-keedohub",
+    "emulator": "demo-keedohub",
+    "production": "alpine-scion-kds98"
   }
 }

@@ -244,7 +244,6 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
         workspaceId: workspace.id,
         threadId: activeThreadId || undefined,
         message: cleanMsg,
-        osModeOverride: experience.osMode,
       });
 
       if (!overrideMessage) setPromptInput('');
@@ -492,7 +491,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Operational Bar */}
-      <section className="border border-[#222] bg-[#0C0C0C] p-4 sm:p-5 space-y-4">
+      <section className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -710,20 +709,20 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
                   <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                     Guided Discovery Starters
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2.5">
                     {starterPrompts.map(sp => (
                       <button
                         key={sp.id}
                         type="button"
                         disabled={!canSendTurns || sending}
                         onClick={() => void handleSendMessage(sp.prompt)}
-                        className="border border-[#242424] bg-[#121212] p-3 text-left hover:border-[#FF1E1E] transition-colors disabled:opacity-50"
+                        className="border border-[#242424] bg-[#121212] p-2.5 sm:p-3 text-left hover:border-[#FF1E1E] transition-colors disabled:opacity-50"
                       >
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#FF1E1E]">
+                        <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-[#FF1E1E] truncate">
                           {sp.intentHint}
                         </p>
-                        <p className="mt-1 text-xs font-semibold text-white">{sp.label}</p>
-                        <p className="mt-1 text-[11px] text-neutral-400 line-clamp-2">{sp.prompt}</p>
+                        <p className="mt-1 text-xs font-semibold text-white line-clamp-2">{sp.label}</p>
+                        <p className="mt-1 hidden sm:line-clamp-2 text-[11px] text-neutral-400">{sp.prompt}</p>
                       </button>
                     ))}
                   </div>
@@ -881,7 +880,7 @@ export const CreativeConcierge: React.FC<CreativeConciergeProps> = ({
         </section>
 
         {/* RIGHT COLUMN: Editable Plan, Structured Brief Builder & Membership Intelligence */}
-        <aside className="border border-[#222] bg-[#0C0C0C] flex flex-col">
+        <aside className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] flex flex-col">
           <div className="border-b border-[#1A1A1A] bg-[#101010] px-2 pt-2 flex items-center gap-1" role="tablist">
             {(
               [

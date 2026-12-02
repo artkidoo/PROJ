@@ -240,12 +240,12 @@ export const PlatformSettingsManagement: React.FC = () => {
         <p className="mt-1 text-sm text-neutral-400">Configure core agency identity, official communications, operational defaults, and notification preferences.</p>
       </div>
 
-      {error && <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
-      {successMessage && <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{successMessage}</div>}
+      {error && <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
+      {successMessage && <div role="status" className="border border-emerald-500/30 border-l-2 border-l-emerald-400 bg-emerald-950/20 p-3 text-sm text-emerald-300">{successMessage}</div>}
 
       <form onSubmit={handleSave} className="grid gap-6 xl:grid-cols-2">
         {/* Agency Identity & Contact */}
-        <section className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+        <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 text-white">
             <Building size={18} className="text-[#FF1E1E]" />
             <h3 className="text-base font-bold">Agency & Brand Identity</h3>
@@ -262,7 +262,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 required
                 value={settings.platformName}
                 onChange={e => setSettings({ ...settings, platformName: e.target.value })}
-                className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -273,7 +273,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   required
                   value={settings.supportEmail}
                   onChange={e => setSettings({ ...settings, supportEmail: e.target.value })}
-                  className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                  className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 />
               </div>
               <div>
@@ -282,7 +282,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   type="text"
                   value={settings.contactPhone}
                   onChange={e => setSettings({ ...settings, contactPhone: e.target.value })}
-                  className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                  className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 />
               </div>
             </div>
@@ -292,7 +292,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 type="url"
                 value={settings.publicWebsite}
                 onChange={e => setSettings({ ...settings, publicWebsite: e.target.value })}
-                className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
             </div>
             <div>
@@ -301,14 +301,14 @@ export const PlatformSettingsManagement: React.FC = () => {
                 rows={2}
                 value={settings.agencyAddress}
                 onChange={e => setSettings({ ...settings, agencyAddress: e.target.value })}
-                className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
             </div>
           </div>
         </section>
 
         {/* Operational & Notification Preferences */}
-        <section className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+        <section className="border border-[#1E1E1E] border-t-2 border-t-blue-500/80 bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 text-white">
             <Sliders size={18} className="text-blue-400" />
             <h3 className="text-base font-bold">Operational Preferences</h3>
@@ -324,7 +324,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 <select
                   value={settings.defaultCurrency}
                   onChange={e => setSettings({ ...settings, defaultCurrency: e.target.value })}
-                  className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                  className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 >
                   <option value="NGN">NGN (₦)</option>
                   <option value="USD">USD ($)</option>
@@ -341,7 +341,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   max="365"
                   value={settings.standardTurnaroundDays}
                   onChange={e => setSettings({ ...settings, standardTurnaroundDays: Number(e.target.value) || 7 })}
-                  className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                  className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 />
               </div>
             </div>
@@ -352,7 +352,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   type="checkbox"
                   checked={settings.clientRegistrationEnabled}
                   onChange={e => setSettings({ ...settings, clientRegistrationEnabled: e.target.checked })}
-                  className="rounded border-[#303030] bg-[#141414] text-[#FF1E1E] focus:ring-0"
+                  className="border-[#303030] bg-[#141414] text-[#FF1E1E] focus:ring-0"
                 />
                 <span className="text-xs text-neutral-300">Enable new client self-registration</span>
               </label>
@@ -362,7 +362,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   type="checkbox"
                   checked={settings.emailAlertsEnabled}
                   onChange={e => setSettings({ ...settings, emailAlertsEnabled: e.target.checked })}
-                  className="rounded border-[#303030] bg-[#141414] text-[#FF1E1E] focus:ring-0"
+                  className="border-[#303030] bg-[#141414] text-[#FF1E1E] focus:ring-0"
                 />
                 <span className="text-xs text-neutral-300">Enable email & production dispatch alerts</span>
               </label>
@@ -375,7 +375,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 value={settings.slackWebhookUrl || ''}
                 onChange={e => setSettings({ ...settings, slackWebhookUrl: e.target.value })}
                 placeholder="https://hooks.slack.com/services/..."
-                className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white placeholder-neutral-600 outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#303030] bg-[#141414] px-3 py-2.5 text-xs text-white placeholder-neutral-600 outline-none focus:border-[#FF1E1E]"
               />
             </div>
           </div>
@@ -384,7 +384,7 @@ export const PlatformSettingsManagement: React.FC = () => {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
             >
               <Save size={14} />
               <span>{saving ? 'Saving Settings…' : 'Save Platform Settings'}</span>
@@ -394,7 +394,7 @@ export const PlatformSettingsManagement: React.FC = () => {
       </form>
 
       {/* Payment Gateway & Subscription Automation Settings */}
-      <form onSubmit={e => void handleSavePaymentSettings(e)} className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-5">
+      <form onSubmit={e => void handleSavePaymentSettings(e)} className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1C1C1C] pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-white">
@@ -423,7 +423,7 @@ export const PlatformSettingsManagement: React.FC = () => {
             <select
               value={paymentSettings.activeProvider}
               onChange={e => setPaymentSettings({ ...paymentSettings, activeProvider: e.target.value as PaymentProviderId })}
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white"
             >
               <option value="paystack">Paystack (Nigeria-First)</option>
               <option value="flutterwave">Flutterwave</option>
@@ -435,7 +435,7 @@ export const PlatformSettingsManagement: React.FC = () => {
             <select
               value={paymentSettings.defaultCurrency}
               onChange={e => setPaymentSettings({ ...paymentSettings, defaultCurrency: e.target.value as CommercialCurrency })}
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
             >
               {(['NGN', 'USD', 'GBP', 'EUR', 'CAD'] as const).map(c => (
                 <option key={c} value={c}>{c}</option>
@@ -453,7 +453,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   cancellationPolicy: e.target.value as PaymentProviderSettings['cancellationPolicy'],
                 })
               }
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white"
             >
               <option value="immediate_or_period_end">Client Chooses Immediate or Period End</option>
               <option value="period_end_only">End of Billing Period Only</option>
@@ -471,7 +471,7 @@ export const PlatformSettingsManagement: React.FC = () => {
               max={60}
               value={paymentSettings.defaultGracePeriodDays}
               onChange={e => setPaymentSettings({ ...paymentSettings, defaultGracePeriodDays: Number(e.target.value) || 0 })}
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
             />
           </label>
           <label className="block">
@@ -482,7 +482,7 @@ export const PlatformSettingsManagement: React.FC = () => {
               max={10}
               value={paymentSettings.maxPaymentRetries}
               onChange={e => setPaymentSettings({ ...paymentSettings, maxPaymentRetries: Number(e.target.value) || 0 })}
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
             />
           </label>
           <label className="block">
@@ -493,7 +493,7 @@ export const PlatformSettingsManagement: React.FC = () => {
               max={168}
               value={paymentSettings.retryIntervalHours}
               onChange={e => setPaymentSettings({ ...paymentSettings, retryIntervalHours: Number(e.target.value) || 24 })}
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
             />
           </label>
           <label className="block">
@@ -504,7 +504,7 @@ export const PlatformSettingsManagement: React.FC = () => {
               max={365}
               value={paymentSettings.refundWindowDays}
               onChange={e => setPaymentSettings({ ...paymentSettings, refundWindowDays: Number(e.target.value) || 0 })}
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono"
             />
           </label>
         </div>
@@ -528,7 +528,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   },
                 })
               }
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
             />
           </label>
           <label className="block">
@@ -549,7 +549,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   },
                 })
               }
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
             />
           </label>
           <label className="block">
@@ -567,7 +567,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                   extraProductionRequestCredits: Math.max(1, Number(e.target.value) || 25),
                 })
               }
-              className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
+              className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-white font-mono tabular-nums"
             />
           </label>
         </div>
@@ -631,7 +631,7 @@ export const PlatformSettingsManagement: React.FC = () => {
           <button
             type="submit"
             disabled={savingPaymentSettings}
-            className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
           >
             <Save size={14} />
             <span>{savingPaymentSettings ? 'Saving Payment Rules…' : 'Save Payment & Automation Rules'}</span>
@@ -640,7 +640,7 @@ export const PlatformSettingsManagement: React.FC = () => {
       </form>
 
       {/* Industry Expansion & Specialization Taxonomy Governance */}
-      <form onSubmit={e => void handleSaveTaxonomy(e)} className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-5">
+      <form onSubmit={e => void handleSaveTaxonomy(e)} className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-5">
         <div className="border-b border-[#1C1C1C] pb-4 space-y-1">
           <div className="flex items-center gap-2 text-white">
             <Layers size={18} className="text-[#FF1E1E]" />
@@ -664,7 +664,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 value={newGenreInput}
                 onChange={e => setNewGenreInput(e.target.value)}
                 placeholder="Add custom artist genre…"
-                className="flex-1 rounded border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="flex-1 border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
               <button
                 type="button"
@@ -719,7 +719,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 value={newRoleInput}
                 onChange={e => setNewRoleInput(e.target.value)}
                 placeholder="Add custom artist role…"
-                className="flex-1 rounded border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="flex-1 border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
               <button
                 type="button"
@@ -774,7 +774,7 @@ export const PlatformSettingsManagement: React.FC = () => {
                 value={newVerticalInput}
                 onChange={e => setNewVerticalInput(e.target.value)}
                 placeholder="Add custom brand vertical…"
-                className="flex-1 rounded border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
+                className="flex-1 border border-[#2E2E2E] bg-[#161616] px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
               />
               <button
                 type="button"
@@ -825,7 +825,7 @@ export const PlatformSettingsManagement: React.FC = () => {
           <button
             type="submit"
             disabled={savingTaxonomy}
-            className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-[#FF1E1E] px-5 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
           >
             <Save size={14} />
             <span>{savingTaxonomy ? 'Saving Taxonomy…' : 'Save Industry Taxonomy'}</span>

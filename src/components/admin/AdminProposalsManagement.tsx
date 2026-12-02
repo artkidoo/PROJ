@@ -362,7 +362,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0C0C0C] border border-[#1E1E1E] p-5 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] p-5">
         <div>
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
             Server-Governed Commercial Agency
@@ -375,7 +375,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
         <button
           type="button"
           onClick={openCreateModal}
-          className="flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors shadow-lg"
+          className="flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors shadow-lg"
         >
           <Plus size={15} />
           <span>New Proposal / Quotation</span>
@@ -383,7 +383,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
       </div>
 
       {feedbackError && (
-        <div className="border border-red-900/60 bg-red-950/30 rounded-lg px-4 py-3 text-xs text-red-300 flex items-center justify-between">
+        <div className="border border-red-900/60 border-l-2 border-l-[#FF1E1E] bg-red-950/30 px-4 py-3 text-xs text-red-300 flex items-center justify-between">
           <span>{feedbackError}</span>
           <button type="button" onClick={() => setFeedbackError('')} className="text-red-400 hover:text-white">
             <X size={14} />
@@ -392,7 +392,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
       )}
 
       {feedbackSuccess && (
-        <div className="border border-emerald-900/60 bg-emerald-950/25 rounded-lg px-4 py-3 text-xs text-emerald-300 flex items-center justify-between">
+        <div className="border border-emerald-900/60 border-l-2 border-l-emerald-400 bg-emerald-950/25 px-4 py-3 text-xs text-emerald-300 flex items-center justify-between">
           <span>{feedbackSuccess}</span>
           <button type="button" onClick={() => setFeedbackSuccess('')} className="text-emerald-400 hover:text-white">
             <X size={14} />
@@ -401,13 +401,13 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
       )}
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="col-span-2 sm:col-span-1 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <FileText size={14} className="text-purple-400" />
             Active Quoted Pipeline
           </span>
-          <div className="mt-2 space-y-1">
+          <div className="mt-2 space-y-1 tabular-nums">
             {metrics.currencies.length > 0 ? (
               metrics.currencies.map(([cur, amt]) => (
                 <div key={cur} className="text-lg font-black text-white font-mono">
@@ -421,23 +421,23 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
           <span className="text-[11px] text-neutral-400 mt-1 block">{proposals.length} total proposal(s)</span>
         </div>
 
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <CheckCircle2 size={14} className="text-emerald-400" />
             Approved Agreements
           </span>
-          <div className="text-2xl font-black text-emerald-400 mt-2 tracking-tight font-mono">
+          <div className="text-2xl font-black text-emerald-400 mt-2 tracking-tight font-mono tabular-nums">
             {metrics.approvedCount}
           </div>
           <span className="text-[11px] text-neutral-400 mt-1 block">Server-recorded client approvals</span>
         </div>
 
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <Clock size={14} className="text-amber-400" />
             Awaiting Client / Revision
           </span>
-          <div className="text-2xl font-black text-amber-400 mt-2 tracking-tight font-mono">
+          <div className="text-2xl font-black text-amber-400 mt-2 tracking-tight font-mono tabular-nums">
             {metrics.awaitingResponseCount}
           </div>
           <span className="text-[11px] text-neutral-400 mt-1 block">Issued, under review, or revision requested</span>
@@ -445,7 +445,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0C0C0C] border border-[#1E1E1E] p-3.5 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0B0B0B] border border-[#1E1E1E] p-3.5">
         <div className="flex items-center gap-2 flex-1 min-w-[240px]">
           <Search size={15} className="text-neutral-500" />
           <input
@@ -463,7 +463,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
-              className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap uppercase ${
+              className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap uppercase ${
                 typeFilter === t
                   ? 'bg-white text-black font-semibold'
                   : 'bg-[#141414] text-neutral-400 hover:text-white border border-[#222]'
@@ -477,7 +477,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
 
       {/* Directory + Detail */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8 bg-[#0C0C0C] border border-[#1E1E1E] rounded-xl overflow-hidden shadow-xl">
+        <div className="xl:col-span-8 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] overflow-hidden shadow-xl">
           <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between">
             <h3 className="text-sm font-bold text-white">Proposals &amp; Quotations Directory</h3>
             <span className="text-xs font-mono text-neutral-500">{filteredProposals.length} Record(s)</span>
@@ -537,7 +537,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                         </td>
                         <td className="py-3.5 px-4 text-center">
                           <span
-                            className={`inline-block rounded border px-2 py-0.5 text-[10px] font-mono uppercase ${statusBadge}`}
+                            className={`inline-block border px-2 py-0.5 text-[10px] font-mono uppercase ${statusBadge}`}
                           >
                             {prop.status}
                           </span>
@@ -547,7 +547,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                             <button
                               type="button"
                               onClick={() => openEditModal(prop)}
-                              className="p-1.5 rounded border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
+                              className="p-1.5 border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
                               title="Edit / Revise Proposal"
                             >
                               <Edit3 size={13} />
@@ -555,7 +555,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                             <button
                               type="button"
                               onClick={() => generateCommercialProposalPdf(prop, ws)}
-                              className="p-1.5 rounded border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
+                              className="p-1.5 border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
                               title="Download Proposal PDF"
                             >
                               <Download size={13} />
@@ -576,7 +576,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
         </div>
 
         {/* Selected Proposal Inspector */}
-        <div className="xl:col-span-4 bg-[#0C0C0C] border border-[#1E1E1E] rounded-xl p-5 space-y-4">
+        <div className="xl:col-span-4 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] p-5 space-y-4">
           {selectedProposal ? (
             <>
               <div className="flex items-start justify-between gap-2 border-b border-[#1E1E1E] pb-3">
@@ -593,7 +593,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   <button
                     type="button"
                     onClick={() => onOpenWorkspace(selectedProposal.workspaceId)}
-                    className="flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded border border-[#2B2B2B] text-neutral-300 hover:text-white"
+                    className="flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 border border-[#2B2B2B] text-neutral-300 hover:text-white"
                   >
                     <Building2 size={12} />
                     <span>Workspace</span>
@@ -602,7 +602,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
               </div>
 
               {selectedProposal.clientResponse && (
-                <div className="bg-[#121212] border border-[#252525] rounded-lg p-3 space-y-1">
+                <div className="bg-[#121212] border border-[#252525] p-3 space-y-1">
                   <div className="text-[10px] font-mono uppercase text-neutral-400 flex items-center gap-1.5">
                     <MessageSquare size={12} />
                     <span>Client Response · {selectedProposal.clientResponse.action}</span>
@@ -619,14 +619,14 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                 </div>
               )}
 
-              <div className="text-xs text-neutral-300 whitespace-pre-line bg-[#111] border border-[#1D1D1D] rounded-lg p-3 max-h-40 overflow-y-auto">
+              <div className="text-xs text-neutral-300 whitespace-pre-line bg-[#111] border border-[#1D1D1D] p-3 max-h-40 overflow-y-auto">
                 {selectedProposal.bodyContent || 'No narrative scope recorded.'}
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase text-neutral-500">
                   <span>Revision Timeline ({selectedProposal.revisionHistory?.length || 0})</span>
-                  <span className="text-white font-bold">
+                  <span className="text-white font-bold tabular-nums">
                     {formatMoney(selectedProposal.totalAmount, selectedProposal.currency)}
                   </span>
                 </div>
@@ -634,7 +634,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   {(selectedProposal.revisionHistory || []).map((rev, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#121212] border border-[#1E1E1E] rounded px-3 py-2 text-[11px]"
+                      className="bg-[#121212] border border-[#1E1E1E] px-3 py-2 text-[11px]"
                     >
                       <div className="flex items-center justify-between font-mono">
                         <span className="text-white font-semibold">
@@ -652,7 +652,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                 <button
                   type="button"
                   onClick={() => openEditModal(selectedProposal)}
-                  className="flex-1 flex items-center justify-center gap-1.5 rounded border border-[#333] bg-[#151515] px-3 py-2 text-xs text-white hover:border-white"
+                  className="flex-1 flex items-center justify-center gap-1.5 border border-[#333] bg-[#151515] px-3 py-2 text-xs text-white hover:border-white"
                 >
                   <Edit3 size={13} />
                   <span>{selectedProposal.status === 'Revision Requested' ? 'Revise & Re-Issue' : 'Edit Proposal'}</span>
@@ -665,7 +665,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                       workspaceMap.get(selectedProposal.workspaceId),
                     )
                   }
-                  className="flex items-center gap-1.5 rounded bg-white text-black px-3 py-2 text-xs font-semibold hover:bg-neutral-200"
+                  className="flex items-center gap-1.5 bg-white text-black px-3 py-2 text-xs font-semibold hover:bg-neutral-200"
                 >
                   <Download size={13} />
                   <span>PDF</span>
@@ -683,7 +683,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
       {/* Create / Edit Proposal Modal */}
       {isEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-3xl bg-[#0F0F0F] border border-[#262626] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="w-full max-w-3xl bg-[#0B0B0B] border border-[#262626] border-t-2 border-t-[#FF1E1E] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E1E1E] bg-[#121212]">
               <h3 className="text-sm font-bold text-white">
                 {editingProposalId ? `Edit / Revise ${propReferenceNo}` : 'Create Proposal or Quotation'}
@@ -703,7 +703,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     value={propTitle}
                     onChange={e => setPropTitle(e.target.value)}
                     placeholder="e.g., Global Release Rollout & Brand System"
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-white"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -711,7 +711,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   <select
                     value={propType}
                     onChange={e => setPropType(e.target.value as ProposalType)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   >
                     <option value="quotation">Creative Quotation</option>
                     <option value="partnership_proposal">Partnership Proposal</option>
@@ -733,7 +733,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                       setPropProjectId('');
                       applyWorkspaceDefaults(e.target.value);
                     }}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none disabled:opacity-60"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none disabled:opacity-60"
                   >
                     <option value="">Select client workspace...</option>
                     {workspaces.map(w => (
@@ -749,7 +749,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   <select
                     value={propCurrency}
                     onChange={e => setPropCurrency(e.target.value as CommercialCurrency)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none font-mono"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none font-mono"
                   >
                     {COMMERCIAL_CURRENCIES.map(cur => (
                       <option key={cur} value={cur}>
@@ -764,7 +764,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   <select
                     value={propStatus}
                     onChange={e => setPropStatus(e.target.value as ProposalStatus)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   >
                     <option value="Issued">Issued (Client Review)</option>
                     <option value="Sent">Sent</option>
@@ -783,7 +783,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     required
                     value={propReferenceNo}
                     onChange={e => setPropReferenceNo(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white font-mono outline-none"
                   />
                 </div>
                 <div>
@@ -791,7 +791,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   <select
                     value={propProjectId}
                     onChange={e => setPropProjectId(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   >
                     <option value="">None</option>
                     {workspaceProjects.map(p => (
@@ -808,7 +808,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     required
                     value={propDate}
                     onChange={e => setPropDate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -817,7 +817,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     type="date"
                     value={propValidityDate}
                     onChange={e => setPropValidityDate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -830,7 +830,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     required
                     value={propRecipientName}
                     onChange={e => setPropRecipientName(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -839,7 +839,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     type="text"
                     value={propRecipientOrg}
                     onChange={e => setPropRecipientOrg(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -848,7 +848,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     type="email"
                     value={propRecipientEmail}
                     onChange={e => setPropRecipientEmail(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -859,7 +859,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                   rows={3}
                   value={propBodyContent}
                   onChange={e => setPropBodyContent(e.target.value)}
-                  className="w-full bg-[#151515] border border-[#262626] rounded-lg p-3 text-xs text-white outline-none resize-none"
+                  className="w-full bg-[#151515] border border-[#262626] p-3 text-xs text-white outline-none resize-none"
                 />
               </div>
 
@@ -878,7 +878,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                 {propItems.map((item, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2 items-center bg-[#141414] p-2.5 rounded-lg border border-[#222]"
+                    className="grid grid-cols-12 gap-2 items-center bg-[#141414] p-2.5 border border-[#222]"
                   >
                     <input
                       type="text"
@@ -894,7 +894,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                       step="0.01"
                       value={item.quantity ?? 1}
                       onChange={e => handleUpdateLineItem(idx, 'quantity', e.target.value)}
-                      className="col-span-2 bg-[#1A1A1A] rounded px-2 py-1 text-xs text-white text-center outline-none font-mono"
+                      className="col-span-2 bg-[#1A1A1A] px-2 py-1 text-xs text-white text-center outline-none font-mono"
                     />
                     <input
                       type="number"
@@ -902,7 +902,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                       step="0.01"
                       value={item.unitPrice ?? 0}
                       onChange={e => handleUpdateLineItem(idx, 'unitPrice', e.target.value)}
-                      className="col-span-3 bg-[#1A1A1A] rounded px-2 py-1 text-xs text-white text-right outline-none font-mono"
+                      className="col-span-3 bg-[#1A1A1A] px-2 py-1 text-xs text-white text-right outline-none font-mono"
                     />
                     <button
                       type="button"
@@ -925,7 +925,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     step="0.1"
                     value={propTaxRate}
                     onChange={e => setPropTaxRate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white font-mono outline-none"
                   />
                 </div>
                 <div>
@@ -936,10 +936,10 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     step="0.01"
                     value={propDiscountAmount}
                     onChange={e => setPropDiscountAmount(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white font-mono outline-none"
                   />
                 </div>
-                <div className="sm:col-span-2 bg-[#121212] border border-[#222] rounded-lg px-3 py-2 flex items-center justify-between text-xs font-mono">
+                <div className="sm:col-span-2 bg-[#121212] border border-[#222] px-3 py-2 flex items-center justify-between text-xs font-mono">
                   <span className="text-neutral-400">
                     Sub: {formatMoney(formPreviewTotals.subtotal, propCurrency)}
                   </span>
@@ -956,7 +956,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     type="text"
                     value={propPaymentTerms}
                     onChange={e => setPropPaymentTerms(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -965,7 +965,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     type="text"
                     value={propNotes}
                     onChange={e => setPropNotes(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -980,7 +980,7 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                     value={propRevisionNote}
                     onChange={e => setPropRevisionNote(e.target.value)}
                     placeholder="Describe scope or pricing updates made for this revision..."
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               )}
@@ -989,14 +989,14 @@ export const AdminProposalsManagement: React.FC<AdminProposalsManagementProps> =
                 <button
                   type="button"
                   onClick={() => setIsEditorOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-neutral-400 bg-[#151515] rounded-lg hover:text-white"
+                  className="px-4 py-2 text-xs font-medium text-neutral-400 bg-[#151515] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#FF1E1E] rounded-lg hover:bg-red-600 transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#FF1E1E] hover:bg-red-600 transition-colors disabled:opacity-60"
                 >
                   {submitting ? 'Saving via Server...' : editingProposalId ? 'Save & Re-Issue' : 'Save & Publish Proposal'}
                 </button>

@@ -845,7 +845,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
               </table>
             </div>
 
-            <aside className="border border-[#1E1E1E] bg-[#0C0C0C] p-5 space-y-4">
+            <aside className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-5 space-y-4">
               {selectedSub ? (
                 <>
                   <div className="border-b border-[#1A1A1A] pb-3 flex items-start justify-between gap-2">
@@ -1092,7 +1092,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
           {events.length > 0 && (
             <section className="border border-[#1E1E1E] bg-[#0C0C0C] p-4 space-y-2.5">
               <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Recent Subscription Lifecycle Events</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {events.slice(0, 9).map(ev => (
                   <div key={ev.id} className="border border-[#1A1A1A] bg-[#111] p-2.5 text-xs">
                     <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-neutral-500">
@@ -1219,7 +1219,7 @@ export const AdminSubscriptionsPanel: React.FC<AdminSubscriptionsPanelProps> = (
           </section>
 
           {purchases.length > 0 && (
-            <section className="border border-[#1E1E1E] bg-[#0C0C0C] p-5 space-y-3">
+            <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-5 space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Tag size={14} className="text-[#FF1E1E]" />
                 <span>Verified One-Time Resource &amp; Package Purchases</span>

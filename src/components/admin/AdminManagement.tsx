@@ -98,12 +98,12 @@ export const AdminManagement: React.FC = () => {
         </div>
       </div>
 
-      {error && <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
-      {successMessage && <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{successMessage}</div>}
+      {error && <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
+      {successMessage && <div role="status" className="border border-emerald-500/30 border-l-2 border-l-emerald-400 bg-emerald-950/20 p-3 text-sm text-emerald-300">{successMessage}</div>}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         {/* Admin List */}
-        <section className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+        <section className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-base font-bold text-white">Active Administrators ({filteredAdmins.length})</h3>
             <div className="relative w-full sm:w-64">
@@ -113,7 +113,7 @@ export const AdminManagement: React.FC = () => {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search by UID or role..."
-                className="w-full rounded border border-[#303030] bg-[#141414] py-2 pl-9 pr-3 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#303030] bg-[#141414] py-2 pl-9 pr-3 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#FF1E1E]"
               />
             </div>
           </div>
@@ -123,9 +123,9 @@ export const AdminManagement: React.FC = () => {
           ) : filteredAdmins.length === 0 ? (
             <p className="py-12 text-center text-sm text-neutral-500">No administrator records found.</p>
           ) : (
-            <div className="overflow-x-auto border border-[#1A1A1A] rounded-lg">
+            <div className="overflow-x-auto border border-[#1E1E1E]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#141414] text-neutral-500 uppercase tracking-widest text-[10px]">
+                <thead className="bg-[#111111] text-neutral-500 uppercase tracking-widest text-[10px] border-b border-[#1E1E1E]">
                   <tr>
                     <th className="px-4 py-3">Administrator UID</th>
                     <th className="px-4 py-3">Role</th>
@@ -140,25 +140,25 @@ export const AdminManagement: React.FC = () => {
                       <td className="px-4 py-3 font-mono text-white">{admin.uid}</td>
                       <td className="px-4 py-3 text-neutral-300 font-semibold">{admin.role || 'Platform Admin'}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 text-[10px] text-emerald-300 font-semibold uppercase">
+                        <span className="bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 text-[10px] text-emerald-300 font-semibold uppercase">
                           {admin.status || 'Active'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-neutral-400">{admin.grantedAt ? new Date(admin.grantedAt).toLocaleDateString() : '—'}</td>
+                      <td className="px-4 py-3 text-neutral-400 font-mono tabular-nums">{admin.grantedAt ? new Date(admin.grantedAt).toLocaleDateString() : '—'}</td>
                       <td className="px-4 py-3 text-right">
                         {pendingRevokeUid === admin.uid ? (
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               onClick={() => void handleRevokeAdmin(admin.uid)}
                               disabled={actionSubmitting}
-                              className="rounded border border-red-500 bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                              className="border border-red-500 bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 disabled:opacity-50"
                             >
                               Confirm Revoke
                             </button>
                             <button
                               onClick={() => setPendingRevokeUid(null)}
                               disabled={actionSubmitting}
-                              className="rounded border border-neutral-700 bg-neutral-800 px-2 py-1 text-[11px] text-neutral-300 hover:text-white"
+                              className="border border-neutral-700 bg-neutral-800 px-2 py-1 text-[11px] text-neutral-300 hover:text-white"
                             >
                               Cancel
                             </button>
@@ -167,7 +167,7 @@ export const AdminManagement: React.FC = () => {
                           <button
                             onClick={() => setPendingRevokeUid(admin.uid)}
                             disabled={actionSubmitting}
-                            className="rounded border border-red-500/30 bg-red-950/20 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-950/50 disabled:opacity-50"
+                            className="border border-red-500/30 bg-red-950/20 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-950/50 disabled:opacity-50"
                           >
                             Revoke
                           </button>
@@ -182,7 +182,7 @@ export const AdminManagement: React.FC = () => {
         </section>
 
         {/* Grant Admin Form */}
-        <aside className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 h-fit space-y-4">
+        <aside className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 h-fit space-y-4">
           <div className="flex items-center gap-2 text-white">
             <UserPlus size={18} className="text-[#FF1E1E]" />
             <h3 className="text-base font-bold">Grant Admin Access</h3>
@@ -200,19 +200,19 @@ export const AdminManagement: React.FC = () => {
                 value={targetUidInput}
                 onChange={e => setTargetUidInput(e.target.value)}
                 placeholder="e.g. jx98K2... (Auth UID)"
-                className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white placeholder-neutral-600 outline-none focus:border-[#FF1E1E]"
+                className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white placeholder-neutral-600 outline-none focus:border-[#FF1E1E]"
               />
             </div>
             <button
               type="submit"
               disabled={actionSubmitting || !targetUidInput.trim()}
-              className="w-full rounded bg-[#FF1E1E] py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
+              className="w-full bg-[#FF1E1E] py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors disabled:opacity-50"
             >
               {actionSubmitting ? 'Granting Access…' : 'Grant Administrator Privileges'}
             </button>
           </form>
 
-          <div className="rounded border border-[#222] bg-[#111] p-3 text-[11px] text-neutral-400 space-y-2">
+          <div className="border border-[#1E1E1E] bg-[#111111] p-3 text-[11px] text-neutral-400 space-y-2">
             <p className="font-semibold text-white">Security Guards Active:</p>
             <ul className="list-disc pl-4 space-y-1 text-neutral-400">
               <li>Admins cannot remove their own admin record.</li>

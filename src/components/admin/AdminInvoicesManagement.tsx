@@ -535,7 +535,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
   return (
     <div className="space-y-6">
       {/* Header & Primary Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0C0C0C] border border-[#1E1E1E] p-5 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] p-5">
         <div>
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
             Server-Governed Commercial Billing
@@ -553,7 +553,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                 refreshLegacyInspector();
                 setShowLegacyImporter(v => !v);
               }}
-              className="flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-950/20 px-3 py-2 text-xs font-mono text-amber-300 hover:bg-amber-950/35"
+              className="flex items-center gap-1.5 border border-amber-500/40 bg-amber-950/20 px-3 py-2 text-xs font-mono text-amber-300 hover:bg-amber-950/35"
             >
               <Archive size={14} />
               <span>Legacy Browser Records ({legacyRecords.length})</span>
@@ -562,7 +562,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
           <button
             type="button"
             onClick={openCreateModal}
-            className="flex items-center gap-2 rounded bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors shadow-lg"
+            className="flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors shadow-lg"
           >
             <Plus size={15} />
             <span>New Commercial Invoice</span>
@@ -571,7 +571,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
       </div>
 
       {feedbackError && (
-        <div className="border border-red-900/60 bg-red-950/30 rounded-lg px-4 py-3 text-xs text-red-300 flex items-center justify-between gap-3">
+        <div className="border border-red-900/60 border-l-2 border-l-[#FF1E1E] bg-red-950/30 px-4 py-3 text-xs text-red-300 flex items-center justify-between gap-3">
           <span>{feedbackError}</span>
           <button type="button" onClick={() => setFeedbackError('')} className="text-red-400 hover:text-white">
             <X size={14} />
@@ -580,7 +580,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
       )}
 
       {feedbackSuccess && (
-        <div className="border border-emerald-900/60 bg-emerald-950/25 rounded-lg px-4 py-3 text-xs text-emerald-300 flex items-center justify-between gap-3">
+        <div className="border border-emerald-900/60 border-l-2 border-l-emerald-400 bg-emerald-950/25 px-4 py-3 text-xs text-emerald-300 flex items-center justify-between gap-3">
           <span>{feedbackSuccess}</span>
           <button type="button" onClick={() => setFeedbackSuccess('')} className="text-emerald-400 hover:text-white">
             <X size={14} />
@@ -590,7 +590,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
 
       {/* Non-destructive Legacy localStorage Finance Importer */}
       {showLegacyImporter && (
-        <div className="bg-[#0E0E0E] border border-amber-500/35 rounded-xl p-5 space-y-4">
+        <div className="bg-[#0B0B0B] border border-amber-500/35 border-t-2 border-t-amber-500 p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1E1E1E] pb-3">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -604,7 +604,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
             <button
               type="button"
               onClick={refreshLegacyInspector}
-              className="flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded border border-[#2B2B2B] text-neutral-300 hover:text-white"
+              className="flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 border border-[#2B2B2B] text-neutral-300 hover:text-white"
             >
               <RefreshCw size={12} />
               <span>Rescan Browser</span>
@@ -615,16 +615,16 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
             {legacyRecords.map(item => (
               <div
                 key={item.id}
-                className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#141414] border border-[#222222] rounded-lg p-3 text-xs"
+                className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#141414] border border-[#222222] p-3 text-xs"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono font-bold text-white">{item.document.referenceNo || item.id}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#1E1E1E] text-neutral-300 font-mono text-[10px] uppercase">
+                    <span className="px-1.5 py-0.5 bg-[#1E1E1E] text-neutral-300 font-mono text-[10px] uppercase">
                       Target: {item.targetCollection.replace('_', ' ')}
                     </span>
                     {item.isInitialSeedDefault && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-950/50 border border-amber-700/40 text-amber-300 font-mono text-[10px]">
+                      <span className="px-1.5 py-0.5 bg-amber-950/50 border border-amber-700/40 text-amber-300 font-mono text-[10px]">
                         DEFAULT DEMO SEED
                       </span>
                     )}
@@ -639,7 +639,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   <select
                     value={legacyWorkspaceMap[item.id] || ''}
                     onChange={e => setLegacyWorkspaceMap(prev => ({ ...prev, [item.id]: e.target.value }))}
-                    className="bg-[#0B0B0B] border border-[#2C2C2C] rounded px-2.5 py-1.5 text-xs text-white max-w-[220px]"
+                    className="bg-[#0B0B0B] border border-[#2C2C2C] px-2.5 py-1.5 text-xs text-white max-w-[220px]"
                   >
                     <option value="">Select target workspace...</option>
                     {workspaces.map(w => (
@@ -652,7 +652,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     type="button"
                     disabled={importingLegacyId === item.id || Boolean(importedLegacyIds[item.id])}
                     onClick={() => handleImportLegacyRecord(item)}
-                    className="px-3 py-1.5 rounded bg-white text-black font-semibold text-xs hover:bg-neutral-200 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-white text-black font-semibold text-xs hover:bg-neutral-200 disabled:opacity-50"
                   >
                     {importedLegacyIds[item.id]
                       ? 'Imported'
@@ -668,13 +668,13 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
       )}
 
       {/* Multi-Currency Metrics Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <FileText size={14} className="text-blue-400" />
             Total Invoiced (Active)
           </span>
-          <div className="mt-2 space-y-1">
+          <div className="mt-2 space-y-1 tabular-nums">
             {currencyTotals.currencies.length > 0 ? (
               currencyTotals.currencies.map(([cur, stats]) => (
                 <div key={cur} className="text-lg font-black text-white tracking-tight font-mono">
@@ -691,12 +691,12 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
           </span>
         </div>
 
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <Receipt size={14} className="text-emerald-400" />
             Total Settled
           </span>
-          <div className="mt-2 space-y-1">
+          <div className="mt-2 space-y-1 tabular-nums">
             {currencyTotals.currencies.length > 0 ? (
               currencyTotals.currencies.map(([cur, stats]) => (
                 <div key={cur} className="text-lg font-black text-emerald-400 tracking-tight font-mono">
@@ -711,12 +711,12 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
           <span className="text-[11px] text-neutral-400 mt-1 block">Server-verified receipts</span>
         </div>
 
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <Clock size={14} className="text-amber-400" />
             Outstanding Balance
           </span>
-          <div className="mt-2 space-y-1">
+          <div className="mt-2 space-y-1 tabular-nums">
             {currencyTotals.currencies.length > 0 ? (
               currencyTotals.currencies.map(([cur, stats]) => (
                 <div key={cur} className="text-lg font-black text-amber-400 tracking-tight font-mono">
@@ -731,12 +731,12 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
           <span className="text-[11px] text-neutral-400 mt-1 block">Pending settlement</span>
         </div>
 
-        <div className="bg-[#0C0C0C] border border-[#1E1E1E] p-4 rounded-xl">
+        <div className="bg-[#0B0B0B] border border-[#1E1E1E] p-4">
           <span className="text-[11px] font-mono text-neutral-500 uppercase flex items-center gap-1.5">
             <AlertTriangle size={14} className="text-red-400" />
             Overdue Invoices
           </span>
-          <div className="text-2xl font-black text-red-400 mt-2 tracking-tight font-mono">
+          <div className="text-2xl font-black text-red-400 mt-2 tracking-tight font-mono tabular-nums">
             {currencyTotals.overdueCount}
           </div>
           <span className="text-[11px] text-neutral-400 mt-1 block">Past due date &amp; unpaid</span>
@@ -744,7 +744,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0C0C0C] border border-[#1E1E1E] p-3.5 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0B0B0B] border border-[#1E1E1E] p-3.5">
         <div className="flex items-center gap-2 flex-1 min-w-[240px]">
           <Search size={15} className="text-neutral-500" />
           <input
@@ -762,7 +762,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 statusFilter === status
                   ? 'bg-white text-black font-semibold'
                   : 'bg-[#141414] text-neutral-400 hover:text-white border border-[#222]'
@@ -776,7 +776,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
 
       {/* Table & Selected Invoice Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8 bg-[#0C0C0C] border border-[#1E1E1E] rounded-xl overflow-hidden shadow-xl">
+        <div className="xl:col-span-8 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] overflow-hidden shadow-xl">
           <div className="px-5 py-4 border-b border-[#1E1E1E] flex items-center justify-between">
             <h3 className="text-sm font-bold text-white">Firestore Invoices Ledger</h3>
             <span className="text-xs font-mono text-neutral-500">{filteredInvoices.length} Record(s)</span>
@@ -847,7 +847,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                         </td>
                         <td className="py-3.5 px-4 text-center">
                           <span
-                            className={`inline-block rounded border px-2 py-0.5 text-[10px] font-mono uppercase ${statusBadge}`}
+                            className={`inline-block border px-2 py-0.5 text-[10px] font-mono uppercase ${statusBadge}`}
                           >
                             {inv.displayStatus}
                           </span>
@@ -862,7 +862,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                                   setPaymentAmount(String(inv.balanceDue));
                                   setIsPaymentModalOpen(true);
                                 }}
-                                className="rounded border border-emerald-700/50 bg-emerald-950/30 px-2 py-1 text-[11px] text-emerald-300 hover:border-emerald-400"
+                                className="border border-emerald-700/50 bg-emerald-950/30 px-2 py-1 text-[11px] text-emerald-300 hover:border-emerald-400"
                               >
                                 + Payment
                               </button>
@@ -871,7 +871,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                               <button
                                 type="button"
                                 onClick={() => openEditModal(inv)}
-                                className="p-1.5 rounded border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
+                                className="p-1.5 border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
                                 title="Edit Invoice"
                               >
                                 <Edit3 size={13} />
@@ -880,7 +880,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                             <button
                               type="button"
                               onClick={() => generateCommercialInvoicePdf(inv, ws)}
-                              className="p-1.5 rounded border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
+                              className="p-1.5 border border-[#333] bg-[#151515] text-neutral-300 hover:text-white"
                               title="Download Commercial PDF"
                             >
                               <Download size={13} />
@@ -901,7 +901,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
         </div>
 
         {/* Selected Invoice Ledger & Receipt Detail */}
-        <div className="xl:col-span-4 bg-[#0C0C0C] border border-[#1E1E1E] rounded-xl p-5 space-y-4">
+        <div className="xl:col-span-4 bg-[#0B0B0B] border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] p-5 space-y-4">
           {selectedInvoice ? (
             <>
               <div className="flex items-start justify-between gap-3 border-b border-[#1E1E1E] pb-3">
@@ -918,7 +918,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   <button
                     type="button"
                     onClick={() => onOpenWorkspace(selectedInvoice.workspaceId)}
-                    className="flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded border border-[#2B2B2B] text-neutral-300 hover:text-white"
+                    className="flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 border border-[#2B2B2B] text-neutral-300 hover:text-white"
                   >
                     <Building2 size={12} />
                     <span>Workspace</span>
@@ -926,7 +926,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                 )}
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-xs font-mono bg-[#121212] border border-[#1E1E1E] p-3 rounded-lg">
+              <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums bg-[#121212] border border-[#1E1E1E] p-3">
                 <div>
                   <span className="text-[10px] text-neutral-500 block">TOTAL</span>
                   <span className="font-bold text-white">
@@ -952,7 +952,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                 {selectedInvoice.items.map((it, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 text-xs bg-[#121212] px-3 py-2 rounded border border-[#1C1C1C]"
+                    className="flex items-center justify-between gap-2 text-xs bg-[#121212] px-3 py-2 border border-[#1C1C1C]"
                   >
                     <div className="min-w-0">
                       <div className="text-neutral-200 truncate">{it.description}</div>
@@ -978,7 +978,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     {selectedInvoice.payments.map(p => (
                       <div
                         key={p.id}
-                        className="bg-[#121212] border border-[#1E1E1E] rounded p-2.5 text-xs flex items-center justify-between gap-2"
+                        className="bg-[#121212] border border-[#1E1E1E] p-2.5 text-xs flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <div className="font-mono font-bold text-emerald-400">
@@ -1008,7 +1008,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                       workspaceMap.get(selectedInvoice.workspaceId),
                     )
                   }
-                  className="flex-1 flex items-center justify-center gap-1.5 rounded bg-white text-black px-3 py-2 text-xs font-semibold hover:bg-neutral-200"
+                  className="flex-1 flex items-center justify-center gap-1.5 bg-white text-black px-3 py-2 text-xs font-semibold hover:bg-neutral-200"
                 >
                   <Download size={13} />
                   <span>Invoice PDF</span>
@@ -1018,7 +1018,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     type="button"
                     disabled={submitting}
                     onClick={() => handleVoidInvoice(selectedInvoice)}
-                    className="flex items-center gap-1.5 rounded border border-red-900/60 bg-red-950/20 px-3 py-2 text-xs text-red-300 hover:bg-red-950/40"
+                    className="flex items-center gap-1.5 border border-red-900/60 bg-red-950/20 px-3 py-2 text-xs text-red-300 hover:bg-red-950/40"
                   >
                     <Ban size={13} />
                     <span>Void</span>
@@ -1037,7 +1037,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
       {/* Create / Edit Invoice Modal */}
       {isEditorOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-3xl bg-[#0F0F0F] border border-[#262626] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+          <div className="w-full max-w-3xl bg-[#0B0B0B] border border-[#262626] border-t-2 border-t-[#FF1E1E] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#1E1E1E] bg-[#121212]">
               <h3 className="text-sm font-bold text-white">
                 {editingInvoiceId ? `Edit Invoice ${invoiceReferenceNo}` : 'Create Commercial Invoice'}
@@ -1057,7 +1057,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     value={invoiceTitle}
                     onChange={e => setInvoiceTitle(e.target.value)}
                     placeholder="e.g., Release Rollout & Cover Art Production"
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-white"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -1067,7 +1067,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     required
                     value={invoiceReferenceNo}
                     onChange={e => setInvoiceReferenceNo(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none font-mono"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none font-mono"
                   />
                 </div>
               </div>
@@ -1084,7 +1084,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                       setInvoiceProjectId('');
                       applyWorkspaceRecipientDefaults(e.target.value);
                     }}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none disabled:opacity-60"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none disabled:opacity-60"
                   >
                     <option value="">Select client workspace...</option>
                     {workspaces.map(w => (
@@ -1100,7 +1100,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   <select
                     value={invoiceCurrency}
                     onChange={e => setInvoiceCurrency(e.target.value as CommercialCurrency)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none font-mono"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none font-mono"
                   >
                     {COMMERCIAL_CURRENCIES.map(cur => (
                       <option key={cur} value={cur}>
@@ -1115,7 +1115,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   <select
                     value={invoiceStatus}
                     onChange={e => setInvoiceStatus(e.target.value as InvoiceStatus)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   >
                     <option value="Issued">Issued (Client Visible)</option>
                     <option value="Draft">Draft (Admin Only)</option>
@@ -1130,7 +1130,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   <select
                     value={invoiceProjectId}
                     onChange={e => setInvoiceProjectId(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   >
                     <option value="">None (General Billing)</option>
                     {workspaceProjects.map(p => (
@@ -1147,7 +1147,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     required
                     value={invoiceDate}
                     onChange={e => setInvoiceDate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -1156,7 +1156,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     type="date"
                     value={invoiceDueDate}
                     onChange={e => setInvoiceDueDate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -1169,7 +1169,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     required
                     value={invoiceRecipientName}
                     onChange={e => setInvoiceRecipientName(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -1178,7 +1178,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     type="text"
                     value={invoiceRecipientOrg}
                     onChange={e => setInvoiceRecipientOrg(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -1187,7 +1187,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     type="email"
                     value={invoiceRecipientEmail}
                     onChange={e => setInvoiceRecipientEmail(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -1198,7 +1198,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   rows={2}
                   value={invoiceBodyContent}
                   onChange={e => setInvoiceBodyContent(e.target.value)}
-                  className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none resize-none"
+                  className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none resize-none"
                 />
               </div>
 
@@ -1218,7 +1218,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                 {invoiceItems.map((item, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2 items-center bg-[#141414] p-2.5 rounded-lg border border-[#222]"
+                    className="grid grid-cols-12 gap-2 items-center bg-[#141414] p-2.5 border border-[#222]"
                   >
                     <input
                       type="text"
@@ -1234,7 +1234,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                       step="0.01"
                       value={item.quantity ?? 1}
                       onChange={e => handleUpdateLineItem(idx, 'quantity', e.target.value)}
-                      className="col-span-2 bg-[#1A1A1A] rounded px-2 py-1 text-xs text-white text-center outline-none font-mono"
+                      className="col-span-2 bg-[#1A1A1A] px-2 py-1 text-xs text-white text-center outline-none font-mono"
                     />
                     <input
                       type="number"
@@ -1242,7 +1242,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                       step="0.01"
                       value={item.unitPrice ?? 0}
                       onChange={e => handleUpdateLineItem(idx, 'unitPrice', e.target.value)}
-                      className="col-span-3 bg-[#1A1A1A] rounded px-2 py-1 text-xs text-white text-right outline-none font-mono"
+                      className="col-span-3 bg-[#1A1A1A] px-2 py-1 text-xs text-white text-right outline-none font-mono"
                     />
                     <button
                       type="button"
@@ -1266,7 +1266,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     step="0.1"
                     value={invoiceTaxRate}
                     onChange={e => setInvoiceTaxRate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white font-mono outline-none"
                   />
                 </div>
                 <div>
@@ -1277,10 +1277,10 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     step="0.01"
                     value={invoiceDiscountAmount}
                     onChange={e => setInvoiceDiscountAmount(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white font-mono outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white font-mono outline-none"
                   />
                 </div>
-                <div className="sm:col-span-2 bg-[#121212] border border-[#222] rounded-lg px-3 py-2 flex items-center justify-between text-xs font-mono">
+                <div className="sm:col-span-2 bg-[#121212] border border-[#222] px-3 py-2 flex items-center justify-between text-xs font-mono">
                   <span className="text-neutral-400">
                     Sub: {formatMoney(formPreviewTotals.subtotal, invoiceCurrency)} · Tax:{' '}
                     {formatMoney(formPreviewTotals.taxAmount, invoiceCurrency)}
@@ -1298,7 +1298,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     type="text"
                     value={invoicePaymentTerms}
                     onChange={e => setInvoicePaymentTerms(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -1308,7 +1308,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     value={invoiceNotes}
                     onChange={e => setInvoiceNotes(e.target.value)}
                     placeholder="Optional wire / settlement memo"
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
               </div>
@@ -1317,14 +1317,14 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                 <button
                   type="button"
                   onClick={() => setIsEditorOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-neutral-400 bg-[#151515] rounded-lg hover:text-white"
+                  className="px-4 py-2 text-xs font-medium text-neutral-400 bg-[#151515] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#FF1E1E] rounded-lg hover:bg-red-600 transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#FF1E1E] hover:bg-red-600 transition-colors disabled:opacity-60"
                 >
                   {submitting ? 'Saving via Server...' : editingInvoiceId ? 'Save Changes' : 'Save & Issue Invoice'}
                 </button>
@@ -1337,7 +1337,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
       {/* Record Manual Payment Modal */}
       {isPaymentModalOpen && targetInvoiceForPayment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[#0F0F0F] border border-[#262626] rounded-xl shadow-2xl p-6 space-y-4">
+          <div className="w-full max-w-md bg-[#0B0B0B] border border-[#262626] border-t-2 border-t-emerald-500 shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-white">Record Manual Payment</h3>
@@ -1368,7 +1368,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   max={targetInvoiceForPayment.balanceDue}
                   value={paymentAmount}
                   onChange={e => setPaymentAmount(e.target.value)}
-                  className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-sm text-white font-mono outline-none focus:border-white"
+                  className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-sm text-white font-mono outline-none focus:border-white"
                 />
               </div>
 
@@ -1380,7 +1380,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                     required
                     value={paymentDate}
                     onChange={e => setPaymentDate(e.target.value)}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
                 <div>
@@ -1388,7 +1388,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   <select
                     value={paymentMethod}
                     onChange={e => setPaymentMethod(e.target.value as PaymentRecord['method'])}
-                    className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                   >
                     <option value="Paystack">Paystack</option>
                     <option value="Flutterwave">Flutterwave</option>
@@ -1412,7 +1412,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   value={paymentReference}
                   onChange={e => setPaymentReference(e.target.value)}
                   placeholder="e.g., SWIFT-REF-987124"
-                  className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                  className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                 />
               </div>
 
@@ -1423,7 +1423,7 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                   value={paymentNotes}
                   onChange={e => setPaymentNotes(e.target.value)}
                   placeholder="Optional bank confirmation note"
-                  className="w-full bg-[#151515] border border-[#262626] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                  className="w-full bg-[#151515] border border-[#262626] px-3 py-2 text-xs text-white outline-none"
                 />
               </div>
 
@@ -1431,14 +1431,14 @@ export const AdminInvoicesManagement: React.FC<AdminInvoicesManagementProps> = (
                 <button
                   type="button"
                   onClick={() => setIsPaymentModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-neutral-400 bg-[#151515] rounded-lg hover:text-white"
+                  className="px-4 py-2 text-xs font-medium text-neutral-400 bg-[#151515] hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors disabled:opacity-60"
                 >
                   {submitting ? 'Recording...' : 'Record Settlement'}
                 </button>

@@ -182,15 +182,15 @@ export const AdminLaunchConsole: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="rounded border border-[#262626] bg-[#121212] px-3.5 py-2 text-right">
+          <div className="border border-[#262626] border-t-2 border-t-emerald-500 bg-[#0B0B0B] px-4 py-2 text-right">
             <p className="text-[10px] font-mono uppercase text-neutral-500">Readiness Score</p>
             <p className="text-sm font-black text-emerald-400 tabular-nums">{checklistCompletionPct}% Complete</p>
           </div>
         </div>
       </div>
 
-      {error && <div role="alert" className="rounded border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
-      {notice && <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-300">{notice}</div>}
+      {error && <div role="alert" className="border border-red-500/30 border-l-2 border-l-[#FF1E1E] bg-red-950/30 p-3 text-sm text-red-300">{error}</div>}
+      {notice && <div role="status" className="border border-emerald-500/30 border-l-2 border-l-emerald-400 bg-emerald-950/20 p-3 text-sm text-emerald-300">{notice}</div>}
 
       {/* Sub-tab navigation */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#1E1E1E] pb-4">
@@ -206,9 +206,9 @@ export const AdminLaunchConsole: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`inline-flex items-center gap-2 rounded px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
                 isActive
-                  ? 'bg-white text-black'
+                  ? 'bg-white text-black border border-white'
                   : 'border border-[#262626] bg-[#121212] text-neutral-400 hover:text-white hover:border-[#444]'
               }`}
             >
@@ -222,28 +222,28 @@ export const AdminLaunchConsole: React.FC = () => {
       {/* TAB 1: LAUNCH READINESS CHECKLIST */}
       {activeTab === 'checklist' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-white">Admin Launch Readiness Checklist</h3>
                 <p className="text-xs text-neutral-400">
                   Track platform readiness across Product, Operations, Commercial, Security, Website, and Marketing.
                 </p>
               </div>
-              <div className="h-2 w-36 overflow-hidden rounded bg-[#1C1C1C]">
+              <div className="h-2 w-36 overflow-hidden bg-[#1C1C1C]">
                 <div className="h-full bg-emerald-500 transition-all" style={{ width: `${checklistCompletionPct}%` }} />
               </div>
             </div>
 
-            <div className="grid gap-3 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
               {checklist.map(item => (
                 <div
                   key={item.id}
-                  className="rounded border border-[#222] bg-[#141414] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  className="border border-[#1E1E1E] bg-[#111111] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-[#1E1E1E] border border-[#303030] px-2 py-0.5 font-mono text-[10px] text-[#FF1E1E] uppercase">
+                      <span className="bg-[#181818] border border-[#2C2C2C] px-2 py-0.5 font-mono text-[10px] text-[#FF1E1E] uppercase">
                         {item.category}
                       </span>
                       <h4 className="text-sm font-bold text-white truncate">{item.title}</h4>
@@ -256,7 +256,7 @@ export const AdminLaunchConsole: React.FC = () => {
                     <select
                       value={item.status}
                       onChange={e => handleStatusChange(item.id, e.target.value as LaunchChecklistStatus)}
-                      className={`rounded border px-3 py-1.5 text-xs font-semibold uppercase outline-none ${
+                      className={`border px-3 py-1.5 text-xs font-semibold uppercase outline-none ${
                         item.status === 'Completed'
                           ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-300'
                           : item.status === 'In Progress'
@@ -282,7 +282,7 @@ export const AdminLaunchConsole: React.FC = () => {
       {/* TAB 2: CUSTOMER FEEDBACK CONSOLE */}
       {activeTab === 'feedback' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-4">
+          <div className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1E1E] pb-4">
               <div>
                 <h3 className="text-base font-bold text-white">Customer Feedback & Product Submissions</h3>
@@ -295,7 +295,7 @@ export const AdminLaunchConsole: React.FC = () => {
                 <select
                   value={feedbackFilterCategory}
                   onChange={e => setFeedbackFilterCategory(e.target.value)}
-                  className="rounded border border-[#303030] bg-[#141414] px-3 py-1.5 text-xs text-white outline-none"
+                  className="border border-[#303030] bg-[#141414] px-3 py-1.5 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 >
                   <option value="All">All Categories ({feedbackList.length})</option>
                   <option value="Creative Resources">Creative Resources</option>
@@ -313,22 +313,22 @@ export const AdminLaunchConsole: React.FC = () => {
             {filteredFeedback.length === 0 ? (
               <p className="py-12 text-center text-xs text-neutral-500">No customer feedback submissions match the selected filter.</p>
             ) : (
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {filteredFeedback.map(fb => (
-                  <article key={fb.id} className="rounded border border-[#222] bg-[#121212] p-4 space-y-2.5">
+                  <article key={fb.id} className="border border-[#1E1E1E] bg-[#111111] p-4 space-y-2.5 flex flex-col justify-between">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded bg-[#1E1E1E] px-2 py-0.5 font-mono text-[10px] text-amber-400 uppercase">
+                          <span className="bg-[#181818] border border-[#2A2A2A] px-2 py-0.5 font-mono text-[10px] text-amber-400 uppercase">
                             {fb.category}
                           </span>
-                          <span className="rounded bg-neutral-800 px-2 py-0.5 font-mono text-[10px] text-neutral-300 uppercase">
+                          <span className="bg-neutral-900 border border-[#2A2A2A] px-2 py-0.5 font-mono text-[10px] text-neutral-300 uppercase">
                             {fb.accountType || 'Workspace'}
                           </span>
                           {fb.rating && (
                             <div className="flex items-center gap-1 text-amber-400">
                               <Star size={12} className="fill-amber-400" />
-                              <span className="text-xs font-mono font-bold">{fb.rating}/5</span>
+                              <span className="text-xs font-mono font-bold tabular-nums">{fb.rating}/5</span>
                             </div>
                           )}
                         </div>
@@ -337,7 +337,7 @@ export const AdminLaunchConsole: React.FC = () => {
                       <select
                         value={fb.status}
                         onChange={e => void handleUpdateFeedbackReview(fb.id, e.target.value as any)}
-                        className="rounded border border-[#303030] bg-[#181818] px-2.5 py-1 text-xs font-semibold text-neutral-200 uppercase outline-none"
+                        className="border border-[#303030] bg-[#181818] px-2.5 py-1 text-xs font-semibold text-neutral-200 uppercase outline-none focus:border-[#FF1E1E]"
                       >
                         <option value="Submitted">Submitted</option>
                         <option value="Under Review">Under Review</option>
@@ -369,7 +369,7 @@ export const AdminLaunchConsole: React.FC = () => {
       {/* TAB 3: BETA ACCESS CONTROL */}
       {activeTab === 'beta' && (
         <form onSubmit={handleSaveBeta} className="space-y-6">
-          <div className="rounded-xl border border-[#222] bg-[#0D0D0D] p-5 sm:p-6 space-y-5">
+          <div className="border border-[#1E1E1E] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-5">
             <div>
               <h3 className="text-base font-bold text-white">Beta Testing & Access Configuration</h3>
               <p className="text-xs text-neutral-400">
@@ -383,7 +383,7 @@ export const AdminLaunchConsole: React.FC = () => {
                   type="checkbox"
                   checked={betaSettings.enabled}
                   onChange={e => setBetaSettings({ ...betaSettings, enabled: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#333] bg-[#141414] accent-[#FF1E1E]"
+                  className="h-4 w-4 border-[#333] bg-[#141414] accent-[#FF1E1E]"
                 />
                 <div>
                   <span className="text-xs font-bold text-white">Enable Beta Access Mode</span>
@@ -396,7 +396,7 @@ export const AdminLaunchConsole: React.FC = () => {
                   type="checkbox"
                   checked={betaSettings.betaCodeRequired}
                   onChange={e => setBetaSettings({ ...betaSettings, betaCodeRequired: e.target.checked })}
-                  className="h-4 w-4 rounded border-[#333] bg-[#141414] accent-[#FF1E1E]"
+                  className="h-4 w-4 border-[#333] bg-[#141414] accent-[#FF1E1E]"
                 />
                 <div>
                   <span className="text-xs font-bold text-white">Require Beta Access Code</span>
@@ -412,7 +412,7 @@ export const AdminLaunchConsole: React.FC = () => {
                     value={betaSettings.activeBetaCode || ''}
                     onChange={e => setBetaSettings({ ...betaSettings, activeBetaCode: e.target.value })}
                     placeholder="e.g., KEEDO-BETA-2026"
-                    className="w-full max-w-sm rounded border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none"
+                    className="w-full max-w-sm border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
                   />
                 </div>
               )}
@@ -423,7 +423,7 @@ export const AdminLaunchConsole: React.FC = () => {
                   rows={2}
                   value={betaSettings.welcomeBannerText || ''}
                   onChange={e => setBetaSettings({ ...betaSettings, welcomeBannerText: e.target.value })}
-                  className="w-full rounded border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none"
+                  className="w-full border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
                 />
               </div>
 
@@ -435,12 +435,12 @@ export const AdminLaunchConsole: React.FC = () => {
                     value={newAllowedEmail}
                     onChange={e => setNewAllowedEmail(e.target.value)}
                     placeholder="tester@client.com"
-                    className="flex-1 rounded border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none"
+                    className="flex-1 border border-[#303030] bg-[#141414] px-3 py-2 text-xs text-white outline-none focus:border-[#FF1E1E]"
                   />
                   <button
                     type="button"
                     onClick={handleAddAllowedEmail}
-                    className="rounded bg-white text-black px-4 py-2 text-xs font-bold uppercase hover:bg-neutral-200"
+                    className="bg-white text-black px-4 py-2 text-xs font-bold uppercase hover:bg-neutral-200 transition-colors"
                   >
                     Add
                   </button>
@@ -450,7 +450,7 @@ export const AdminLaunchConsole: React.FC = () => {
                   {(betaSettings.allowedEmails || []).map(email => (
                     <span
                       key={email}
-                      className="inline-flex items-center gap-1.5 rounded border border-[#2E2E2E] bg-[#141414] px-2.5 py-1 text-xs text-neutral-200 font-mono"
+                      className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#141414] px-2.5 py-1 text-xs text-neutral-200 font-mono"
                     >
                       <span>{email}</span>
                       <button
@@ -470,7 +470,7 @@ export const AdminLaunchConsole: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded bg-[#FF1E1E] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-600 disabled:opacity-50"
+                className="inline-flex items-center gap-2 bg-[#FF1E1E] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-red-600 transition-colors disabled:opacity-50"
               >
                 <Save size={14} />
                 <span>{saving ? 'Saving...' : 'Save Beta Settings'}</span>

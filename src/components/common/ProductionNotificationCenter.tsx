@@ -89,11 +89,11 @@ export const ProductionNotificationCenter: React.FC<ProductionNotificationCenter
         aria-expanded={open}
         aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
         onClick={() => setOpen(value => !value)}
-        className="relative rounded border border-[#292929] bg-[#141414] px-3 py-1.5 text-xs text-white hover:border-[#3F3F3F]"
+        className="relative border border-[#292929] bg-[#121212] px-3 py-1.5 text-xs text-white hover:border-[#3F3F3F]"
       >
         Notifications
         {unreadCount > 0 && (
-          <span className="ml-2 rounded-full bg-[#FF1E1E] px-1.5 py-0.5 text-[10px] font-mono tabular-nums">
+          <span className="ml-2 bg-[#FF1E1E] px-1.5 py-0.5 text-[10px] font-mono tabular-nums text-white">
             {unreadCount}
           </span>
         )}
@@ -101,7 +101,7 @@ export const ProductionNotificationCenter: React.FC<ProductionNotificationCenter
       {open && (
         <section
           aria-label="Production notifications"
-          className="absolute right-0 z-50 mt-2 max-h-[min(70vh,32rem)] w-[min(24rem,calc(100vw-2rem))] overflow-auto rounded border border-[#292929] bg-[#0C0C0C] p-3 shadow-2xl"
+          className="absolute right-0 z-50 mt-2 max-h-[min(70vh,32rem)] w-[min(24rem,calc(100vw-2rem))] overflow-auto border border-[#292929] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-3 shadow-2xl"
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-white">Production notifications</h2>
@@ -142,10 +142,10 @@ export const ProductionNotificationCenter: React.FC<ProductionNotificationCenter
                 type="button"
                 key={notification.id}
                 onClick={() => void handleNotificationClick(notification)}
-                className={`block w-full rounded border p-3 text-left transition-colors ${
+                className={`block w-full border p-3 text-left transition-colors ${
                   notification.read
                     ? 'border-[#222] bg-[#111] opacity-75 hover:opacity-100'
-                    : 'border-red-900/50 bg-red-950/20 hover:border-red-700/60'
+                    : 'border-red-900/50 border-l-2 border-l-[#FF1E1E] bg-red-950/20 hover:border-red-700/60'
                 }`}
               >
                 <span className="flex items-center justify-between gap-2 text-xs font-semibold text-white">

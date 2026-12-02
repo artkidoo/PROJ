@@ -185,7 +185,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
   return (
     <section
       aria-label="KeedoHub Digital Member ID"
-      className="rounded-lg border border-[#24242C] bg-[#0B0B0D] p-5 sm:p-6 space-y-5"
+      className="border border-[#24242C] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0D] p-5 sm:p-6 space-y-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1D1D22] pb-4">
         <div>
@@ -202,7 +202,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
           <button
             type="button"
             onClick={handleCopyId}
-            className="inline-flex items-center gap-1.5 rounded border border-[#2E2E36] bg-[#141418] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center gap-1.5 border border-[#2E2E36] bg-[#141418] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
           >
             {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
             <span>{copied ? 'Copied ID' : 'Copy Member ID'}</span>
@@ -210,7 +210,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 rounded border border-[#2E2E36] bg-[#141418] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center gap-1.5 border border-[#2E2E36] bg-[#141418] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
           >
             <ImageIcon size={13} />
             <span>Export PNG</span>
@@ -218,7 +218,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
           <button
             type="button"
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
           >
             <Download size={13} />
             <span>Download Card PDF</span>
@@ -227,14 +227,14 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
       </div>
 
       {exportNotice && (
-        <div role="status" className="rounded border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-300">
+        <div role="status" className="border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-300">
           {exportNotice}
         </div>
       )}
 
       {/* Collectible CR80 Proportioned Digital Membership Card */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(240px,0.75fr)] items-start">
-        <div className="relative overflow-hidden rounded-xl border border-[#2A2A34] bg-gradient-to-br from-[#121218] via-[#09090D] to-[#050507] shadow-2xl">
+        <div className="relative overflow-hidden border border-[#2A2A34] bg-gradient-to-br from-[#121218] via-[#09090D] to-[#050507] shadow-2xl">
           {/* Top KeedoHub Signal Red Spine */}
           <div className="h-2 w-full bg-gradient-to-r from-[#FF1E1E] via-[#FF4545] to-[#990000]" />
 
@@ -263,10 +263,10 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
                   alt={accountName}
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
-                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl border border-[#333340] object-cover shrink-0 bg-[#14141A]"
+                  className="h-16 w-16 sm:h-20 sm:w-20 border border-[#333340] object-cover shrink-0 bg-[#14141A]"
                 />
               ) : (
-                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-xl border border-[#333340] bg-[#14141B] flex items-center justify-center text-2xl font-black tracking-tight text-white shrink-0">
+                <div className="h-16 w-16 sm:h-20 sm:w-20 border border-[#333340] bg-[#14141B] flex items-center justify-center text-2xl font-black tracking-tight text-white shrink-0">
                   {monogram}
                 </div>
               )}
@@ -290,7 +290,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
 
             {/* Official Member ID Display & Meta Footer */}
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] items-end pt-3 border-t border-dashed border-[#24242E]">
-              <div className="rounded-lg border border-[#262630] bg-[#07070A] px-4 py-3">
+              <div className="border border-[#262630] bg-[#07070A] px-4 py-3">
                 <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-500">
                   Official Member ID
                 </span>
@@ -314,7 +314,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
         </div>
 
         {/* Public Verification & QR Destination Box */}
-        <div className="rounded-xl border border-[#22222A] bg-[#0E0E12] p-4 space-y-4">
+        <div className="border border-[#22222A] bg-[#0E0E12] p-4 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <QrCode size={15} className="text-[#FF1E1E]" />
@@ -325,7 +325,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
 
           {/* Crisp Verification QR Graphic Encoding Verification URL */}
           <div className="flex items-center gap-4">
-            <div className="h-24 w-24 shrink-0 rounded-lg bg-white p-2 flex items-center justify-center border border-[#333]">
+            <div className="h-24 w-24 shrink-0 bg-white p-2 flex items-center justify-center border border-[#333]">
               <svg viewBox="0 0 64 64" className="h-full w-full" aria-label={`QR verification code for ${memberId}`}>
                 <rect x="2" y="2" width="18" height="18" fill="#000" />
                 <rect x="5" y="5" width="12" height="12" fill="#fff" />
@@ -364,7 +364,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenVerificationPreview(memberId)}
-                className="inline-flex items-center gap-1.5 rounded border border-[#2D2D36] bg-[#141419] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white"
+                className="inline-flex items-center gap-1.5 border border-[#2D2D36] bg-[#141419] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white transition-colors"
               >
                 <ExternalLink size={12} />
                 <span>Preview Verification Shield</span>
@@ -374,7 +374,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
                 href={verificationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded border border-[#2D2D36] bg-[#141419] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white"
+                className="inline-flex items-center gap-1.5 border border-[#2D2D36] bg-[#141419] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white transition-colors"
               >
                 <ExternalLink size={12} />
                 <span>Open Public Verification</span>
@@ -444,7 +444,7 @@ export const MemberVerificationModal: React.FC<MemberVerificationModalProps> = (
       aria-modal="true"
       aria-label="KeedoHub Member ID Verification"
     >
-      <div className="w-full max-w-md rounded-xl border border-[#2B2B34] bg-[#0B0B0E] p-6 space-y-5 shadow-2xl">
+      <div className="w-full max-w-md border border-[#2B2B34] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0E] p-6 space-y-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3 border-b border-[#1D1D24] pb-4">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -455,13 +455,13 @@ export const MemberVerificationModal: React.FC<MemberVerificationModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-[#2E2E36] px-2.5 py-1 text-xs text-neutral-300 hover:text-white"
+            className="border border-[#2E2E36] px-2.5 py-1 text-xs text-neutral-300 hover:text-white"
           >
             Close
           </button>
         </div>
 
-        <div className={`rounded-lg border p-4 space-y-3 ${statusTone}`}>
+        <div className={`border p-4 space-y-3 ${statusTone}`}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-base font-bold tracking-wider text-white">
               {result.memberId || 'EMPTY'}
@@ -502,7 +502,7 @@ export const MemberVerificationModal: React.FC<MemberVerificationModalProps> = (
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white hover:bg-red-600 transition-colors"
+          className="w-full bg-[#FF1E1E] px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 transition-colors"
         >
           Done
         </button>

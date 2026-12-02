@@ -468,6 +468,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const manualAuthFlowInFlightRef = useRef(false);
   const manualAuthEpochRef = useRef(0);
   const initialAuthResolvedRef = useRef(false);
+  const legacySyncInitializedRef = useRef(false);
   const adminDocActiveRef = useRef(false);
   const profileSuspendedRef = useRef(false);
   const verificationInFlightRef = useRef<{
@@ -1330,50 +1331,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
 
-  // Migration logic for existing session data (guaranteeing exact workspace attribution)
-  useEffect(() => {
-    const defaultWsId = INITIAL_WORKSPACES[0].id;
-    
-    setArtists(prev => prev.map(a => a.workspaceId ? a : { ...a, workspaceId: defaultWsId }));
-    setReleases(prev => prev.map(r => r.workspaceId ? r : { ...r, workspaceId: defaultWsId }));
-    setCampaigns(prev => prev.map(c => c.workspaceId ? c : { ...c, workspaceId: defaultWsId }));
-    setDocuments(prev => prev.map(d => d.workspaceId ? d : { ...d, workspaceId: defaultWsId }));
-    setBrandAssets(prev => prev.map(b => b.workspaceId ? b : { ...b, workspaceId: defaultWsId }));
-    setTasks(prev => prev.map(t => t.workspaceId ? t : { ...t, workspaceId: defaultWsId }));
-    setPressReleases(prev => prev.map(p => p.workspaceId ? p : { ...p, workspaceId: defaultWsId }));
-    setMediaContacts(prev => prev.map(m => m.workspaceId ? m : { ...m, workspaceId: defaultWsId }));
-
-    // Ensure client sample workspaces and entities exist if starting from previously saved session
-    setWorkspaces(prev => {
-      const existingIds = new Set(prev.map(w => w.id));
-      const missing = INITIAL_WORKSPACES.filter(w => !existingIds.has(w.id));
-      return missing.length > 0 ? [...prev, ...missing] : prev;
-    });
-
-    setReleases(prev => {
-      const existingIds = new Set(prev.map(r => r.id));
-      const missing = INITIAL_RELEASES.filter(r => !existingIds.has(r.id));
-      return missing.length > 0 ? [...prev, ...missing] : prev;
-    });
-
-    setDocuments(prev => {
-      const existingIds = new Set(prev.map(d => d.id));
-      const missing = INITIAL_DOCUMENTS.filter(d => !existingIds.has(d.id));
-      return missing.length > 0 ? [...prev, ...missing] : prev;
-    });
-
-    setBrandAssets(prev => {
-      const existingIds = new Set(prev.map(b => b.id));
-      const missing = INITIAL_BRAND_ASSETS.filter(b => !existingIds.has(b.id));
-      return missing.length > 0 ? [...prev, ...missing] : prev;
-    });
-
-    setTasks(prev => {
-      const existingIds = new Set(prev.map(t => t.id));
-      const missing = INITIAL_TASKS.filter(t => !existingIds.has(t.id));
-      return missing.length > 0 ? [...prev, ...missing] : prev;
-    });
-  }, []);
+  // Legacy sample state must never auto-seed documents or overwrite Firestore-authoritative records on mount.
 
   const switchWorkspace = (workspaceId: string) => {
     const ws = workspaces.find(w => w.id === workspaceId);
@@ -1630,8 +1588,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     logActivity('Client Revision Request', 'releases', `Client requested revision on deliverable ${deliverableId}: "${feedback}"`);
   };
 
-  // Sync to local storage
+  // Sync legacy in-memory mutations only (skip initial mount so fresh sessions never write sample records to localStorage)
   useEffect(() => {
+    if (!legacySyncInitializedRef.current) {
+      legacySyncInitializedRef.current = true;
+      return;
+    }
     try {
       localStorage.setItem(`${STORAGE_KEY}_artists`, JSON.stringify(artists));
       localStorage.setItem(`${STORAGE_KEY}_releases`, JSON.stringify(releases));
@@ -1652,7 +1614,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {
       console.warn('Storage sync error:', e);
     }
-  }, [artists, releases, campaigns, documents, brandAssets, tasks, activities, pressReleases, mediaContacts, bloggerSettings, brandGuidelines, releaseProjects, campaignDesigns, servicePackages, workspaces, activeWorkspace.id, productionProjects]);
+  }, [artists, releases, campaigns, brandAssets, tasks, activities, pressReleases, mediaContacts, bloggerSettings, brandGuidelines, releaseProjects, campaignDesigns, servicePackages, workspaces, activeWorkspace.id, productionProjects]);
 
   const logActivity = (action: string, module: AppModule, details: string) => {
     const newLog: ActivityLog = {

@@ -209,19 +209,19 @@ export const JournalPage: React.FC<Props> = ({ navigate }) => {
               </div>
 
               {allTags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                    Popular Tags:
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+                    Topics:
                   </span>
                   {allTags.map(tag => (
                     <button
                       key={tag}
                       type="button"
                       onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                      className={`px-2.5 py-1 text-[11px] font-mono transition-colors ${
+                      className={`pb-0.5 text-[11px] font-mono border-b transition-colors ${
                         selectedTag === tag
-                          ? 'bg-[#FF1E1E] text-white'
-                          : 'bg-[#121212] border border-[#222] text-neutral-400 hover:text-white hover:border-[#444]'
+                          ? 'border-[#FF1E1E] text-white font-semibold'
+                          : 'border-transparent text-neutral-400 hover:text-white hover:border-[#444]'
                       }`}
                     >
                       #{tag}
@@ -339,19 +339,19 @@ export const JournalPage: React.FC<Props> = ({ navigate }) => {
             {/* Other Articles Grid */}
             {otherArticles.length > 0 && (
               <div className="space-y-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                   {otherArticles.map(post => {
                     const articleSlug = post.slug || post.id;
                     return (
                       <article
                         key={post.id}
-                        className="group border border-[#202020] bg-[#0D0D0D] flex flex-col justify-between hover:border-[#3A3A3A] transition-colors"
+                        className="group min-w-0 border border-[#202020] bg-[#0D0D0D] flex flex-col justify-between hover:border-[#FF1E1E]/60 transition-colors"
                       >
                         <div>
                           <button
                             type="button"
                             onClick={() => navigate('article', articleSlug)}
-                            className="block aspect-[16/10] w-full overflow-hidden bg-[#121212] text-left"
+                            className="block aspect-[16/10] w-full overflow-hidden border-b border-[#1E1E1E] bg-[#121212] text-left"
                           >
                             <StudioImage
                               src={post.coverImageUrl}
@@ -359,40 +359,31 @@ export const JournalPage: React.FC<Props> = ({ navigate }) => {
                               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                             />
                           </button>
-                          <div className="p-6 space-y-3">
-                            <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
-                              <span className="text-[#FF1E1E] font-bold">{post.category}</span>
+                          <div className="p-3 sm:p-6 space-y-2 sm:space-y-3 min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                              <span className="text-[#FF1E1E] font-bold truncate">{post.category}</span>
                               <span>·</span>
-                              <span>
-                                {post.publishedAt
-                                  ? new Date(post.publishedAt).toLocaleDateString('en-US', {
-                                      month: 'short',
-                                      day: 'numeric',
-                                    })
-                                  : 'Recent'}
-                              </span>
-                              <span>·</span>
-                              <span>{post.readingTimeMinutes || 5} min read</span>
+                              <span className="tabular-nums">{post.readingTimeMinutes || 5} min</span>
                             </div>
-                            <h3 className="text-lg font-bold text-white leading-snug group-hover:text-[#FF1E1E] transition-colors">
+                            <h3 className="text-xs sm:text-lg font-bold text-white leading-snug group-hover:text-[#FF1E1E] transition-colors break-words">
                               {post.title}
                             </h3>
-                            <p className="text-sm text-neutral-400 leading-6 line-clamp-3">
+                            <p className="hidden sm:block text-xs sm:text-sm text-neutral-400 leading-6 line-clamp-3">
                               {post.excerpt}
                             </p>
                           </div>
                         </div>
 
-                        <div className="border-t border-[#1D1D1D] px-6 py-4 flex items-center justify-between">
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                        <div className="border-t border-[#1D1D1D] px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
+                          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-neutral-500 truncate">
                             {post.authorName}
                           </span>
                           <button
                             type="button"
                             onClick={() => navigate('article', articleSlug)}
-                            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
+                            className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors shrink-0"
                           >
-                            <span>Read Article</span>
+                            <span>Read</span>
                             <MoveUpRight size={13} />
                           </button>
                         </div>

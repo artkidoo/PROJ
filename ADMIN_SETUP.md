@@ -9,7 +9,7 @@ This guide documents exact manual steps to restore/test Admin HQ login on Fireba
 ## 1. Root Causes Fixed in Code
 
 1. **`/admins/{uid}` and `/workspaces/{workspaceId}` Firestore rules (`firestore.rules`)**:
-   - `match /admins/{adminId}` previously denied `list` (`allow write: if false; allow get: ...`), while `AdminAccounts.tsx` and admin checks needed active `PlatformAdmin` `list` access. Updated to:
+   - `match /admins/{adminId}` previously denied `list` (`allow write: if false; allow get: ...`), while `AdminManagement.tsx` and admin checks needed active `PlatformAdmin` `list` access. Updated to:
      - `allow get: if isSignedIn() && (request.auth.uid == adminId || isPlatformAdmin());`
      - `allow list: if isPlatformAdmin();`
    - `isWorkspaceOwner` and `isWorkspaceMember` previously evaluated workspace document helpers before `isPlatformAdmin()`, causing admin queries on `workspaces` (or workspaces without client status) to fail. Both helpers and `match /workspaces/{workspaceId}` `allow read` now evaluate `isPlatformAdmin() || ...` first.
@@ -103,3 +103,26 @@ When ready to restore Google Sign-In in the AI Studio preview environment:
 2. Click **Add domain** and add:
    - `ais-dev-r5qcdurldhm6joxhkyfpz7-779145751099.europe-west2.run.app` (and your production domain when deployed).
 3. Wait ~1–2 minutes and retry **Continue with Google** on `/admin-login`.
+
+---
+
+## 4. Cloud Functions Secrets & Production Deployment (`alpine-scion-kds98`)
+
+Cloud Functions bind `GEMINI_API_KEY`, `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET`, `FLUTTERWAVE_SECRET_KEY`, and `FLUTTERWAVE_SECRET_HASH` via Firebase Secret Manager (`defineSecret` + `runWith({ secrets })`). Before deploying functions to `alpine-scion-kds98`, configure each required secret cleanly (never store live credentials in `.env` files committed to the repository):
+
+```bash
+firebase functions:secrets:set GEMINI_API_KEY --project alpine-scion-kds98
+firebase functions:secrets:set PAYSTACK_SECRET_KEY --project alpine-scion-kds98
+firebase functions:secrets:set PAYSTACK_WEBHOOK_SECRET --project alpine-scion-kds98
+firebase functions:secrets:set FLUTTERWAVE_SECRET_KEY --project alpine-scion-kds98
+firebase functions:secrets:set FLUTTERWAVE_SECRET_HASH --project alpine-scion-kds98
+```
+
+When authorized to deploy to production (`alpine-scion-kds98`), use the explicit production scripts:
+
+```bash
+npm run deploy:firestore:prod
+npm run deploy:storage:prod
+npm run deploy:functions:prod
+```
+

@@ -1516,7 +1516,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
               {productFamilies
                 .map((family, idx) => ({
                   family,
@@ -1534,25 +1534,25 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                       key={family.id}
                       type="button"
                       onClick={() => setActiveFamily(active ? 'All' : family.label)}
-                      className={`text-left border p-4 transition-colors flex flex-col justify-between gap-2 ${
+                      className={`text-left border p-3 sm:p-4 transition-colors flex flex-col justify-between gap-2 ${
                         active
-                          ? 'border-[#FF1E1E] bg-[#FF1E1E]/10'
-                          : 'border-[#202020] bg-[#0C0C0C] hover:border-[#3A3A3A]'
+                          ? 'border-[#FF1E1E] border-t-2 border-t-[#FF1E1E] bg-[#FF1E1E]/10'
+                          : 'border-[#202020] bg-[#0B0B0B] hover:border-[#3A3A3A]'
                       }`}
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase">
                           <span className="text-[#FF1E1E]">0{idx + 1}</span>
                           <span className="text-neutral-400 tabular-nums">{count} packs</span>
                         </div>
-                        <h4 className="text-sm font-bold text-white leading-snug">{family.label}</h4>
-                        <p className="text-[11px] text-neutral-400 line-clamp-2">{family.description}</p>
+                        <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">{family.label}</h4>
+                        <p className="text-[11px] text-neutral-400 line-clamp-2 hidden sm:block">{family.description}</p>
                       </div>
                       <div className="pt-2 border-t border-[#1A1A1A] flex items-center justify-between text-[10px] font-mono">
-                        <span className={readyInFamily > 0 ? 'text-emerald-400' : 'text-neutral-500'}>
-                          {readyInFamily > 0 ? `${readyInFamily} ready now` : 'Curated pack & brief'}
+                        <span className={readyInFamily > 0 ? 'text-emerald-400 truncate' : 'text-neutral-500 truncate'}>
+                          {readyInFamily > 0 ? `${readyInFamily} ready` : 'Curated'}
                         </span>
-                        <span className="text-neutral-400">{active ? 'Active' : 'Filter'}</span>
+                        <span className="text-neutral-400 shrink-0">{active ? 'Active' : 'Filter'}</span>
                       </div>
                     </button>
                   );
@@ -1561,7 +1561,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           </section>
 
           {recommendedSpecializationProducts.length > 0 && activeFamily === 'All' && !searchQuery.trim() && (
-            <section className="border border-[#FF1E1E]/35 bg-[#100909] p-4 sm:p-5 space-y-3">
+            <section className="border border-[#FF1E1E]/35 border-t-2 border-t-[#FF1E1E] bg-[#100909] p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -1580,29 +1580,29 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                     : 'Matched to your Brand industry vertical'}
                 </span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {recommendedSpecializationProducts.map(item => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => openProductDetail(item)}
-                    className="border border-[#2A1D1D] bg-[#0B0B0B] hover:border-[#FF1E1E] p-3 text-left flex items-center gap-3 transition-colors"
+                    className="border border-[#2A1D1D] bg-[#0B0B0B] hover:border-[#FF1E1E] p-2.5 sm:p-3 text-left flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3 transition-colors"
                   >
                     <img
                       src={item.previewImageUrl}
                       alt={item.title}
                       loading="lazy"
-                      className="h-14 w-14 object-cover border border-[#222] shrink-0"
+                      className="h-24 w-full sm:h-14 sm:w-14 object-cover border border-[#222] shrink-0"
                     />
-                    <div className="min-w-0">
+                    <div className="min-w-0 w-full">
                       <p className="text-[10px] font-mono uppercase text-[#FF1E1E] truncate">
                         {item.industryTag ||
                           (item.artistGenres && item.artistGenres[0]) ||
                           item.subcategory}
                       </p>
-                      <p className="text-xs font-bold text-white truncate">{item.title}</p>
-                      <p className="text-[11px] font-mono text-neutral-500 mt-0.5 tabular-nums">
-                        {resolvePackDesignsForProduct(item).length} visual layouts included
+                      <p className="text-xs font-bold text-white line-clamp-1">{item.title}</p>
+                      <p className="text-[10px] sm:text-[11px] font-mono text-neutral-500 mt-0.5 tabular-nums truncate">
+                        {resolvePackDesignsForProduct(item).length} layouts
                       </p>
                     </div>
                   </button>
@@ -1653,12 +1653,12 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                     <ArrowUpRight size={13} />
                   </button>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                   {STREAMING_PLATFORM_DIMENSIONS.map(spec => (
                     <div key={spec.platform} className="border border-[#1E1E1E] bg-[#111111] p-3 space-y-1">
-                      <p className="text-xs font-bold text-white">{spec.platform}</p>
+                      <p className="text-xs font-bold text-white truncate">{spec.platform}</p>
                       <p className="text-[11px] font-mono text-[#FF1E1E] tabular-nums">{spec.dimensions}</p>
-                      <p className="text-[11px] text-neutral-400">
+                      <p className="text-[10px] sm:text-[11px] text-neutral-400 line-clamp-2">
                         {spec.aspectRatio} · {spec.notes}
                       </p>
                     </div>
@@ -1950,7 +1950,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
             </div>
           ) : (
             <div className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                 {paginatedProducts.map(product => {
                   const family = resolveProductFamily(product);
                   const accessSummary = getProductDownloadStatusSummary({
@@ -1970,12 +1970,12 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                   return (
                     <article
                       key={product.id}
-                      className={`border bg-[#0C0C0C] flex flex-col hover:bg-[#141414] transition-colors overflow-hidden ${
+                      className={`border bg-[#0B0B0B] flex flex-col hover:bg-[#121212] hover:border-[#FF1E1E]/60 transition-colors overflow-hidden ${
                         isBatchChecked ? 'border-[#FF1E1E]' : 'border-[#1E1E1E]'
                       }`}
                     >
                       <div>
-                        <div className="relative h-56 bg-[#101014] border-b border-[#1A1A1A] overflow-hidden">
+                        <div className="relative h-36 sm:h-52 bg-[#101014] border-b border-[#1A1A1A] overflow-hidden">
                           <button
                             type="button"
                             onClick={() => openProductDetail(product)}
@@ -2010,7 +2010,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                           </button>
 
                           {/* Top Overlays: Batch Checkbox, Drop Tag & Favourite Toggle */}
-                          <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                          <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1.5">
                               {exportReady && (
                                 <button
@@ -2034,7 +2034,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                                 </button>
                               )}
                               {isNewDrop && (
-                                <span className="bg-[#FF1E1E] px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
+                                <span className="bg-[#FF1E1E] px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider text-white">
                                   New Drop
                                 </span>
                               )}
@@ -2044,20 +2044,20 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                               type="button"
                               aria-label={isFaved ? `Remove ${product.title} from favourites` : `Save ${product.title} to favourites`}
                               onClick={e => void handleToggleFavourite(product, e)}
-                              className={`h-7 w-7 border flex items-center justify-center transition-colors ${
+                              className={`h-6 w-6 sm:h-7 sm:w-7 border flex items-center justify-center transition-colors ${
                                 isFaved
                                   ? 'border-[#FF1E1E] bg-[#FF1E1E] text-white'
                                   : 'border-white/25 bg-black/75 text-neutral-300 hover:border-[#FF1E1E] hover:text-white'
                               }`}
                             >
-                              <Heart size={13} className={isFaved ? 'fill-current' : ''} />
+                              <Heart size={12} className={isFaved ? 'fill-current' : ''} />
                             </button>
                           </div>
 
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent px-4 py-2.5 flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider">
-                            <span className="text-neutral-200 truncate">{family}</span>
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/65 to-transparent px-2.5 sm:px-3.5 py-2 flex items-center justify-between gap-1.5 text-[9px] sm:text-[10px] font-mono uppercase tracking-wider">
+                            <span className="text-neutral-300 truncate hidden sm:inline">{family}</span>
                             <span
-                              className={`shrink-0 ${
+                              className={`truncate ${
                                 exportReady || accessSummary.state === 'purchased' || accessSummary.state === 'membership-unlocked'
                                   ? 'text-emerald-400'
                                   : accessSummary.state === 'workspace-assigned'
@@ -2082,27 +2082,30 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                           </div>
                         </div>
 
-                        <div className="p-4 space-y-2.5">
+                        <div className="p-3 sm:p-4 space-y-1.5 sm:space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-[10px] font-mono uppercase tracking-wider text-[#FF1E1E] truncate">
+                              <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[#FF1E1E] truncate">
                                 {product.resourceType || product.category}
                                 {product.industryTag ? ` · ${product.industryTag}` : ''}
-                                {product.subcategory ? ` · ${product.subcategory}` : ''}
                               </p>
-                              <h3 className="text-base font-bold text-white leading-snug">{product.title}</h3>
+                              <h3 className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2 mt-0.5">
+                                {product.title}
+                              </h3>
                             </div>
-                            <span className="text-[10px] font-mono text-neutral-500 shrink-0 tabular-nums">{product.version}</span>
+                            <span className="text-[10px] font-mono text-neutral-500 shrink-0 tabular-nums hidden sm:inline">
+                              {product.version}
+                            </span>
                           </div>
-                          <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
+                          <p className="text-[11px] sm:text-xs text-neutral-400 line-clamp-2 leading-relaxed">
                             {product.summary || product.description}
                           </p>
-                          <p className="text-[11px] font-mono text-neutral-500 tabular-nums">
-                            {packDesigns.length} curated designs · {product.supportedFormats.join(' · ') || 'Custom'}
+                          <p className="text-[10px] font-mono text-neutral-500 tabular-nums truncate">
+                            {packDesigns.length} designs · {product.supportedFormats.slice(0, 3).join(' · ') || 'Custom'}
                           </p>
                           {product.deliverablesSummary.length > 0 && (
-                            <ul className="pt-1 space-y-1 text-xs text-neutral-300">
-                              {product.deliverablesSummary.slice(0, 3).map(item => (
+                            <ul className="hidden sm:block pt-1 space-y-0.5 text-[11px] text-neutral-400">
+                              {product.deliverablesSummary.slice(0, 2).map(item => (
                                 <li key={item} className="truncate">
                                   · {item}
                                 </li>
@@ -2112,33 +2115,33 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-auto border-t border-[#181818] bg-[#090909] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-auto border-t border-[#181818] bg-[#080808] px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           onClick={() => openProductDetail(product)}
-                          className="border border-[#2E2E2E] bg-[#141414] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-white hover:text-white"
+                          className="border border-[#2E2E2E] bg-[#141414] px-2.5 py-1.5 text-[11px] sm:text-xs font-medium text-neutral-200 hover:border-white hover:text-white text-center truncate"
                         >
-                          Inspect Designs ({packDesigns.length})
+                          Inspect ({packDesigns.length})
                         </button>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {approvedFiles.length === 1 && (
                             <button
                               type="button"
                               disabled={downloadingFileId === approvedFiles[0].id}
                               onClick={() => void handleDownloadFile(product, approvedFiles[0])}
-                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white disabled:opacity-50"
                             >
-                              <Download size={12} />
-                              <span>{downloadingFileId === approvedFiles[0].id ? 'Downloading…' : 'Download'}</span>
+                              <Download size={11} />
+                              <span>{downloadingFileId === approvedFiles[0].id ? 'Loading…' : 'Download'}</span>
                             </button>
                           )}
                           {approvedFiles.length > 1 && (
                             <button
                               type="button"
                               onClick={() => openProductDetail(product)}
-                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
+                              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white"
                             >
-                              <Download size={12} />
+                              <Download size={11} />
                               <span>Files ({approvedFiles.length})</span>
                             </button>
                           )}
@@ -2146,27 +2149,27 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                             <button
                               type="button"
                               onClick={() => openProductDetail(product)}
-                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
+                              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white"
                             >
-                              <Download size={12} />
-                              <span>Download Pack</span>
+                              <Download size={11} />
+                              <span>Pack</span>
                             </button>
                           )}
                           {!exportReady && purchaseTerms.purchasable && (
                             <button
                               type="button"
                               onClick={() => setCheckoutTarget({ mode: 'one_time_product', product })}
-                              className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white font-mono tabular-nums whitespace-nowrap"
+                              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white font-mono tabular-nums whitespace-nowrap"
                             >
-                              <CreditCard size={12} />
-                              <span>Buy {formatSubscriptionMoney(purchaseTerms.amount, purchaseTerms.currency)}</span>
+                              <CreditCard size={11} />
+                              <span>{formatSubscriptionMoney(purchaseTerms.amount, purchaseTerms.currency)}</span>
                             </button>
                           )}
                           {!exportReady && product.accessType === 'IncludedInPackage' && (
                             <button
                               type="button"
                               onClick={() => onNavigateSection('billing')}
-                              className="inline-flex items-center gap-1 border border-[#2E2E2E] bg-[#141414] hover:border-white px-2.5 py-1.5 text-xs font-semibold text-neutral-200 whitespace-nowrap"
+                              className="hidden sm:inline-flex items-center gap-1 border border-[#2E2E2E] bg-[#141414] hover:border-white px-2.5 py-1.5 text-xs font-semibold text-neutral-200 whitespace-nowrap"
                             >
                               <Sparkles size={12} className="text-amber-300" />
                               <span>Membership</span>
@@ -2182,10 +2185,10 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                                 }),
                               )
                             }
-                            className="inline-flex items-center gap-1 bg-[#FF1E1E] hover:bg-red-600 px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap"
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 bg-[#FF1E1E] hover:bg-red-600 px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white whitespace-nowrap"
                           >
-                            <Send size={12} />
-                            <span>Request Pack</span>
+                            <Send size={11} />
+                            <span>Request</span>
                           </button>
                         </div>
                       </div>
@@ -2212,7 +2215,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
           )}
 
           {/* Additional Creative Services Grid */}
-          <section className="border border-[#222222] bg-[#0C0C0C] p-5 sm:p-6 space-y-4">
+          <section className="border border-[#222222] bg-[#0B0B0B] p-4 sm:p-6 space-y-4">
             <div className="border-b border-[#1A1A1A] pb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -2225,29 +2228,29 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
               <span className="text-xs font-mono text-neutral-500">Routes directly to KeedoHub Admin HQ pipeline</span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {serviceOptions.map(service => (
-                <div key={service.id} className="border border-[#1E1E1E] bg-[#111111] p-4 flex flex-col justify-between gap-4">
-                  <div className="space-y-2">
+                <div key={service.id} className="border border-[#1E1E1E] bg-[#101010] p-3 sm:p-4 flex flex-col justify-between gap-3 hover:border-[#FF1E1E]/60 transition-colors">
+                  <div className="space-y-1.5 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
-                          {service.category} · Est. {service.turnaroundHint}
+                      <div className="min-w-0">
+                        <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-neutral-500 truncate">
+                          {service.category} · {service.turnaroundHint}
                         </p>
-                        <h4 className="mt-1 text-sm font-bold text-white">{service.title}</h4>
+                        <h4 className="mt-1 text-xs sm:text-sm font-bold text-white leading-snug">{service.title}</h4>
                       </div>
-                      <Layers size={15} className="text-[#FF1E1E] shrink-0" />
+                      <Layers size={14} className="text-[#FF1E1E] shrink-0 hidden sm:block" />
                     </div>
-                    <p className="text-xs text-neutral-400 leading-relaxed">{service.subtitle}</p>
-                    <div className="text-[11px] text-neutral-300 space-y-0.5 pt-1">
+                    <p className="text-[11px] sm:text-xs text-neutral-400 leading-relaxed line-clamp-2">{service.subtitle}</p>
+                    <div className="hidden sm:block text-[11px] text-neutral-300 space-y-0.5 pt-1">
                       {service.deliverables.map(item => (
-                        <p key={item}>· {item}</p>
+                        <p key={item} className="truncate">· {item}</p>
                       ))}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-[#1A1A1A] pt-3">
-                    <span className="text-[11px] font-mono text-neutral-500">
-                      Formats: {service.defaultFormats.join(', ')}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#1A1A1A] pt-2.5">
+                    <span className="text-[10px] font-mono text-neutral-500 truncate">
+                      {service.defaultFormats.join(' · ')}
                     </span>
                     <button
                       type="button"
@@ -2262,9 +2265,9 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                           packagingSpec: service.defaultFormats.join(', '),
                         })
                       }
-                      className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
+                      className="inline-flex items-center justify-center gap-1.5 bg-[#FF1E1E] px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-red-600 transition-colors"
                     >
-                      <Sparkles size={12} />
+                      <Sparkles size={11} />
                       <span>Request</span>
                     </button>
                   </div>
@@ -2957,7 +2960,7 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                     {packSlides.map((slide, pIdx) => {
                       const slideIdx = gallery.findIndex(g => g.url === slide.previewUrl);
                       const isSelectedSlide = slideIdx >= 0 && slideIdx === activeSlideIndex;

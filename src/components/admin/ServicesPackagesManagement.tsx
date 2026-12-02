@@ -1184,7 +1184,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
           {editorError && (
             <p
               role="alert"
-              className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+              className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
             >
               {editorError}
             </p>
@@ -1208,7 +1208,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setEditorConfirmStep(false);
                 }}
                 placeholder="e.g. Single Release Launch Package"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </div>
 
@@ -1226,7 +1226,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                 value={editingPackage ? editingPackage.id : formId}
                 onChange={e => setFormId(e.target.value)}
                 placeholder="Auto-generated from name if blank"
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none disabled:opacity-60"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none disabled:opacity-60"
               />
             </div>
           </div>
@@ -1246,7 +1246,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormCategory(e.target.value as ServiceCategory);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 {SERVICE_CATEGORIES.map(category => (
                   <option key={category} value={category}>
@@ -1270,7 +1270,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormTier(e.target.value as ServiceTier);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 {SERVICE_TIERS.map(tier => (
                   <option key={tier} value={tier}>
@@ -1301,7 +1301,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormPriceUsd(e.target.value);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </div>
 
@@ -1319,7 +1319,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormBillingType(e.target.value as ServicePackage['billingType']);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 {BILLING_TYPES.map(billing => (
                   <option key={billing} value={billing}>
@@ -1349,7 +1349,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormTurnaroundDays(e.target.value);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </div>
 
@@ -1371,7 +1371,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormRevisionLimit(e.target.value);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 font-mono text-white focus:border-[#FF1E1E] focus:outline-none"
               />
             </div>
 
@@ -1389,7 +1389,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setFormTargetAudience(e.target.value as ServicePackage['targetAudience']);
                   setEditorConfirmStep(false);
                 }}
-                className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
+                className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
               >
                 {TARGET_AUDIENCES.map(aud => (
                   <option key={aud} value={aud}>
@@ -1417,7 +1417,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                 setEditorConfirmStep(false);
               }}
               placeholder="Scope and creative positioning shown on Services & Pricing..."
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
 
@@ -1437,7 +1437,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                 setEditorConfirmStep(false);
               }}
               placeholder="3000x3000px Master Cover Artwork&#10;Spotify 9:16 Seamless Canvas&#10;Electronic Press Kit PDF"
-              className="w-full rounded border border-[#333] bg-[#141414] px-3 py-2 font-mono text-[11px] text-white focus:border-[#FF1E1E] focus:outline-none"
+              className="w-full border border-[#333] bg-[#141414] px-3 py-2 font-mono text-[11px] text-white focus:border-[#FF1E1E] focus:outline-none"
             />
           </div>
 
@@ -1454,7 +1454,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
           )}
 
           {editingPackage && editorConfirmStep && (
-            <div className="rounded border border-amber-800/50 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
+            <div className="border border-amber-800/50 bg-amber-950/20 p-3 text-xs text-amber-200 leading-relaxed">
               Confirm saving updates to <strong>{formName.trim()}</strong>?{' '}
               {editingPackage.isActive
                 ? 'Because this package is Active, public Services and Pricing pages will reflect these updates immediately. '
@@ -1471,14 +1471,14 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   type="button"
                   disabled={editorSaving}
                   onClick={() => setEditorConfirmStep(false)}
-                  className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
+                  className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
                 >
                   Back to Edit
                 </button>
                 <button
                   type="submit"
                   disabled={editorSaving}
-                  className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                  className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
                 >
                   {editorSaving ? 'Saving…' : 'Confirm Save'}
                 </button>
@@ -1494,14 +1494,14 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                     setEditorConfirmStep(false);
                     setEditorError('');
                   }}
-                  className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
+                  className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editorSaving}
-                  className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                  className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
                 >
                   {editorSaving
                     ? 'Saving…'
@@ -1537,7 +1537,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
             {toggleError && (
               <p
                 role="alert"
-                className="rounded border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
+                className="border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-300"
               >
                 {toggleError}
               </p>
@@ -1557,7 +1557,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
               )}
             </p>
             {!activeToggleTarget.nextIsActive && activeToggleTarget.contractedCount > 0 && (
-              <p className="rounded border border-[#2A2A2A] bg-[#121212] p-3 text-xs text-neutral-300 leading-relaxed">
+              <p className="border border-[#2A2A2A] bg-[#121212] p-3 text-xs text-neutral-300 leading-relaxed">
                 <strong>{activeToggleTarget.contractedCount}</strong> workspace
                 {activeToggleTarget.contractedCount === 1 ? ' currently contracts' : 's currently contract'}{' '}
                 this package. Deactivation will NOT cancel existing client agreements or alter their{' '}
@@ -1572,7 +1572,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                   setActiveToggleTarget(null);
                   setToggleError('');
                 }}
-                className="rounded border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
+                className="border border-[#333] px-4 py-2 text-xs text-neutral-300 hover:text-white disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1580,7 +1580,7 @@ export const ServicesPackagesManagement: React.FC<Props> = ({
                 type="button"
                 disabled={toggleSaving}
                 onClick={() => void confirmToggleActive()}
-                className="rounded bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="bg-[#FF1E1E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
               >
                 {toggleSaving
                   ? 'Updating…'

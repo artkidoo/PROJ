@@ -159,7 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
                 </p>
               </div>
             </button>
-            <button type="button" onClick={() => handleSelect('profile')} className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] font-medium text-neutral-400 hover:text-white hover:bg-[#141414] rounded-md transition-colors" aria-label="Open My Profile &amp; Settings">
+            <button type="button" onClick={() => handleSelect('profile')} className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] font-medium text-neutral-400 hover:text-white hover:bg-[#141414] transition-colors" aria-label="Open My Profile &amp; Settings">
               <Settings size={13} />
             </button>
           </div>
@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
               exitToPublic();
               if (mobileMenuOpen) setMobileMenuOpen(false);
             }}
-            className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-lg text-neutral-300 hover:text-white bg-[#121212] hover:bg-[#1A1A1A] border border-[#222222] transition-colors group"
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-medium text-neutral-300 hover:text-white bg-[#121212] hover:bg-[#1A1A1A] border border-[#222222] transition-colors group"
           >
             <div className="flex items-center gap-2.5">
               <ArrowLeft size={14} className="text-[#FF1E1E] group-hover:-translate-x-0.5 transition-transform" />
@@ -197,9 +197,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
               <button
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-all group ${
+                className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-all group ${
                   isActive 
-                    ? 'bg-[#181818] text-white font-semibold' 
+                    ? 'bg-[#181818] text-white font-semibold border-l-2 border-l-[#FF1E1E]' 
                     : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#121212]'
                 }`}
               >
@@ -212,7 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
                 </div>
 
                 {item.badgeCount !== undefined && (
-                  <span className={`text-[11px] font-mono tabular-nums px-1.5 py-0.2 rounded ${
+                  <span className={`text-[11px] font-mono tabular-nums px-1.5 py-0.2 ${
                     isActive ? 'text-white bg-[#262626]' : 'text-neutral-500'
                   }`}>
                     {item.badgeCount}
@@ -227,15 +227,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
             <div className="pt-3 mt-3 border-t border-[#1C1C1C] space-y-1">
               <div className="px-3 pb-1.5 text-[9px] font-mono tracking-widest text-red-400 uppercase flex items-center justify-between">
                 <span>OPERATOR CONSOLE</span>
-                <span className="px-1 py-0.2 bg-red-950/80 border border-red-800/60 rounded text-[8px] text-red-300 font-bold">STAFF</span>
+                <span className="px-1 py-0.2 bg-red-950/80 border border-red-800/60 text-[8px] text-red-300 font-bold">STAFF</span>
               </div>
 
               {canAccessProductionCenter && (
                 <button
                   onClick={() => handleSelect('production')}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-all group ${
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-all group ${
                     activeModule === 'production' 
-                      ? 'bg-[#1C1212] text-white font-semibold border border-red-900/60 shadow-sm' 
+                      ? 'bg-[#1C1212] text-white font-semibold border border-red-900/60 border-l-2 border-l-[#FF1E1E]' 
                       : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#141212]'
                   }`}
                 >
@@ -249,9 +249,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
               {canAccessAdminCenter && (
                 <button
                   onClick={() => handleSelect('admin')}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-md transition-all group ${
+                  className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-all group ${
                     activeModule === 'admin' 
-                      ? 'bg-[#1C1212] text-white font-semibold border border-red-900/60 shadow-sm' 
+                      ? 'bg-[#1C1212] text-white font-semibold border border-red-900/60 border-l-2 border-l-[#FF1E1E]' 
                       : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#141212]'
                   }`}
                 >
@@ -259,7 +259,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileMenuOpen, setMobileMenuO
                     <ShieldCheck size={16} className={activeModule === 'admin' ? 'text-red-400' : 'text-neutral-500 group-hover:text-neutral-300'} />
                     <span className="truncate">Admin Control Center</span>
                   </div>
-                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded bg-[#1C1C1C] text-neutral-400">
+                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 bg-[#1C1C1C] text-neutral-400">
                     {workspaces.length}
                   </span>
                 </button>

@@ -351,8 +351,8 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
               onClick={() => setSectionTab(tab.id)}
               className={`border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 sectionTab === tab.id
-                  ? 'border-[#FF1E1E] bg-[#180A0A] text-white'
-                  : 'border-[#252525] bg-[#111] text-neutral-400 hover:text-white'
+                  ? 'border-[#2E2E2E] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white font-semibold'
+                  : 'border-[#202020] bg-[#0B0B0B] text-neutral-400 hover:border-[#333] hover:text-white'
               }`}
             >
               {tab.label}
@@ -381,7 +381,7 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
       {sectionTab === 'overview' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.85fr] gap-5">
-            <section className="border border-[#222] bg-[#0C0C0C] p-5 sm:p-6 space-y-4">
+            <section className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1B1B1B] pb-4">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF1E1E]">
@@ -763,8 +763,8 @@ export const ClientBillingCenter: React.FC<ClientBillingCenterProps> = ({
                     key={plan.id}
                     className={`border p-5 flex flex-col justify-between gap-5 ${
                       plan.featured
-                        ? 'border-[#FF1E1E] bg-[#120A0A]'
-                        : 'border-[#242424] bg-[#0C0C0C]'
+                        ? 'border-[#2E2E2E] border-t-2 border-t-[#FF1E1E] bg-[#120A0A]'
+                        : 'border-[#242424] bg-[#0B0B0B]'
                     }`}
                   >
                     <div className="space-y-3">

@@ -98,12 +98,21 @@ export const AboutPage: React.FC<Props> = ({ navigate }) => {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
               {STUDIO_PILLARS.map(pillar => (
-                <div key={pillar.title} className="border border-[#222] bg-[#0E0E0E] p-6 sm:p-8 space-y-3">
-                  <span className="font-mono text-[10px] uppercase text-[#FF1E1E] tracking-widest">{pillar.number}</span>
-                  <h3 className="text-lg font-bold text-white uppercase tracking-tight">{pillar.title}</h3>
-                  <p className="text-xs leading-6 text-neutral-400">{pillar.detail}</p>
+                <div
+                  key={pillar.title}
+                  className="min-w-0 border border-[#222] border-t-2 border-t-[#2B2B2B] hover:border-t-[#FF1E1E] bg-[#0E0E0E] p-3.5 sm:p-8 space-y-2 sm:space-y-3 transition-colors"
+                >
+                  <span className="font-mono text-[10px] uppercase text-[#FF1E1E] tracking-widest tabular-nums">
+                    {pillar.number}
+                  </span>
+                  <h3 className="text-sm sm:text-lg font-bold text-white uppercase tracking-tight leading-snug break-words">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs leading-relaxed sm:leading-6 text-neutral-400 break-words">
+                    {pillar.detail}
+                  </p>
                 </div>
               ))}
             </div>

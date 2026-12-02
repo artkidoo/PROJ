@@ -130,7 +130,7 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Sub-navigation bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1A1A] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E1E1E] pb-3">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Creative Department sections">
           {subTabs.map(tab => {
             const Icon = tab.icon;
@@ -142,10 +142,10 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'border border-[#FF1E1E] bg-[#180A0A] text-white'
-                    : 'border border-[#242424] bg-[#101010] text-neutral-400 hover:text-white'
+                    ? 'border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white'
+                    : 'border border-[#202020] bg-[#0B0B0B] text-neutral-400 hover:border-[#333] hover:text-white'
                 }`}
               >
                 <Icon size={13} className={active ? 'text-[#FF1E1E]' : 'text-neutral-500'} />
@@ -158,7 +158,7 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
         <button
           type="button"
           onClick={() => onRequestProduction()}
-          className="inline-flex items-center gap-1.5 rounded bg-[#FF1E1E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+          className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
         >
           <Plus size={14} />
           <span>Request Custom Work</span>
@@ -212,7 +212,7 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
       {subTab === 'planning' && (
         <div className="space-y-4">
           {isArtist && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#1F1F1F] bg-[#0D0D0D] px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#1F1F1F] bg-[#0B0B0B] px-4 py-2.5">
               <p className="text-xs text-neutral-400">
                 Switch between your release catalog &amp; readiness tracker and release rollout content engine.
               </p>
@@ -220,7 +220,7 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangePlanningView('releases')}
-                  className={`rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                     planningView === 'releases'
                       ? 'bg-white text-black font-semibold'
                       : 'border border-[#2A2A2A] bg-[#141414] text-neutral-300 hover:text-white'
@@ -231,7 +231,7 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangePlanningView('content')}
-                  className={`rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                     planningView === 'content'
                       ? 'bg-white text-black font-semibold'
                       : 'border border-[#2A2A2A] bg-[#141414] text-neutral-300 hover:text-white'
@@ -273,7 +273,7 @@ export const CreativeDepartmentView: React.FC<CreativeDepartmentViewProps> = ({
 
       {subTab === 'assets' && (
         <div className="space-y-4">
-          <div className="rounded border border-[#1E1E1E] bg-[#0B0B0D] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+          <div className="border border-[#1E1E1E] border-l-2 border-l-[#FF1E1E] bg-[#0B0B0B] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
             <span>
               {isArtist
                 ? 'Store artist cover art, visualizers, photography, and press assets here. Files submitted inside brief forms remain linked inside My Work -> Updates & Files.'
