@@ -282,8 +282,8 @@ async function run() {
     'ClientCreativeHub must route customization through Admin-managed production requests and gate approved SVG/asset downloads via client entitlement + server verification',
   );
   assert.ok(
-    adminProdSrc.includes('Launch Studio Canvas for Brief'),
-    'AdminProduction should allow Admin reviewers to launch Studio Canvas for briefs',
+    adminProdSrc.includes('Client-visible Brief & Scope'),
+    'AdminProduction should allow Admin reviewers to inspect and manage client briefs',
   );
   assert.ok(
     firestoreRulesSrc.includes('match /studioProductions/{productionId}'),

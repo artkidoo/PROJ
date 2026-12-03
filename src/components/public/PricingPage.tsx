@@ -126,7 +126,7 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
               </div>
 
               <div
-                className="flex flex-wrap gap-1 border border-[#242424] bg-[#101010] p-1 self-start lg:self-auto"
+                className="flex flex-wrap gap-1 rounded-[2px] border border-[#242424] bg-[#101010] p-1 self-start lg:self-auto shrink-0"
                 role="group"
                 aria-label="Filter packages by client type"
               >
@@ -136,7 +136,7 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                     type="button"
                     aria-pressed={audienceFilter === aud}
                     onClick={() => setAudienceFilter(aud)}
-                    className={`px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-[2px] px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                       audienceFilter === aud
                         ? 'bg-white text-black'
                         : 'text-neutral-400 hover:text-white'
@@ -194,7 +194,7 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                     return (
                       <article
                         key={plan.id}
-                        className={`border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-colors ${
+                        className={`rounded-[2px] border p-5 sm:p-7 flex flex-col justify-between gap-6 transition-colors ${
                           plan.featured
                             ? 'border-[#FF1E1E]/60 border-t-2 border-t-[#FF1E1E] bg-[#120D0D]'
                             : 'border-[#222222] bg-[#0D0D0D] hover:border-[#3A3A3A]'
@@ -258,7 +258,11 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                         <button
                           type="button"
                           onClick={() => navigate('register')}
-                          className="w-full inline-flex items-center justify-center gap-2 bg-[#FF1E1E] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors"
+                          className={`w-full rounded-[2px] inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${
+                            plan.featured
+                              ? 'bg-[#FF1E1E] text-white hover:bg-white hover:text-black'
+                              : 'border border-[#333] bg-[#151515] text-white hover:bg-white hover:text-black'
+                          }`}
                         >
                           <span>Subscribe in Workspace</span>
                           <ArrowRight size={14} />
@@ -274,11 +278,11 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
               {visiblePackages.map(pkg => (
                 <article
                   key={pkg.id}
-                  className="min-w-0 border border-[#222222] bg-[#0D0D0D] p-3.5 sm:p-7 flex flex-col justify-between gap-4 sm:gap-6 hover:border-[#FF1E1E]/60 transition-colors"
+                  className="min-w-0 rounded-[2px] border border-[#222222] bg-[#0D0D0D] p-3.5 sm:p-7 flex flex-col justify-between gap-4 sm:gap-6 hover:border-[#3A3A3A] transition-colors"
                 >
                   <div className="space-y-2.5 sm:space-y-4 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#FF1E1E] truncate">
+                      <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[#FF1E1E] truncate">
                         {pkg.audience} · {pkg.tier}
                       </span>
                       <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
@@ -319,7 +323,7 @@ export const PricingPage: React.FC<Props> = ({ navigate }) => {
                     <button
                       type="button"
                       onClick={() => navigate('contact', encodeURIComponent(pkg.name))}
-                      className="w-full inline-flex items-center justify-center gap-1.5 bg-[#FF1E1E] px-3 sm:px-5 py-2.5 sm:py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors"
+                      className="w-full rounded-[2px] inline-flex items-center justify-center gap-1.5 border border-[#333] bg-[#161616] px-3 sm:px-5 py-2.5 sm:py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:border-white hover:bg-white hover:text-black transition-colors"
                     >
                       <span className="truncate">Request Quote</span>
                       <ArrowRight size={13} className="shrink-0" />

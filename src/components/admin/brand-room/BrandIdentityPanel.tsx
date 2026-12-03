@@ -216,11 +216,11 @@ export const BrandIdentityPanel: React.FC<BrandIdentityPanelProps> = ({
       )}
 
       {/* Official KeedoHub Master Brand Emblem (Transparent Alpha-Channel Architecture) */}
-      <section className="border border-[#1E1E1E] bg-[#0B0B0B] p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+      <section className="rounded-[2px] border border-[#1E1E1E] bg-[#0B0B0B] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
           <div className="flex items-center gap-3 shrink-0">
             {/* Dark surface preview */}
-            <div className="w-28 h-28 bg-[#090909] border border-[#262626] p-2 flex items-center justify-center shrink-0">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[2px] bg-[#090909] border border-[#262626] p-2 flex items-center justify-center shrink-0">
               <img
                 src={keedohubLogoTransparent}
                 alt="KeedoHub Master Logo (Dark Background)"
@@ -229,7 +229,7 @@ export const BrandIdentityPanel: React.FC<BrandIdentityPanelProps> = ({
               />
             </div>
             {/* Light surface preview */}
-            <div className="w-28 h-28 bg-[#F4F4F4] border border-[#CCCCCC] p-2 flex items-center justify-center shrink-0">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[2px] bg-[#F4F4F4] border border-[#CCCCCC] p-2 flex items-center justify-center shrink-0">
               <img
                 src={keedohubLogoLightBg}
                 alt="KeedoHub Master Logo (Light Background)"
@@ -238,7 +238,7 @@ export const BrandIdentityPanel: React.FC<BrandIdentityPanelProps> = ({
               />
             </div>
           </div>
-          <div className="space-y-1.5 max-w-xl">
+          <div className="min-w-0 space-y-1.5 max-w-xl">
             <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">
               Official Master Brand Mark · Clean Transparent PNG
             </p>
@@ -250,7 +250,7 @@ export const BrandIdentityPanel: React.FC<BrandIdentityPanelProps> = ({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <a
             href={keedohubLogoTransparent}
             download="keedohub-logo-dark-surface-transparent.png"

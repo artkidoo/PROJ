@@ -1857,9 +1857,9 @@ export const ClientWorkspace: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setAccountSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
+                className={`inline-flex items-center gap-2 rounded-[2px] px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
                   active
-                    ? 'border-[#2B2B2B] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-[#202020] bg-[#0D0D0D] text-neutral-400 hover:text-white hover:border-[#333]'
                 }`}
               >
@@ -1933,8 +1933,8 @@ export const ClientWorkspace: React.FC = () => {
               accountType={experience.isArtist ? 'Artist' : 'Brand'}
               onOpenVerificationPreview={id => setVerifyMemberModalId(id)}
             />
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
-            <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 space-y-6">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)]">
+            <section className="min-w-0 rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 sm:p-6 space-y-6">
               <div className="border-b border-[#1E1E1E] pb-4">
                 <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">Personal Account</p>
                 <h2 className="mt-1 text-xl font-bold text-white">Account Profile &amp; Settings</h2>
@@ -2026,8 +2026,8 @@ export const ClientWorkspace: React.FC = () => {
               </form>
             </section>
 
-            <aside className="space-y-5">
-              <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 space-y-3">
+            <aside className="min-w-0 space-y-5">
+              <section className="rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-white">
                   <ShieldCheck size={16} className="text-[#FF1E1E]" />
                   <h3 className="text-sm font-bold">Workspace &amp; Department Context</h3>

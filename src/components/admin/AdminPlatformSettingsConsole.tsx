@@ -55,7 +55,7 @@ export const AdminPlatformSettingsConsole: React.FC<AdminPlatformSettingsConsole
       <div
         role="tablist"
         aria-label="Platform Settings subsections"
-        className="border border-[#1E1E1E] bg-[#0B0B0B] px-2 pt-2 flex flex-wrap items-center gap-1"
+        className="rounded-[2px] border border-[#1E1E1E] bg-[#0B0B0B] px-2 pt-2 flex flex-wrap items-center gap-1"
       >
         {SETTINGS_TABS.map(tab => {
           const Icon = tab.icon;
@@ -67,7 +67,7 @@ export const AdminPlatformSettingsConsole: React.FC<AdminPlatformSettingsConsole
               role="tab"
               aria-selected={isActive}
               onClick={() => onSubTabChange(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-t-[2px] px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                 isActive
                   ? 'border-[#FF1E1E] bg-[#141414] text-white'
                   : 'border-transparent text-neutral-400 hover:text-white hover:bg-[#101010]'

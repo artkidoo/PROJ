@@ -101,11 +101,11 @@ export const PortfolioShowcasesPanel: React.FC<PortfolioShowcasesPanelProps> = (
             No completed client projects currently have verified public showcase opt-in consent. Client work remains strictly private by default until explicit consent is recorded below.
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
             {eligibleProjects.map(proj => (
               <article
                 key={proj.id}
-                className="border border-emerald-900/40 bg-[#0B0B0B] p-4 flex flex-col justify-between gap-3"
+                className="rounded-[2px] border border-emerald-900/40 bg-[#0B0B0B] p-4 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
@@ -214,11 +214,11 @@ export const PortfolioShowcasesPanel: React.FC<PortfolioShowcasesPanelProps> = (
           <span>Published Creative Department Products ({publishedProducts.length})</span>
         </h4>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
           {publishedProducts.slice(0, 8).map(product => (
             <article
               key={product.id}
-              className="border border-[#1E1E1E] bg-[#0B0B0B] p-3 flex flex-col justify-between gap-3"
+              className="rounded-[2px] border border-[#1E1E1E] bg-[#0B0B0B] p-3 flex flex-col justify-between gap-3"
             >
               <div className="space-y-2">
                 {product.previewImageUrl ? (
@@ -274,7 +274,7 @@ export const PortfolioShowcasesPanel: React.FC<PortfolioShowcasesPanelProps> = (
 
       {/* Verified KeedoHub Studio Reference Studies (Explicitly Labeled Concepts) */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-sm font-bold text-white">
             KeedoHub Studio Reference Works (Sample Concepts)
           </h4>
@@ -283,11 +283,11 @@ export const PortfolioShowcasesPanel: React.FC<PortfolioShowcasesPanelProps> = (
           </span>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {PORTFOLIO_ITEMS.map(item => (
             <article
               key={item.id}
-              className="border border-[#1E1E1E] bg-[#0B0B0B] p-3 flex flex-col justify-between gap-3"
+              className="rounded-[2px] border border-[#1E1E1E] bg-[#0B0B0B] p-3 flex flex-col justify-between gap-3"
             >
               <div className="space-y-2">
                 <div className="h-44 w-full bg-[#060606] border border-[#1B1B1B] overflow-hidden">

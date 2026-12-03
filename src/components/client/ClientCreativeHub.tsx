@@ -1970,12 +1970,12 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                   return (
                     <article
                       key={product.id}
-                      className={`border bg-[#0B0B0B] flex flex-col hover:bg-[#121212] hover:border-[#FF1E1E]/60 transition-colors overflow-hidden ${
+                      className={`min-w-0 rounded-[2px] border bg-[#0B0B0B] flex flex-col hover:bg-[#121212] hover:border-[#3A3A3A] transition-colors overflow-hidden ${
                         isBatchChecked ? 'border-[#FF1E1E]' : 'border-[#1E1E1E]'
                       }`}
                     >
                       <div>
-                        <div className="relative h-36 sm:h-52 bg-[#101014] border-b border-[#1A1A1A] overflow-hidden">
+                        <div className="relative aspect-[4/3] sm:h-52 sm:aspect-auto bg-[#101014] border-b border-[#1A1A1A] overflow-hidden">
                           <button
                             type="button"
                             onClick={() => openProductDetail(product)}
@@ -2115,11 +2115,11 @@ export const ClientCreativeHub: React.FC<ClientCreativeHubProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-auto border-t border-[#181818] bg-[#080808] px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                      <div className="mt-auto border-t border-[#181818] bg-[#080808] px-2.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           onClick={() => openProductDetail(product)}
-                          className="border border-[#2E2E2E] bg-[#141414] px-2.5 py-1.5 text-[11px] sm:text-xs font-medium text-neutral-200 hover:border-white hover:text-white text-center truncate"
+                          className="rounded-[2px] border border-[#2E2E2E] bg-[#141414] px-2.5 py-1.5 text-[11px] sm:text-xs font-medium text-neutral-200 hover:border-white hover:text-white text-center truncate"
                         >
                           Inspect ({packDesigns.length})
                         </button>

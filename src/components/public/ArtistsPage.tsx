@@ -54,7 +54,7 @@ export const ArtistsPage: React.FC<Props> = ({ navigate }) => {
               {ARTISTS.map(artist => (
                 <article
                   key={artist.id}
-                  className="group min-w-0 border border-[#222222] bg-[#0D0D0D] flex flex-col justify-between overflow-hidden hover:border-[#FF1E1E]/60 transition-colors"
+                  className="group min-w-0 rounded-[2px] border border-[#222222] bg-[#0D0D0D] flex flex-col justify-between overflow-hidden hover:border-[#3A3A3A] transition-colors"
                 >
                   <div>
                     <button
@@ -136,33 +136,34 @@ export const ArtistsPage: React.FC<Props> = ({ navigate }) => {
               {RELEASES.map(release => (
                 <article
                   key={release.id}
-                  className="group min-w-0 border border-[#202020] bg-[#0D0D0D] overflow-hidden flex flex-col justify-between hover:border-[#FF1E1E]/60 transition-colors"
+                  className="group min-w-0 rounded-[2px] border border-[#202020] bg-[#0D0D0D] overflow-hidden flex flex-col justify-between hover:border-[#3A3A3A] transition-colors"
                 >
                   <div>
                     <div className="aspect-[4/3] sm:aspect-[16/10] overflow-hidden border-b border-[#1E1E1E] bg-[#121212]">
                       <StudioImage
                         src={release.cover}
                         alt={release.title}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                     </div>
-                    <div className="p-3 sm:p-6 space-y-2 sm:space-y-3 min-w-0">
-                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-neutral-500 truncate">
+                    <div className="p-3 sm:p-6 space-y-1.5 sm:space-y-3 min-w-0">
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-neutral-500 truncate">
                         {release.category} · {release.format}
                       </p>
-                      <h3 className="text-xs sm:text-lg font-bold text-white break-words">{release.title}</h3>
+                      <h3 className="text-xs sm:text-lg font-bold text-white break-words leading-snug">{release.title}</h3>
                       <p className="text-[11px] sm:text-xs font-medium text-[#FF1E1E] truncate">{release.artist}</p>
                       <p className="hidden sm:block text-xs sm:text-sm text-neutral-400 leading-6 line-clamp-2">{release.notes}</p>
                     </div>
                   </div>
-                  <div className="px-3 sm:px-6 pb-3 sm:pb-5 pt-2 border-t border-[#1A1A1A]">
+                  <div className="px-3 sm:px-6 pb-3 sm:pb-5 pt-2.5 border-t border-[#1A1A1A]">
                     <button
                       type="button"
                       onClick={() => navigate('contact', encodeURIComponent('Music Artwork & Release Direction'))}
-                      className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1E1E] transition-colors whitespace-nowrap"
                     >
-                      <span>Commission Artwork</span>
-                      <MoveUpRight size={13} />
+                      <span className="sm:hidden">Commission</span>
+                      <span className="hidden sm:inline">Commission Artwork</span>
+                      <MoveUpRight size={13} className="shrink-0" />
                     </button>
                   </div>
                 </article>

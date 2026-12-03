@@ -40,7 +40,7 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
         <section className="px-4 py-16 sm:px-8 sm:py-24 lg:px-12">
           <div className="max-w-[1440px] mx-auto space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#1E1E1E] pb-10">
-              <div className="max-w-3xl space-y-4">
+              <div className="min-w-0 flex-1 max-w-3xl space-y-4">
                 <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF1E1E]">
                   Portfolio Archive
                 </p>
@@ -53,7 +53,7 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
               </div>
 
               <div
-                className="flex flex-wrap gap-1 border border-[#242424] bg-[#101010] p-1 self-start lg:self-auto"
+                className="flex flex-wrap gap-1 rounded-[2px] border border-[#242424] bg-[#101010] p-1 self-start lg:self-auto shrink-0"
                 role="group"
                 aria-label="Filter portfolio items"
               >
@@ -63,7 +63,7 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
                     type="button"
                     aria-pressed={filter === tab.id}
                     onClick={() => setFilter(tab.id)}
-                    className={`px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    className={`rounded-[2px] px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       filter === tab.id
                         ? 'bg-white text-black'
                         : 'text-neutral-400 hover:text-white'
@@ -79,7 +79,7 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
               {items.map(item => (
                 <article
                   key={item.id}
-                  className="group min-w-0 border border-[#202020] bg-[#0D0D0D] flex flex-col justify-between hover:border-[#FF1E1E]/60 transition-colors"
+                  className="group min-w-0 rounded-[2px] border border-[#202020] bg-[#0D0D0D] overflow-hidden flex flex-col justify-between hover:border-[#3A3A3A] transition-colors"
                 >
                   <div>
                     <button
@@ -90,13 +90,14 @@ export const PortfolioPage: React.FC<Props> = ({ navigate }) => {
                       <StudioImage
                         src={item.image}
                         alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                     </button>
 
                     <div className="p-3 sm:p-6 space-y-1.5 sm:space-y-2.5 min-w-0">
-                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#FF1E1E] truncate">
-                        {item.sample ? 'Studio Concept' : 'Featured'} · {item.discipline}
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[#FF1E1E] truncate">
+                        <span className="hidden sm:inline">{item.sample ? 'Studio Concept' : 'Featured'} · </span>
+                        {item.discipline}
                       </p>
                       <h2 className="text-xs sm:text-lg lg:text-xl font-bold text-white group-hover:text-[#FF1E1E] transition-colors leading-snug break-words">
                         {item.title}

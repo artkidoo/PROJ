@@ -435,7 +435,7 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
                   key={service.id}
                   type="button"
                   onClick={() => navigate('contact', encodeURIComponent(service.title))}
-                  className="group min-w-0 border border-[#222222] bg-[#080808] hover:border-[#FF1E1E] p-3.5 sm:p-6 text-left flex flex-col justify-between gap-4 transition-colors"
+                  className="group min-w-0 rounded-[2px] border border-[#222222] bg-[#080808] hover:border-[#3A3A3A] p-3.5 sm:p-6 text-left flex flex-col justify-between gap-4 transition-colors"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
@@ -483,7 +483,7 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
               </div>
 
               <div
-                className="flex flex-wrap items-center gap-1 border border-[#242424] bg-[#101010] p-1 self-start lg:self-auto"
+                className="flex flex-wrap items-center gap-1 rounded-[2px] border border-[#242424] bg-[#101010] p-1 self-start lg:self-auto shrink-0"
                 role="group"
                 aria-label="Filter selected creative work"
               >
@@ -500,7 +500,7 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
                     type="button"
                     aria-pressed={activeWorkFilter === value}
                     onClick={() => setActiveWorkFilter(value)}
-                    className={`px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       activeWorkFilter === value
                         ? 'bg-white text-black'
                         : 'text-neutral-400 hover:text-white'
@@ -516,7 +516,7 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
               {filteredProjects.map(proj => (
                 <article
                   key={proj.id}
-                  className="group min-w-0 border border-[#222222] bg-[#0B0B0B] hover:border-[#FF1E1E] flex flex-col justify-between transition-colors"
+                  className="group min-w-0 rounded-[2px] border border-[#222222] bg-[#0B0B0B] overflow-hidden hover:border-[#3A3A3A] flex flex-col justify-between transition-colors"
                 >
                   <button
                     type="button"
@@ -526,19 +526,20 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
                     <StudioImage
                       src={proj.image}
                       alt={proj.title}
-                      className="h-full w-full object-cover contrast-[1.05] transition duration-700 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover object-top contrast-[1.05] transition duration-700 group-hover:scale-[1.03]"
                     />
                   </button>
 
                   <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3">
                     <div className="space-y-1.5 min-w-0">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FF1E1E] truncate">
-                        {proj.sample ? 'Studio Concept' : 'Featured'} · {proj.discipline}
+                      <p className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-[#FF1E1E] truncate">
+                        <span className="hidden sm:inline">{proj.sample ? 'Studio Concept' : 'Featured'} · </span>
+                        {proj.discipline}
                       </p>
-                      <h3 className="text-xs sm:text-base lg:text-lg font-bold tracking-tight text-white group-hover:text-[#FF1E1E] break-words">
+                      <h3 className="text-xs sm:text-base lg:text-lg font-bold tracking-tight text-white group-hover:text-[#FF1E1E] break-words leading-snug">
                         {proj.title}
                       </h3>
-                      <p className="text-[11px] sm:text-xs leading-relaxed text-neutral-400 break-words">
+                      <p className="text-[11px] sm:text-xs leading-relaxed text-neutral-400 truncate">
                         {proj.client} · {proj.year}
                       </p>
                     </div>
@@ -593,9 +594,7 @@ export const PublicHomepage: React.FC<Props> = ({ navigate }) => {
               {PRODUCTION_WORKFLOW_STEPS.map(stage => (
                 <div
                   key={stage.step}
-                  className={`min-w-0 border border-[#222222] bg-[#080808] p-3.5 sm:p-6 flex flex-col justify-between gap-4 ${
-                    stage.highlight ? 'border-t-2 border-t-[#FF1E1E]' : ''
-                  }`}
+                  className="min-w-0 rounded-[2px] border border-[#222222] bg-[#080808] p-3.5 sm:p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">

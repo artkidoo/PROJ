@@ -185,7 +185,7 @@ export const MemberIdCard: React.FC<MemberIdCardProps> = ({
   return (
     <section
       aria-label="KeedoHub Digital Member ID"
-      className="border border-[#24242C] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0D] p-5 sm:p-6 space-y-5"
+      className="rounded-[2px] border border-[#24242C] bg-[#0B0B0D] p-5 sm:p-6 space-y-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#1D1D22] pb-4">
         <div>

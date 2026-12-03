@@ -293,7 +293,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
   return (
     <div className="space-y-6">
       {!embedded && (
-        <section className="border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <section className="rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">
@@ -316,7 +316,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
             <button
               type="button"
               onClick={() => onNavigateSection('creative-hub')}
-              className="inline-flex items-center gap-1.5 border border-[#2E2E2E] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-[#FF1E1E] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#2E2E2E] bg-[#141414] px-3.5 py-2 text-xs font-medium text-white hover:border-white whitespace-nowrap shrink-0 transition-colors"
             >
               <Package size={13} />
               <span>Browse Resources</span>
@@ -337,7 +337,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
                       }),
                 )
               }
-              className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF1E1E] px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
             >
               <Send size={13} />
               <span>Submit Studio Brief</span>
@@ -519,7 +519,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
           {studioWorkflows.map(tool => (
             <article
               key={tool.id}
-              className="border border-[#222] bg-[#101010] p-3 sm:p-4 flex flex-col justify-between gap-3 hover:border-[#FF1E1E]/70 transition-colors"
+              className="min-w-0 rounded-[2px] border border-[#222] bg-[#101010] p-3 sm:p-4 flex flex-col justify-between gap-3 hover:border-[#3A3A3A] transition-colors"
             >
               <div className="space-y-1.5 min-w-0">
                 <div className="flex items-center justify-between gap-1.5">
@@ -583,7 +583,7 @@ export const WorkspaceStudioHub: React.FC<WorkspaceStudioHubProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {isArtist ? (
             <>
-              <div className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#101010] p-4 flex flex-col justify-between gap-3">
+              <div className="rounded-[2px] border border-[#222] bg-[#101010] p-4 flex flex-col justify-between gap-3">
                 <div className="space-y-1.5">
                   <Music2 size={18} className="text-amber-400" />
                   <h4 className="text-sm font-bold text-white">Official Artist EPK Dossier</h4>

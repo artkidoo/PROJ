@@ -252,9 +252,9 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-[2px] border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'border-[#2E2E2E] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white font-semibold'
+                    ? 'border-[#3A3A3A] bg-white text-black font-semibold'
                     : 'border-[#202020] bg-[#0B0B0B] text-neutral-400 hover:border-[#333] hover:text-white'
                 }`}
               >
@@ -262,7 +262,11 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
                 {typeof tab.count === 'number' && tab.count > 0 && (
                   <span
                     className={`font-mono text-[10px] tabular-nums ${
-                      tab.highlight ? 'text-[#FF1E1E] font-bold' : 'text-neutral-500'
+                      active
+                        ? 'text-neutral-700 font-bold'
+                        : tab.highlight
+                          ? 'text-[#FF1E1E] font-bold'
+                          : 'text-neutral-500'
                     }`}
                   >
                     {tab.count}
@@ -276,7 +280,7 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenRequestModal()}
-          className="inline-flex items-center gap-1.5 bg-[#FF1E1E] px-4 py-2 text-[11px] font-mono uppercase tracking-[0.14em] font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FF1E1E] px-4 py-2 text-[11px] font-mono uppercase tracking-[0.14em] font-semibold text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
         >
           <Plus size={14} />
           <span>New Creative Request</span>
@@ -291,13 +295,13 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
           {(clarificationRequests.length > 0 || awaitingDeliverables.length > 0) && (
             <section className="space-y-3">
               <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FF1E1E]">Needs Your Attention</p>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 min-w-0">
                 {clarificationRequests.map(req => (
                   <div
                     key={req.id}
-                    className="border border-amber-500/40 border-l-2 border-l-amber-400 bg-amber-950/15 p-4 flex items-center justify-between gap-3"
+                    className="min-w-0 rounded-[2px] border border-amber-500/40 border-l-2 border-l-amber-400 bg-amber-950/15 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-mono uppercase text-amber-300">Clarification Requested</p>
                       <p className="mt-0.5 text-sm font-bold text-white truncate">{req.title}</p>
                       {req.adminMessage && (
@@ -307,7 +311,7 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onChangeSubTab('requests')}
-                      className="bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 hover:bg-red-600"
+                      className="rounded-[2px] bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 self-start sm:self-center hover:bg-red-600"
                     >
                       Reply
                     </button>
@@ -316,9 +320,9 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
                 {awaitingDeliverables.map(del => (
                   <div
                     key={del.id}
-                    className="border border-[#FF1E1E]/40 border-l-2 border-l-[#FF1E1E] bg-[#140A0A] p-4 flex items-center justify-between gap-3"
+                    className="min-w-0 rounded-[2px] border border-[#FF1E1E]/40 border-l-2 border-l-[#FF1E1E] bg-[#140A0A] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-mono uppercase text-[#FF1E1E]">Deliverable Ready for Review</p>
                       <p className="mt-0.5 text-sm font-bold text-white truncate">{del.title}</p>
                       <p className="mt-0.5 text-xs text-neutral-400 truncate">
@@ -331,7 +335,7 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
                         onDeliverableStatusFilterChange('awaiting');
                         onChangeSubTab('deliverables');
                       }}
-                      className="bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 hover:bg-red-600"
+                      className="rounded-[2px] bg-[#FF1E1E] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 self-start sm:self-center hover:bg-red-600"
                     >
                       Review
                     </button>
@@ -342,7 +346,7 @@ export const MyWorkView: React.FC<MyWorkViewProps> = ({
           )}
 
           {/* Active & Completed Production Projects */}
-          <section className="border border-[#222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B] p-5 space-y-4">
+          <section className="rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-white">Active &amp; Recent Projects</h3>

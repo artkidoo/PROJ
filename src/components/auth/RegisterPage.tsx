@@ -122,7 +122,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
     <div className="flex min-h-screen flex-col bg-[#080808] text-[#F3F3F3] antialiased">
       <PublicHeader current="register" navigate={navigate} />
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-4 py-12 sm:px-8 sm:py-16">
-        <div className="w-full max-w-2xl border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-5 sm:p-8">
+        <div className="w-full max-w-2xl rounded-[2px] border border-[#242424] bg-[#0C0C0C] p-5 sm:p-8">
           <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#FF1E1E]">
             Create Client Account
           </p>
@@ -213,7 +213,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                       type="button"
                       aria-pressed={accountType === 'Artist'}
                       onClick={() => setAccountType('Artist')}
-                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3 border p-3 sm:p-4 text-left transition-colors ${
+                      className={`rounded-[2px] flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3 border p-3 sm:p-4 text-left transition-colors ${
                         accountType === 'Artist'
                           ? 'border-[#FF1E1E] bg-[#FF1E1E]/10 text-white'
                           : 'border-[#262626] bg-[#121212] text-neutral-400 hover:border-[#444] hover:text-white'
@@ -232,7 +232,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                       type="button"
                       aria-pressed={accountType === 'Brand'}
                       onClick={() => setAccountType('Brand')}
-                      className={`flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3 border p-3 sm:p-4 text-left transition-colors ${
+                      className={`rounded-[2px] flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3 border p-3 sm:p-4 text-left transition-colors ${
                         accountType === 'Brand'
                           ? 'border-[#FF1E1E] bg-[#FF1E1E]/10 text-white'
                           : 'border-[#262626] bg-[#121212] text-neutral-400 hover:border-[#444] hover:text-white'
@@ -386,7 +386,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                 <button
                   type="submit"
                   disabled={submitting || googleSubmitting}
-                  className="flex w-full items-center justify-center gap-2 bg-[#FF1E1E] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#E01818] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full rounded-[2px] items-center justify-center gap-2 bg-[#FF1E1E] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#E01818] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <UserPlus size={16} />
                   <span>{submitting ? 'Creating Account & Workspace…' : 'Create Client Account'}</span>

@@ -70,7 +70,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
       <PublicHeader current="login" navigate={navigate} />
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center px-4 py-12 sm:px-8 sm:py-20">
         <div className="grid w-full max-w-4xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-          <section className="border border-[#242424] border-t-2 border-t-[#FF1E1E] bg-[#0C0C0C] p-6 sm:p-8">
+          <section className="rounded-[2px] border border-[#242424] bg-[#0C0C0C] p-6 sm:p-8">
             <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#FF1E1E]">
               Client Workspace Access
             </p>
@@ -129,7 +129,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@studio.com"
-                      className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-[#FF1E1E] focus:outline-none"
+                      className="mt-1.5 w-full rounded-[2px] border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-[#FF1E1E] focus:outline-none"
                     />
                   </div>
 
@@ -154,14 +154,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="mt-1.5 w-full border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-[#FF1E1E] focus:outline-none"
+                      className="mt-1.5 w-full rounded-[2px] border border-[#292929] bg-[#141414] px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 focus:border-[#FF1E1E] focus:outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting || googleSubmitting}
-                    className="flex w-full items-center justify-center gap-2 bg-[#FF1E1E] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#E01818] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex w-full rounded-[2px] items-center justify-center gap-2 bg-[#FF1E1E] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#E01818] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <LogIn size={16} />
                     <span>{submitting ? 'Signing in…' : 'Sign In to Workspace'}</span>

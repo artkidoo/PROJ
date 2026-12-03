@@ -119,16 +119,16 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeSubTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-[2px] px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors border ${
                   active
-                    ? 'border border-[#2A2A2A] border-t-2 border-t-[#FF1E1E] bg-[#141414] text-white'
-                    : 'border border-[#202020] bg-[#0B0B0B] text-neutral-400 hover:border-[#333] hover:text-white'
+                    ? 'border-white bg-white text-black'
+                    : 'border-[#202020] bg-[#0B0B0B] text-neutral-400 hover:border-[#333] hover:text-white'
                 }`}
               >
                 <Icon size={13} className={active ? 'text-[#FF1E1E]' : 'text-neutral-500'} />
                 <span>{tab.label}</span>
                 {typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span className="font-mono text-[10px] text-[#FF1E1E] font-bold tabular-nums">
+                  <span className={`font-mono text-[10px] font-bold tabular-nums ${active ? 'text-[#FF1E1E]' : 'text-[#FF1E1E]'}`}>
                     {tab.badge}
                   </span>
                 )}

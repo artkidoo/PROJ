@@ -152,7 +152,7 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
       <div
         role="tablist"
         aria-label={`${department} Department subsections`}
-        className="border border-[#1E1E1E] bg-[#0B0B0B] px-2 pt-2 flex flex-wrap items-center gap-1"
+        className="rounded-[2px] border border-[#1E1E1E] bg-[#0B0B0B] px-2 pt-2 flex flex-wrap items-center gap-1"
       >
         {tabs.map(tab => {
           const Icon = tab.icon;
@@ -164,7 +164,7 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSubTabChange(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-t-[2px] px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
                 isActive
                   ? 'border-[#FF1E1E] bg-[#141414] text-white'
                   : 'border-transparent text-neutral-400 hover:text-white hover:bg-[#101010]'
@@ -180,14 +180,14 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
       {/* 1. Accounts & Workspaces */}
       {activeTab === 'accounts-workspaces' && (
         <div className="space-y-4">
-          <div className="border border-[#1E1E1E] bg-[#0C0C0C] p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className="rounded-[2px] border border-[#1E1E1E] bg-[#0C0C0C] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setDirectoryView('accounts')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold border transition-colors ${
                   directoryView === 'accounts'
-                    ? 'border-[#FF1E1E] bg-[#181818] text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-[#262626] bg-[#101010] text-neutral-400 hover:text-white'
                 }`}
               >
@@ -197,9 +197,9 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
               <button
                 type="button"
                 onClick={() => setDirectoryView('workspaces')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold border transition-colors ${
                   directoryView === 'workspaces'
-                    ? 'border-[#FF1E1E] bg-[#181818] text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-[#262626] bg-[#101010] text-neutral-400 hover:text-white'
                 }`}
               >
@@ -313,14 +313,14 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
       {/* 5. Templates & Documents / Collateral */}
       {(activeTab === 'templates-documents' || activeTab === 'templates-collateral') && (
         <div className="space-y-4">
-          <div className="border border-[#1E1E1E] bg-[#0C0C0C] p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className="rounded-[2px] border border-[#1E1E1E] bg-[#0C0C0C] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setAssetsView('templates')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold border transition-colors ${
                   assetsView === 'templates'
-                    ? 'border-[#FF1E1E] bg-[#181818] text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-[#262626] bg-[#101010] text-neutral-400 hover:text-white'
                 }`}
               >
@@ -330,9 +330,9 @@ export const AdminDepartmentConsole: React.FC<AdminDepartmentConsoleProps> = ({
               <button
                 type="button"
                 onClick={() => setAssetsView('documents')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold border transition-colors ${
                   assetsView === 'documents'
-                    ? 'border-[#FF1E1E] bg-[#181818] text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-[#262626] bg-[#101010] text-neutral-400 hover:text-white'
                 }`}
               >

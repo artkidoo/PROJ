@@ -523,7 +523,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Client-first Welcome & Identity Header */}
-      <section className="overflow-hidden border border-[#222222] border-t-2 border-t-[#FF1E1E] bg-[#0B0B0B]">
+      <section className="overflow-hidden rounded-[2px] border border-[#222222] bg-[#0B0B0B]">
         {coverBannerUrl && (
           <div className="h-24 sm:h-28 w-full overflow-hidden border-b border-[#1A1A1A] bg-[#090909]">
             <img
@@ -537,7 +537,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
 
         <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-start gap-4 min-w-0">
-            <div className="h-14 w-14 border border-[#2A2A2A] bg-[#141414] overflow-hidden flex items-center justify-center shrink-0">
+            <div className="h-14 w-14 rounded-[2px] border border-[#2A2A2A] bg-[#141414] overflow-hidden flex items-center justify-center shrink-0">
               {resolvedIdentityLogoUrl ? (
                 <img
                   src={resolvedIdentityLogoUrl}
@@ -573,7 +573,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
             <button
               type="button"
               onClick={() => onOpenRequestModal()}
-              className="inline-flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-2 rounded-[2px] bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 transition-colors"
             >
               <Plus size={14} />
               <span>New Creative Request</span>
@@ -581,7 +581,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
             <button
               type="button"
               onClick={() => onSelectTab('creative-department')}
-              className="inline-flex items-center gap-1.5 border border-[#2B2B2B] bg-[#131313] px-3.5 py-2.5 text-xs font-medium text-neutral-200 hover:border-[#FF1E1E] hover:text-white whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#2B2B2B] bg-[#131313] px-3.5 py-2.5 text-xs font-medium text-neutral-200 hover:border-white hover:text-white whitespace-nowrap shrink-0 transition-colors"
             >
               <span>Creative Department</span>
               <ArrowRight size={13} />
@@ -670,7 +670,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
       </section>
 
       {/* 2. Current Priority (Single Honest Focus) */}
-      <section className={`border border-l-2 border-l-[#FF1E1E] p-5 ${currentPriority.accentClass}`}>
+      <section className={`rounded-[2px] border border-l-2 border-l-[#FF1E1E] p-5 ${currentPriority.accentClass}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-neutral-300">
@@ -697,7 +697,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
           <button
             type="button"
             onClick={currentPriority.onAction}
-            className="inline-flex items-center gap-2 bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 self-start sm:self-center transition-colors"
+            className="inline-flex items-center gap-2 rounded-[2px] bg-[#FF1E1E] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-600 whitespace-nowrap shrink-0 self-start sm:self-center transition-colors"
           >
             <span>{currentPriority.ctaLabel}</span>
             <ArrowRight size={13} />
@@ -706,12 +706,12 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
       </section>
 
       {/* 3. My Creative Work + Relevant Quick Actions */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(290px,.75fr)]">
-        <section className="border border-[#222222] bg-[#0B0B0B] p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3 border-b border-[#1A1A1A] pb-3">
-            <div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(290px,.75fr)] min-w-0">
+        <section className="min-w-0 rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
+            <div className="min-w-0">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <FolderKanban size={15} className="text-[#FF1E1E]" />
+                <FolderKanban size={15} className="text-[#FF1E1E] shrink-0" />
                 <span>My Creative Work</span>
               </h3>
               <p className="text-xs text-neutral-500 mt-0.5">
@@ -778,7 +778,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
         </section>
 
         {/* Max 3 Relevant Quick Actions */}
-        <section className="border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
+        <section className="min-w-0 rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
           <div className="border-b border-[#1A1A1A] pb-3">
             <h3 className="text-sm font-bold text-white">Next Steps</h3>
             <p className="text-xs text-neutral-500 mt-0.5">
@@ -793,7 +793,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
                   key={action.id}
                   type="button"
                   onClick={action.onClick}
-                  className="w-full flex items-center justify-between gap-3 border border-[#222222] bg-[#101010] px-3.5 py-3 text-left hover:border-[#FF1E1E] transition-colors"
+                  className="w-full rounded-[2px] flex items-center justify-between gap-3 border border-[#222222] bg-[#101010] px-3.5 py-3 text-left hover:border-[#3A3A3A] transition-colors"
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     <Icon size={15} className="text-[#FF1E1E] shrink-0 mt-0.5" />
@@ -811,8 +811,8 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
       </div>
 
       {/* 4. Creative Department Discovery & Real Activity */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(290px,.75fr)]">
-        <section className="border border-[#222222] bg-[#0B0B0B] p-5 space-y-4">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(290px,.75fr)] min-w-0">
+        <section className="min-w-0 rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A1A1A] pb-3">
             <div>
               <p className="text-[10px] font-mono uppercase tracking-widest text-[#FF1E1E]">
@@ -887,13 +887,13 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
                     onClick={() =>
                       onOpenProductInHub ? onOpenProductInHub(product.id) : onSelectTab('creative-hub')
                     }
-                    className="border border-[#1E1E1E] bg-[#101010] p-3 sm:p-3.5 text-left hover:border-[#FF1E1E] transition-colors flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3"
+                    className="group min-w-0 rounded-[2px] border border-[#1E1E1E] bg-[#101010] overflow-hidden text-left hover:border-[#3A3A3A] transition-colors flex flex-col"
                   >
-                    <div className="h-12 w-12 sm:h-14 sm:w-14 border border-[#282828] bg-[#08080A] overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="aspect-[16/10] w-full border-b border-[#1A1A1A] bg-[#08080A] overflow-hidden flex items-center justify-center shrink-0">
                       {leadSlide?.artworkId ? (
                         <CreativeArtboardPreview
                           artworkId={leadSlide.artworkId}
-                          mode="tile"
+                          mode="card"
                           className="h-full w-full"
                         />
                       ) : product.previewImageUrl ? (
@@ -901,27 +901,28 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
                           src={product.previewImageUrl}
                           alt={product.title}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       ) : leadSlide?.canvasDesign ? (
                         <CanvasDesignPreview
                           design={leadSlide.canvasDesign}
-                          mode="tile"
+                          mode="card"
                           className="h-full w-full"
                         />
                       ) : (
                         <Package size={18} className="text-neutral-500" />
                       )}
                     </div>
-                    <div className="min-w-0 flex-1 w-full">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-xs font-bold text-white line-clamp-1">{product.title}</p>
-                        <ExternalLink size={11} className="text-neutral-500 shrink-0 mt-0.5 hidden sm:block" />
+                    <div className="p-2.5 sm:p-3.5 min-w-0 w-full flex-1 flex flex-col justify-between gap-1.5">
+                      <div>
+                        <p className="text-[11px] sm:text-xs font-bold text-white line-clamp-2 leading-snug group-hover:text-[#FF1E1E] transition-colors">
+                          {product.title}
+                        </p>
+                        <p className="text-[10px] sm:text-[11px] text-neutral-400 truncate mt-1">
+                          {product.category}
+                        </p>
                       </div>
-                      <p className="text-[11px] text-neutral-400 truncate mt-0.5">
-                        {product.category}
-                      </p>
-                      <p className="mt-1 text-[10px] font-mono text-neutral-500 truncate">
+                      <p className="text-[9px] sm:text-[10px] font-mono text-neutral-500 truncate pt-1 border-t border-[#181818]">
                         {usedRecently ? 'Recent · ' : ''}
                         {accessSummary.badgeLabel}
                       </p>
@@ -934,7 +935,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({
         </section>
 
         {/* Chronological Workspace Activity */}
-        <section className="border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
+        <section className="min-w-0 rounded-[2px] border border-[#222222] bg-[#0B0B0B] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-[#1A1A1A] pb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
               <Bell size={14} className="text-[#FF1E1E]" />

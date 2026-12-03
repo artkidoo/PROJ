@@ -65,22 +65,22 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
   };
 
   return (
-    <header className="sticky top-0 z-40 h-16 bg-[#080808]/95 backdrop-blur-md border-b border-[#1A1A1A] px-4 md:px-8">
-      <div className="max-w-[1440px] mx-auto h-full flex items-center justify-between gap-8">
+    <header className="sticky top-0 z-40 h-16 bg-[#080808]/95 backdrop-blur-md border-b border-[#1A1A1A] px-3 sm:px-4 md:px-8">
+      <div className="max-w-[1440px] mx-auto h-full flex items-center justify-between gap-2 sm:gap-5 lg:gap-8">
         {/* Zone 1: Official Brand Logo & Wordmark */}
         <button
           type="button"
           onClick={() => go('home')}
-          className="shrink-0 inline-flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF1E1E]"
+          className="shrink-0 inline-flex items-center gap-2 sm:gap-2.5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF1E1E]"
           aria-label="KeedoHub Home"
         >
           <img
             src={logoMarkSrc}
             alt={`${brandName} Logo`}
             referrerPolicy="no-referrer"
-            className="h-9 w-9 object-contain bg-transparent shrink-0"
+            className="h-7 w-7 sm:h-9 sm:w-9 object-contain bg-transparent shrink-0"
           />
-          <span className="text-lg md:text-xl font-black tracking-tighter text-white uppercase whitespace-nowrap select-none">
+          <span className="text-base sm:text-lg md:text-xl font-black tracking-tighter text-white uppercase whitespace-nowrap select-none">
             {brandName}
           </span>
         </button>
@@ -108,11 +108,11 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
         </nav>
 
         {/* Zone 3: Workspace / Account Action */}
-        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <button
             type="button"
             onClick={() => setMobileOpen(v => !v)}
-            className="lg:hidden p-2 border border-[#222222] bg-[#0D0D0D] text-neutral-300 hover:text-white hover:border-[#3A3A3A] transition-colors"
+            className="lg:hidden rounded-[2px] p-2 border border-[#222222] bg-[#0D0D0D] text-neutral-300 hover:text-white hover:border-[#3A3A3A] transition-colors"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="public-mobile-menu"
@@ -124,13 +124,14 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
             <button
               type="button"
               onClick={() => enterWorkspace()}
-              className="flex items-center gap-2 bg-white text-black hover:bg-[#FF1E1E] hover:text-white px-3.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-[2px] bg-white text-black hover:bg-[#FF1E1E] hover:text-white px-2.5 sm:px-4 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
             >
-              <span>Open Workspace</span>
+              <span className="sm:hidden">Workspace</span>
+              <span className="hidden sm:inline">Open Workspace</span>
               <ArrowRight size={13} />
             </button>
           ) : (
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <button
                 type="button"
                 onClick={() => go('login')}
@@ -144,9 +145,10 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ current, navigate })
               <button
                 type="button"
                 onClick={() => go('register')}
-                className="flex items-center gap-1.5 bg-[#FF1E1E] hover:bg-white hover:text-black text-white px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 rounded-[2px] bg-[#FF1E1E] hover:bg-white hover:text-black text-white px-2.5 sm:px-4 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Start Workspace</span>
+                <span className="sm:hidden">Workspace</span>
+                <span className="hidden sm:inline">Start Workspace</span>
                 <ArrowRight size={13} />
               </button>
             </div>

@@ -45,11 +45,11 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ navigate }) => {
       {/* Subtle architectural top accent */}
       <div className="h-px w-full bg-gradient-to-r from-[#FF1E1E]/60 via-[#222222] to-transparent" />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-12 space-y-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 sm:pt-14 sm:pb-10 space-y-8 sm:space-y-11">
         {/* 5-col Desktop Grid | Tablet Brand + 4-col | Mobile Brand + 2x2 Link Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_repeat(4,minmax(0,1fr))] gap-10 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_repeat(4,minmax(0,1fr))] gap-8 lg:gap-8">
           {/* Column 1: Brand, Studio Bio & Social Links */}
-          <div className="space-y-5 border-b border-[#181818] pb-8 lg:border-b-0 lg:pb-0 lg:pr-6">
+          <div className="space-y-4 border-b border-[#181818] pb-6 lg:border-b-0 lg:pb-0 lg:pr-6">
             <button
               type="button"
               onClick={() => go('home')}
