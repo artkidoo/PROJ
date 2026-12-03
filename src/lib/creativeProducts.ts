@@ -16,6 +16,8 @@ import {
   BRAND_BUSINESS_PRODUCT_FAMILIES,
   formatBytesCompact,
   inferCreativeFileFormat,
+  isVerifiedStaticMotionPath,
+  normalizeCreativeResourceType,
   resolveProductFamily,
   sanitizeIdList,
   slugifyProductTitle,
@@ -473,6 +475,69 @@ export function normalizeLegacyProductForDepartment(
     normalized: candidate,
     demotedToDraft,
     missingRequirements: publishCheck.missingRequirements,
+  };
+}
+
+export interface CatalogIntegrityAuditSummary {
+  totalProducts: number;
+  publishedCount: number;
+  publishedWithoutDeliverables: CreativeProduct[];
+  missingMotionAssets: CreativeProduct[];
+  legacyMotionType: CreativeProduct[];
+  ambiguousAudience: CreativeProduct[];
+  flaggedIds: string[];
+  totalIssues: number;
+}
+
+export function computeCatalogIntegrityAudit(products: CreativeProduct[]): CatalogIntegrityAuditSummary {
+  const publishedWithoutDeliverables: CreativeProduct[] = [];
+  const missingMotionAssets: CreativeProduct[] = [];
+  const legacyMotionType: CreativeProduct[] = [];
+  const ambiguousAudience: CreativeProduct[] = [];
+  const flaggedSet = new Set<string>();
+
+  for (const product of products) {
+    const approved = Array.isArray(product.files)
+      ? product.files.filter(
+          f =>
+            f &&
+            f.isApprovedForClient === true &&
+            typeof f.storagePath === 'string' &&
+            (isVerifiedStaticMotionPath(f.storagePath) ||
+              (f.storagePath.startsWith('products/') &&
+                f.storagePath.includes('/deliverables/') &&
+                !f.storagePath.includes('/internal/') &&
+                !f.storagePath.includes('..') &&
+                !f.storagePath.includes('\\'))),
+        )
+      : [];
+
+    if (product.status === 'Published' && product.accessType !== 'RequestRequired' && approved.length === 0) {
+      publishedWithoutDeliverables.push(product);
+      flaggedSet.add(product.id);
+    }
+    if ((product.resourceType as string) && normalizeCreativeResourceType(product.resourceType) !== 'Motion & Video' && (product.resourceType as string).toLowerCase().includes('canvas')) {
+      legacyMotionType.push(product);
+      flaggedSet.add(product.id);
+    }
+    if (
+      normalizeCreativeResourceType(product.resourceType) === 'Motion & Video' &&
+      (!product.motionSpecs?.previewVideoUrl || approved.length === 0)
+    ) {
+      missingMotionAssets.push(product);
+      flaggedSet.add(product.id);
+    }
+  }
+
+  return {
+    totalProducts: products.length,
+    publishedCount: products.filter(p => p.status === 'Published').length,
+    publishedWithoutDeliverables,
+    missingMotionAssets,
+    legacyMotionType,
+    ambiguousAudience,
+    flaggedIds: Array.from(flaggedSet),
+    totalIssues: flaggedSet.size,
   };
 }
 

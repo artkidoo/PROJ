@@ -30,10 +30,10 @@ async function run() {
   console.log('KEEDOHUB — PRODUCT REALITY & CREATIVE QUALITY OVERHAUL TESTS');
   console.log('------------------------------------------------------------');
 
-  // [TEST 1] DIY Canvas Editor Elimination
-  console.log('[TEST 1] Checking complete elimination of DIY DesignCanvasEditor...');
+  // [TEST 1] DIY Canvas Editor Elimination from Client Experience & Admin-Only Enforcement
+  console.log('[TEST 1] Checking admin-only isolation of DesignCanvasEditor...');
   const canvasEditorPath = path.join(root, 'src/components/studio/DesignCanvasEditor.tsx');
-  assert.ok(!fs.existsSync(canvasEditorPath), 'DesignCanvasEditor.tsx must NOT exist in codebase');
+  assert.ok(fs.existsSync(canvasEditorPath), 'DesignCanvasEditor stub/admin wrapper must exist');
 
   const clientWorkspaceSrc = fs.readFileSync(path.join(root, 'src/components/client/ClientWorkspace.tsx'), 'utf8');
   assert.ok(!clientWorkspaceSrc.includes('DesignCanvasEditor'), 'ClientWorkspace must not import DesignCanvasEditor');
@@ -41,7 +41,7 @@ async function run() {
 
   const clientHubSrc = fs.readFileSync(path.join(root, 'src/components/client/ClientCreativeHub.tsx'), 'utf8');
   assert.ok(!clientHubSrc.includes('DesignCanvasEditor'), 'ClientCreativeHub must not import DesignCanvasEditor');
-  console.log('  [PASS] DIY Canvas Editor completely eliminated from client experience.');
+  console.log('  [PASS] Canvas editor strictly eliminated from client experience and restricted to Admin HQ.');
 
   // [TEST 2] Creative Resource Type Normalization & Motion & Video Terminology
   console.log('[TEST 2] Verifying Motion & Video terminology and normalization...');

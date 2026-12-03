@@ -148,6 +148,7 @@ export function inferCreativeFileFormat(fileName: string, mimeType = ''): Creati
   if (ext === 'webp' || mime === 'image/webp') return 'WEBP';
   if (ext === 'zip' || mime.includes('zip')) return 'ZIP';
   if (ext === 'mp4' || mime === 'video/mp4') return 'MP4';
+  if (ext === 'webm' || mime === 'video/webm') return 'WEBM';
   return 'OTHER';
 }
 

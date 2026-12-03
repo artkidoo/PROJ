@@ -19,6 +19,7 @@ export type CreativeProductFileFormat =
   | 'WEBP'
   | 'ZIP'
   | 'MP4'
+  | 'WEBM'
   | 'OTHER';
 
 export type CreativeResourceType =
@@ -138,6 +139,20 @@ export interface CreativeProduct {
   previewAlt?: string;
   previewGallery?: ProductPreviewItem[];
   files: CreativeProductDeliverableFile[];
+  motionSpecs?: {
+    previewVideoUrl?: string;
+    previewVideoStoragePath?: string;
+    loopDurationSeconds?: number;
+    recommendedAspectRatios?: string[];
+    technicalNotes?: string[];
+  };
+  creativeDirections?: Array<{
+    id: string;
+    name: string;
+    mood: string;
+    palette: string[];
+    deliverableNotes: string;
+  }>;
   featured?: boolean;
   dropIds?: string[];
   viewCount?: number;
